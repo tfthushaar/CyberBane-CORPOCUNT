@@ -15,6 +15,8 @@
     No Cyberbane          MADMAX + Corpo, both must compile to nothing
     Older API             Cyberbane without its level 2 marker + Corpo, Corpo must compile to nothing
     No Mod Settings       Cyberbane + Corpo, without Mod Settings
+    Level 5 (2.8.3)       Cyberbane without its level 6 marker + Corpo
+    Level 3 (2.8.1)       Cyberbane without its level 4 to 6 markers + Corpo
   and, when the Browser Extension Framework's and NCSE's scripts are found (-BrowserDir, -NcseDir; by default the game's
   own r6\scripts\BrowserExtension and r6\scripts\NCSE), the configurations the Partner Net site and the stock read
   depend on:
@@ -82,7 +84,8 @@ foreach ($check in @('check_rules.py', 'check_loc.py', 'audit_settings.py')) {
 
 # One compile. Returns $true when scc wrote a cache and reported no error.
 function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$ModSettingsOn, [bool]$Older,
-                        [bool]$Browser = $false, [bool]$Ncse = $false) {
+                        [bool]$Browser = $false, [bool]$Ncse = $false, [int]$Top = 0, [bool]$Retried = $false) {
+  if ($Older) { $Top = 1 }
   if ($Cyberbane -and -not (Test-Path $cb)) { throw "Cyberbane not found at $cb" }
   if ($Browser -and -not (Test-Path $BrowserDir)) { throw "The browser framework's scripts not found at $BrowserDir" }
   if ($Ncse -and -not (Test-Path $NcseDir)) { throw "NCSE's scripts not found at $NcseDir" }
@@ -99,9 +102,13 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
     }
     if ($Cyberbane) {
       Copy-Item $cb (Join-Path $scripts 'Cyberbane') -Recurse
-      if ($Older) {
-        # Cyberbane as it was at API level 1: without the level 2 marker module, Corpo must switch itself off.
-        Remove-Item (Join-Path $scripts 'Cyberbane/API/Api2Module.reds') -Force
+      if ($Top -gt 0) {
+        # Cyberbane as it was at an older API level: no marker module above it (level 1: Corpo must switch itself off;
+        # level 3 or 5: Corpo must compile without what the levels above it add).
+        foreach ($level in ($Top + 1)..6) {
+          $marker = Join-Path $scripts "Cyberbane/API/Api$($level)Module.reds"
+          if (Test-Path $marker) { Remove-Item $marker -Force }
+        }
       }
     }
     if ($Madmax) { Copy-Item $mm (Join-Path $scripts 'CyberbaneMadmax') -Recurse }
@@ -127,7 +134,7 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
     $out = Join-Path $sandbox 'out.redscripts'
     $log = Join-Path $sandbox 'scc.out'
 
-    Write-Host "`n== $Name (Cyberbane: $Cyberbane$(if ($Older) { ', level 1 only' }), MADMAX: $Madmax, Mod Settings: $ModSettingsOn, browser framework: $Browser, NCSE: $Ncse, installed mods: $([bool]$WithInstalled))"
+    Write-Host "`n== $Name (Cyberbane: $Cyberbane$(if ($Top -gt 0) { ", level $Top only" }), MADMAX: $Madmax, Mod Settings: $ModSettingsOn, browser framework: $Browser, NCSE: $Ncse, installed mods: $([bool]$WithInstalled))"
     $proc = Start-Process -FilePath $scc -ArgumentList @('-compile', "`"$scripts`"", '-outputCacheFile', "`"$out`"", "`"$base`"") `
       -WorkingDirectory $sandbox -RedirectStandardOutput $log -RedirectStandardError (Join-Path $sandbox 'scc.err') `
       -PassThru -NoNewWindow
@@ -159,6 +166,11 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
     $ok = (Test-Path $out) -and ((Get-Item $out).Length -gt 0) -and ($errors.Count -eq 0)
     if ($ok) {
       Write-Host "OK: $Name compiles cleanly." -ForegroundColor Green
+    } elseif ($errors.Count -eq 0 -and -not $Retried) {
+      # scc now and then stops without writing a cache or a word of why; that says nothing about the scripts, so the
+      # same compile runs once more before it counts.
+      Write-Host "scc stopped without a cache or an error for $Name; compiling it once more." -ForegroundColor Yellow
+      return Invoke-Compile $Name $Cyberbane $Madmax $ModSettingsOn $Older $Browser $Ncse $Top $true
     } else {
       Write-Host "FAILED: $Name (see scc's output above)." -ForegroundColor Red
     }
@@ -176,6 +188,8 @@ if ($Matrix) {
   $results += Invoke-Compile 'No Cyberbane' $false $true $true $false
   $results += Invoke-Compile 'Older API' $true $false $true $true
   $results += Invoke-Compile 'No Mod Settings' $true $false $false $false
+  $results += Invoke-Compile 'Level 5 (2.8.3)' $true $false $true $false $false $false 5
+  $results += Invoke-Compile 'Level 3 (2.8.1)' $true $false $true $false $false $false 3
   if ((Test-Path $BrowserDir) -and (Test-Path $NcseDir)) {
     $results += Invoke-Compile 'Browser' $true $false $true $false $true $false
     $results += Invoke-Compile 'Browser, no Cyberbane' $false $false $true $false $true $false

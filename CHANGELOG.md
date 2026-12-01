@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.0.0 (1 December 2026)
+
+Built on Cyberbane 2.9.0 (API level 6); still runs on Cyberbane from 2.7.5, doing as much as each version allows.
+
+**The Asset: V as a corporate hitman (Cyberbane 2.9.0)**
+- Bianca V, the corporations' middleman, pitches contracts; the client's own line takes your answer (take it, take it
+  with the intel package, give it to your crew, pass), and Partner Net and the Hub carry the same choice.
+- Six kinds: Quiet One, Message, Accident, Lift, Sweep and Proxy, judged on Cyberbane's own kill report (seen or not, the
+  method, killed or put down). The target goes on the health bar and the place on the map.
+- Bianca's trust, a ledger of your last ten contracts, heat with the target's corporation, targets who get away as
+  Rivals still wanted at half the fee (and at rank 3 holding a black site), rival corporations' Assets, the burn notice
+  and paying to be forgotten, crew jobs, and corporations poaching your crew.
+- Five new titles: The Quiet Professional, Wet Work, Company Man, Freelance and The Other Asset.
+
+**Corporate ground**
+- Guard posts at the corporations' places (Cyberbane 2.8.3): squeeze a guard for the partner code, take a Mandated Break
+  as an intern and hear what the guards know (it can turn into a whistleblower job), and be greeted as a director.
+- Checkpoints (Cyberbane 2.8.3): at Liability a corporation's post stands as a checkpoint; pay the inspection fee, go
+  round, walk through and be reported, or fight.
+- Audits (Cyberbane 2.9.0): a crew holding Watson, Santo Domingo or Westbrook gets its corners swept by the corporation
+  whose place is there; stop it, or the crew is fined.
+- Cleanup (Cyberbane 2.8.1): kill a corporation's people on its own ground and it sends a cleanup crew to the scene.
+- City Center held by the corporations on Cyberbane's turf map (Cyberbane 2.9.0); contracts there pay more.
+- Scanning, squeezing or standing over a corporation's people can turn up the partner code, or a target's hour.
+
+**More work and more service**
+- City Freight: once you are infamous, a rival's armoured van crosses the city between corporate places; stop it for
+  pay and its cargo, which you sell on the street (Cyberbane 2.9.0).
+- Report a competitor (Cyberbane 2.8.1): with a partner code, pay a corporation to lean on the gang giving you the most
+  trouble; it keeps its distance for three days.
+- An executive you spare after refusing their settlement comes back as one of your Rivals (Cyberbane 2.9.0).
+
+**Better with Cyberbane 2.8.3 and 2.9.0**
+- The Insurance Policy officer is a real bodyguard who follows you and leaves when the hunt ends.
+- A question waiting on your phone is taken back when you settle the same matter on Partner Net or the Hub, so you are
+  never charged twice; on older Cyberbane the price is paid back as before.
+- Biotechnica and Petrochem leave Cyberbane's Gangs list while Partner Net shows them.
+- Files fade twice as fast while you lie low on your home ground. A whistleblower you let walk may come back as a Rival.
+  Black sites cleared and Messages delivered make the street's headlines.
+
+**With MADMAX**
+- Corpo never tries to poach your Aldecaldo or Wraith kin, never holds the Badlands, and keeps its strongholds in the
+  city. All of Corpo makes at most one offer you didn't ask for each in-game hour, and nothing unasked while the story
+  has the stage.
+
+**Translations**
+- A translation installs as a download of its own (`CyberbaneCorpoText_<language>`), the way Cyberbane's do; numbers and
+  lists follow the language. See README, "Translating".
+
+**Fixes**
+- Selling or returning a whistleblower's files now ends both corporations' questions about them.
+- An executive's meeting offer waits while the story holds Cyberbane's clocks.
+
+**Settings**
+- New: The Asset, Guard posts at corporate places, City Center is corporate ground, City freight, Audits of your
+  crew, Checkpoints.
+
 ## 0.1.0 (27 November 2026)
 
 The first release. Needs Cyberbane 2.7.5 or later; the parts marked 2.8.1 need Cyberbane 2.8.1 or later.

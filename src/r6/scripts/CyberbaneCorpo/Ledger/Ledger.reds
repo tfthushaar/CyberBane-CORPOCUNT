@@ -240,6 +240,9 @@ public class CCLedger {
       return;
     }
     let amount = CCConfig.FadePerDay() * MaxF(CCS(game).fadeRate, 0.1) * elapsed / CCConfig.SecondsPerDay();
+    if c.l3.HomeGround(game) {
+      amount *= 2.0;
+    }
     let i = 0;
     while i < CCCorpCount() {
       if c.CorpOn(game, i) && book.Liability(i) > 0.0 {

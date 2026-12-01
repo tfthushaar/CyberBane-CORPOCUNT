@@ -53,7 +53,9 @@ def main() -> int:
     for name, typ, category in fields:
         sites = []
         for path, text in others.items():
-            for m in re.finditer(r"\." + name + r"\b(?!\s*=[^=])", text):
+            # Read off the settings themselves: CCS(game).name, or s.name where s = CCS(game). A part of the core that
+            # shares a setting's name (c.asset, c.posts) is not a read.
+            for m in re.finditer(r"(?:CCS\([^)]*\)|\bs)\." + name + r"\b(?!\s*=[^=])", text):
                 sites.append(path.relative_to(SRC).as_posix())
         sites = sorted(set(sites))
         print(f"{category:<40} {name:<18} {typ:<6} {', '.join(sites) if sites else '-'}")

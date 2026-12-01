@@ -64,6 +64,30 @@ public func CCCourierCars(corp: Int32) -> array<TweakDBID> {
   return v;
 }
 
+// City Freight's convoy (corpo.md 10.10): the corporation's van in the lead, its courier cars as escorts. The Behemoth
+// stays MADMAX's and the Badlands': it is too big for the city's streets.
+public func CCFreightCars(corp: Int32) -> array<TweakDBID> {
+  let v: array<TweakDBID>;
+  if corp == CCCorpArasaka() {
+    ArrayPush(v, t"Vehicle.v_standard25_villefort_columbus_arasaka");
+  } else {
+    if corp == CCCorpMilitech() {
+      ArrayPush(v, t"Vehicle.v_standard3_militech_hellhound");
+    } else {
+      if corp == CCCorpKangTao() {
+        ArrayPush(v, t"Vehicle.v_standard25_villefort_columbus_kangtao");
+      } else {
+        ArrayPush(v, t"Vehicle.cs_savable_villefort_columbus");
+      }
+    }
+  }
+  let escorts = CCCourierCars(corp);
+  for e in escorts {
+    ArrayPush(v, e);
+  }
+  return v;
+}
+
 // ---- The response: who each department sends (corpo.md 6.3) -------------------------------------------------------
 
 // One of the corporation's elites: an Asset Recovery team's lead, an Insurance Policy officer.

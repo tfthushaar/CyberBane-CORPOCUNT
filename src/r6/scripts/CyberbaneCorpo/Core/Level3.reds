@@ -40,6 +40,87 @@ public class CCLevel3Base {
   public func EndEvent(game: GameInstance, kind: CName) -> Bool { return false; }
   public func RegisterTitles(game: GameInstance) -> Void {}
   public func UnlockTitle(game: GameInstance, id: CName) -> Bool { return false; }
+  // Where V is, as the game's district name ("ArasakaWaterfront_KonpekiPlaza"); n"" when it can't be asked.
+  public func PlaceId(game: GameInstance) -> CName { return n""; }
+  // Fast-travel points inside one of the game's districts, between two distances from V. How many were found.
+  public func FindPlacesIn(game: GameInstance, placeId: CName, near: Float, far: Float, out positions: array<Vector4>,
+                           out names: array<String>) -> Int32 { return 0; }
+
+  // ---- Level 5 (Cyberbane 2.8.3): the real calls are in Core/Level5.reds ----------------------------------------
+
+  public func Level5() -> Bool { return false; }
+  // Takes back the question waiting in a contact's thread: its answers neither show nor cost anything.
+  public func Withdraw(game: GameInstance, sender: CName, token: Int32) -> Bool { return false; }
+  // Keeps a faction off Cyberbane's Gangs list while Partner Net shows it, or puts it back.
+  public func SetListed(game: GameInstance, id: CName, listed: Bool) -> Void {}
+  // A bodyguard following V, the group's handle; 0 when it can't be asked.
+  public func Escort(game: GameInstance, record: TweakDBID, untilFightEnds: Bool) -> Int32 { return 0; }
+  public func EscortActive(game: GameInstance, handle: Int32) -> Bool { return false; }
+  public func ReleaseEscort(game: GameInstance, handle: Int32) -> Bool { return false; }
+  // People standing at a place, neutral to V, the group's handle; 0 when it can't be asked.
+  public func Post(game: GameInstance, faction: CName, at: Vector4, count: Int32, records: array<TweakDBID>) -> Int32 {
+    return 0;
+  }
+  public func ReleasePost(game: GameInstance, handle: Int32) -> Void {}
+  // A line of Corpo's in street talk, with anybody; `posts` decides when it shows and what is said back.
+  public func Topic(game: GameInstance, lineKey: CName, token: Int32, posts: ref<IScriptable>) -> Bool { return false; }
+
+  // ---- Level 6 (Cyberbane 2.9.0): the real calls are in Core/Level6.reds ----------------------------------------
+
+  public func Level6() -> Bool { return false; }
+  // A Rival of Cyberbane's own life for a faction; its id, 0 when refused.
+  public func MakeRival(game: GameInstance, faction: CName, record: TweakDBID, rank: Int32) -> Int32 { return 0; }
+  public func PromoteRival(game: GameInstance, id: Int32) -> Bool { return false; }
+  public func RetireRival(game: GameInstance, id: Int32) -> Bool { return false; }
+  public func HoldPlace(game: GameInstance, rivalId: Int32, at: Vector4, nameKey: CName, days: Float) -> Bool { return false; }
+  public func ReleaseHold(game: GameInstance, rivalId: Int32) -> Bool { return false; }
+  public func HoldActive(game: GameInstance, rivalId: Int32) -> Bool { return false; }
+  // The point brought down to the street (never a rooftop); false when it can't be.
+  public func OnStreet(game: GameInstance, at: Vector4, out ground: Vector4) -> Bool {
+    ground = at;
+    return false;
+  }
+  // Cyberbane's district id at a point, n"" when it can't be asked.
+  public func DistrictAt(game: GameInstance, at: Vector4) -> CName { return n""; }
+  public func SetHolder(game: GameInstance, district: CName, holder: CName, labelKey: CName) -> Bool { return false; }
+  public func ClearHolder(game: GameInstance, district: CName) -> Bool { return false; }
+  public func CrewOn() -> Bool { return false; }
+  public func CrewIds(game: GameInstance) -> array<Int32> {
+    let none: array<Int32>;
+    return none;
+  }
+  public func CrewName(game: GameInstance, id: Int32) -> String { return ""; }
+  public func CrewRank(game: GameInstance, id: Int32) -> Int32 { return 0; }
+  public func CrewLoyalty(game: GameInstance, id: Int32) -> Int32 { return 0; }
+  public func CrewFaction(game: GameInstance, id: Int32) -> CName { return n""; }
+  public func CrewFree(game: GameInstance, id: Int32) -> Bool { return false; }
+  public func CrewLoyaltyBy(game: GameInstance, id: Int32, delta: Int32) -> Bool { return false; }
+  // One of Corpo's jobs for V's crew; the member's id, 0 when nobody could go.
+  public func CrewJob(game: GameInstance, client: CName, hours: Float, pay: Int32, odds: Float) -> Int32 { return 0; }
+  // 1 they took the offer and left, 0 they turned it down, -1 nobody to ask.
+  public func Headhunt(game: GameInstance, id: Int32, faction: CName, price: Int32) -> Int32 { return -1; }
+  public func CrewFundAdd(game: GameInstance, amount: Int32) -> Bool { return false; }
+  // Eddies to V on Cyberbane's reward scale, and from V all or nothing; Corpo's own transfers before level 6.
+  public func PayV(game: GameInstance, amount: Int32) -> Int32 {
+    CCPay(game, amount);
+    return Max(amount, 0);
+  }
+  public func ChargeV(game: GameInstance, amount: Int32) -> Bool { return CCTake(game, amount); }
+  // How one of V's kills or knockdowns went, by the body; false when Cyberbane has no report of it.
+  public func KillReport(game: GameInstance, body: EntityID, out witnessed: Bool, out stealth: Bool, out lethal: Bool,
+                         out method: Int32) -> Bool { return false; }
+  // Corpo's intel on one corporation's people (Core/Level6.reds, CCIntel), answered by `asset`.
+  public func Intel(game: GameInstance, faction: CName, asset: ref<IScriptable>) -> Bool { return false; }
+  public func Headline(game: GameInstance, key: CName, faction: CName) -> Bool { return false; }
+  // Goods V carries and sells through Cyberbane's own talk.
+  public func Goods(game: GameInstance, owner: CName, worth: Int32) -> Bool { return false; }
+  public func SayAloud(game: GameInstance, speaker: EntityID, text: String) -> Bool { return false; }
+  // Bianca V, the corporations' middleman: a line in her words, and a corporation's passed on by her.
+  public func FromHandler(game: GameInstance, text: String) -> Bool { return false; }
+  public func RelayFrom(game: GameInstance, corp: CName, text: String) -> Bool { return false; }
+  public func PinWith(game: GameInstance, captionKey: CName, lineKey: CName, pos: Vector4, until: Float) -> Int32 { return 0; }
+  public func OnBar(game: GameInstance, body: EntityID, labelKey: CName) -> Bool { return false; }
+  public func HomeGround(game: GameInstance) -> Bool { return false; }
 }
 
 @if(ModuleExists("Cyberbane.Api3"))
@@ -146,7 +227,8 @@ public class CCLevel3 extends CCLevel3Base {
     return CyberbaneAPI.EndEvent(game, kind);
   }
 
-  // Once a launch: Cyberbane's titles outlive a session, and adding one twice would list it twice.
+  // Once a launch: Cyberbane's titles outlive a session, and before 2.8.3 adding one twice listed it twice (2.8.3
+  // refuses the second copy itself, so on it the flag only saves the asking).
   public func RegisterTitles(game: GameInstance) -> Void {
     let launch = CCLaunch.Get();
     if !IsDefined(launch) || launch.titlesRegistered {
@@ -160,7 +242,8 @@ public class CCLevel3 extends CCLevel3Base {
       def.display = CCT(CCTitleNameKey(i));
       def.conditionKey = CCTitleConditionKey(i);
       def.priority = 40;
-      def.hidden = false;
+      // The Asset's titles can only be won on level 6: hidden on an older Cyberbane.
+      def.hidden = i >= CCTitleQuiet() && !this.Level6();
       CyberbaneAPI.RegisterTitle(def);
       i += 1;
     }
@@ -169,5 +252,14 @@ public class CCLevel3 extends CCLevel3Base {
 
   public func UnlockTitle(game: GameInstance, id: CName) -> Bool {
     return CyberbaneAPI.UnlockTitle(game, id);
+  }
+
+  public func PlaceId(game: GameInstance) -> CName {
+    return CyberbaneAPI.PlaceId(game);
+  }
+
+  public func FindPlacesIn(game: GameInstance, placeId: CName, near: Float, far: Float, out positions: array<Vector4>,
+                           out names: array<String>) -> Int32 {
+    return CyberbaneAPI.FindPlacesIn(game, placeId, near, far, positions, names);
   }
 }

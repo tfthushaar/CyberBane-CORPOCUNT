@@ -107,6 +107,8 @@ def main() -> int:
             continue
         text = without_comments(path.read_text(encoding="utf-8"))
         where = path.relative_to(ROOT)
+        # A package of its own outside English (the translation loader's one-line test) defines its keys itself.
+        own = {k for k, _ in LINE.findall(text)}
         prefixes = set(KEYFOR.findall(text))
         for prefix in prefixes:
             for suffix in suffixes:
@@ -116,7 +118,7 @@ def main() -> int:
                     print(f"MISSING  {key}  (built by CCKeyFor in {where})")
                     problems += 1
         for key in LITERAL.findall(text):
-            if key in prefixes:
+            if key in prefixes or key in own:
                 continue
             named.add(key)
             if key not in english:

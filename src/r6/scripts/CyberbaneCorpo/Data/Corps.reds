@@ -223,6 +223,9 @@ public func CCIncidentMeetingAccepted() -> Int32 = 18
 public func CCIncidentMeetingRefused() -> Int32 = 19
 public func CCIncidentBlackSite() -> Int32 = 20
 public func CCIncidentRetainerBroken() -> Int32 = 21
+public func CCIncidentContract() -> Int32 = 22
+public func CCIncidentSqueeze() -> Int32 = 23
+public func CCIncidentCheckpoint() -> Int32 = 24
 
 // The incident in the corporation's own words, for Your File. {0} a count, {1} where.
 public func CCIncidentKey(kind: Int32) -> CName {
@@ -248,6 +251,9 @@ public func CCIncidentKey(kind: Int32) -> CName {
     case 19: return n"CyberbaneCorpo-File-MeetingRefused";
     case 20: return n"CyberbaneCorpo-File-BlackSite";
     case 21: return n"CyberbaneCorpo-File-RetainerBroken";
+    case 22: return n"CyberbaneCorpo-File-Contract";
+    case 23: return n"CyberbaneCorpo-File-Squeeze";
+    case 24: return n"CyberbaneCorpo-File-Checkpoint";
     default: return n"CyberbaneCorpo-File-Unknown";
   }
 }

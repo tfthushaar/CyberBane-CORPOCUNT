@@ -31,6 +31,14 @@ public class CCListener extends CBListener {
     }
   }
 
+  // A Rival changed (Cyberbane's own life): the Asset's targets who got away, and other corporations' Assets.
+  public func OnRivalEvent(game: GameInstance, rivalId: Int32, kind: CName) -> Void {
+    let c = this.core;
+    if IsDefined(c) {
+      c.asset.NoteRival(game, rivalId, kind);
+    }
+  }
+
   public func OnPlaythroughReset(game: GameInstance, epoch: Int32) -> Void {
     let c = this.core;
     if IsDefined(c) {
@@ -92,6 +100,9 @@ public func CCTokenProgram() -> Int32 = 820000
 public func CCTokenSellFiles() -> Int32 = 830000
 public func CCTokenReturnFiles() -> Int32 = 840000
 public func CCTokenMeeting() -> Int32 = 850000
+public func CCTokenContract() -> Int32 = 860000
+public func CCTokenBurn() -> Int32 = 870000
+public func CCTokenReport() -> Int32 = 880000
 
 // What waits for an answer in a corporation's thread this session. Cyberbane keeps one question per thread and a new
 // one takes the old one's place, so a question is only put over by one that matters as much or more.
@@ -102,6 +113,9 @@ public func CCAskFiles() -> Int32 = 3
 public func CCAskProgram() -> Int32 = 4
 public func CCAskJob() -> Int32 = 5
 public func CCAskMeeting() -> Int32 = 6
+public func CCAskContract() -> Int32 = 7
+public func CCAskBurn() -> Int32 = 8
+public func CCAskReport() -> Int32 = 9
 
 // The rarity a kill reported without a record (level 2) counts as.
 public func CCRarityNormal() -> Int32 {
@@ -118,6 +132,8 @@ public class CCCore extends CCCoreBase {
   public let desks: ref<CCDesks>;
   public let city: ref<CCCity>;
   public let hub: ref<CCHub>;
+  public let posts: ref<CCPosts>;
+  public let asset: ref<CCAsset>;
   public let answers: ref<CCAnswers>;
   private let m_listener: ref<CCListener>;
   private let m_actions: ref<CCHubActions>;
@@ -125,7 +141,11 @@ public class CCCore extends CCCoreBase {
   private let m_wasOn: Bool;
   // Per corporation, this session: what is waiting for V's answer in its thread, and the tick it last texted on its own.
   private let m_asking: array<Int32>;
+  // The token of that question, to take it back (level 5's WithdrawAsk).
+  private let m_askToken: array<Int32>;
   private let m_textTick: Int32;
+  // When Corpo last made V an offer V didn't ask for, this session (game seconds).
+  private let m_offerAt: Float;
 
   // ---- The session ----------------------------------------------------------------------------------------------
 
@@ -152,6 +172,10 @@ public class CCCore extends CCCoreBase {
       this.city.core = this;
       this.hub = new CCHub();
       this.hub.core = this;
+      this.posts = new CCPosts();
+      this.posts.core = this;
+      this.asset = new CCAsset();
+      this.asset.core = this;
     }
     this.RegisterCorps();
     this.RegisterLines(game);
@@ -162,6 +186,8 @@ public class CCCore extends CCCoreBase {
     this.city.Start(game);
     this.CheckPlaythrough(game);
     this.hub.Start(game, this.m_actions);
+    this.posts.Start(game);
+    this.asset.Start(game);
     this.m_wasOn = true;
     CCLog.Info(s"Corpo \(CCVersion()) started on Cyberbane's extension API level \(CyberbaneAPI.ApiLevel()) (built for \(CCApiLevelBuiltFor()))."
              + (this.l3.Present() ? "" : " Without level 3 (Cyberbane 2.8.1) the corporations send nobody of their own, put no price on V and run no programs."));
@@ -173,6 +199,12 @@ public class CCCore extends CCCoreBase {
     }
     if IsDefined(this.response) {
       this.response.ReleaseWorld(game);
+    }
+    if IsDefined(this.posts) {
+      this.posts.ReleaseWorld(game);
+    }
+    if IsDefined(this.asset) {
+      this.asset.ReleaseWorld(game);
     }
     if IsDefined(this.m_listener) {
       CyberbaneAPI.UnregisterListener(game, this.m_listener);
@@ -188,6 +220,8 @@ public class CCCore extends CCCoreBase {
       if this.m_wasOn {
         this.city.CallOff(game);
         this.response.CallOff(game);
+        this.posts.ReleaseWorld(game);
+        this.asset.CallOff(game);
         this.desks.DropQueue();
         CCLog.Info("Corpo is switched off: it keeps its books and does nothing until switched on again.");
       }
@@ -209,6 +243,8 @@ public class CCCore extends CCCoreBase {
     this.response.Tick(game, this.m_ticks);
     this.programs.Tick(game, this.m_ticks);
     this.city.Tick(game, s, this.m_ticks);
+    this.posts.Tick(game, this.m_ticks);
+    this.asset.Tick(game, this.m_ticks);
     if this.m_ticks % CCConfig.WatchEveryTicks() == 0 {
       this.hub.Refresh(game);
     }
@@ -235,12 +271,18 @@ public class CCCore extends CCCoreBase {
   public func NoteKill(game: GameInstance, faction: CName, rarity: Int32) -> Void {
     this.ledger.NoteKill(game, faction, rarity);
     this.programs.NoteKill(game, faction);
+    this.asset.NoteKill(game, faction);
+    let corp = CCCorpIndex(faction);
+    if corp >= 0 && this.OnCorpGround(game, corp) {
+      this.response.Cleanup(game, corp);
+    }
   }
 
   public func NoteSignal(game: GameInstance, name: CName, faction: CName, value: Int32) -> Void {
     this.ledger.FromSignal(game, name, faction, value);
     this.programs.FromSignal(game, name, faction, value);
     this.response.FromSignal(game, name, faction, value);
+    this.asset.FromSignal(game, name, faction, value);
   }
 
   // ---- The corporations Corpo registers, and every corporation's line -----------------------------------------
@@ -312,6 +354,12 @@ public class CCCore extends CCCoreBase {
     let deals = CCDealBook.Get(game);
     this.city.Reset(game);
     this.response.ReleaseWorld(game);
+    this.posts.ReleaseWorld(game);
+    this.asset.ReleaseWorld(game);
+    let asset = CCAssetBook.Get(game);
+    if IsDefined(asset) { asset.Clear(); }
+    let ground = CCGroundBook.Get(game);
+    if IsDefined(ground) { ground.Clear(); }
     if IsDefined(book) { book.ResetFor(epoch); }
     if IsDefined(ledger) { ledger.Clear(); }
     if IsDefined(desks) { desks.Clear(); }
@@ -323,7 +371,10 @@ public class CCCore extends CCCoreBase {
     this.desks.Reset();
     this.board.Reset();
     this.programs.Reset();
+    this.posts.Reset();
+    this.asset.Reset();
     ArrayClear(this.m_asking);
+    ArrayClear(this.m_askToken);
   }
 
   // ---- Who is on, and how a corporation stands with V ----------------------------------------------------------
@@ -383,6 +434,15 @@ public class CCCore extends CCCoreBase {
     return this.board.Tier(corp) >= CCShareBoard();
   }
 
+  // V stands on the corporation's own ground: City Center, or one of its places (corpo.md 4.2).
+  public func OnCorpGround(game: GameInstance, corp: Int32) -> Bool {
+    if Equals(CyberbaneAPI.CurrentDistrict(game), n"CityCenter") {
+      return true;
+    }
+    let place = CCPostPlaceOf(this.l3.PlaceId(game));
+    return IsNameValid(place) && CCPostCorp(place, CCGameDay(CCGameSeconds(game))) == corp;
+  }
+
   // ---- Texts ----------------------------------------------------------------------------------------------------
 
   // The corporation's first word, the first time it texts V at all: it opens the line. "" once it is open. The caller
@@ -417,6 +477,24 @@ public class CCCore extends CCCoreBase {
       return false;
     }
     this.SetAsking(corp, kind);
+    while ArraySize(this.m_askToken) < CCCorpCount() {
+      ArrayPush(this.m_askToken, 0);
+    }
+    this.m_askToken[corp] = token;
+    return true;
+  }
+
+  // The matter a waiting question of this kind asks about was settled some other way (the Hub, Partner Net, another
+  // thread): the question is taken back, so its answers neither show nor cost anything (expansions.md 5.4). False when
+  // it can't be (no such question waiting, or a Cyberbane before 2.8.3); the caller's own refund covers that.
+  public func Withdraw(game: GameInstance, corp: Int32, kind: Int32) -> Bool {
+    if corp < 0 || corp >= ArraySize(this.m_askToken) || this.Asking(corp) != kind {
+      return false;
+    }
+    if !this.l3.Withdraw(game, CCCorpSender(corp), this.m_askToken[corp]) {
+      return false;
+    }
+    this.DoneAsking(corp, kind);
     return true;
   }
 
@@ -448,6 +526,16 @@ public class CCCore extends CCCoreBase {
   // five texts at once. Nothing at all while Cyberbane's clocks stand still (the story on stage).
   public func MayTextNow(game: GameInstance) -> Bool {
     return !this.l3.ClockHeld(game) && (this.m_textTick == 0 || this.m_ticks - this.m_textTick >= CCConfig.TextGapTicks());
+  }
+
+  // One unasked-for offer from all of Corpo per in-game hour (expansions.md 5.3), whichever part makes it: a city job, a
+  // program, an executive's meeting or one of Bianca's contracts. What V asks for is never held back.
+  public func MayOffer(game: GameInstance) -> Bool {
+    return this.m_offerAt <= 0.0 || CCGameSeconds(game) - this.m_offerAt >= CCConfig.OfferGapSeconds();
+  }
+
+  public func Offered(game: GameInstance) -> Void {
+    this.m_offerAt = CCGameSeconds(game);
   }
 
   public func TextedNow() -> Void {
@@ -485,6 +573,21 @@ public class CCCore extends CCCoreBase {
     if range == 5 {
       this.DoneAsking(corp, CCAskMeeting());
       this.city.MeetingAnswered(game, corp, choice);
+      return;
+    }
+    if range == 6 {
+      this.DoneAsking(corp, CCAskContract());
+      this.asset.Answered(game, corp, choice, paid);
+      return;
+    }
+    if range == 7 {
+      this.DoneAsking(corp, CCAskBurn());
+      this.asset.BurnAnswered(game, corp, choice, paid);
+      return;
+    }
+    if range == 8 {
+      this.DoneAsking(corp, CCAskReport());
+      this.desks.ReportAnswered(game, corp, choice, paid);
       return;
     }
     if range < 0 {

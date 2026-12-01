@@ -33,6 +33,8 @@ public func CCActReturnFiles() -> Int32 = 9
 public func CCActDirective() -> Int32 = 10
 public func CCActMeetAccept() -> Int32 = 11
 public func CCActMeetRefuse() -> Int32 = 12
+// The Asset's buttons are 13 to 18 (Asset/Asset.reds).
+public func CCActReport() -> Int32 = 19
 
 @if(ModuleExists("Cyberbane.Api2"))
 public class CCDesks {
@@ -43,6 +45,8 @@ public class CCDesks {
   private let m_briefs: array<String>;
   // A priced briefing question waiting in the thread, not yet answered and not bought some other way.
   private let m_briefAsked: array<Bool>;
+  // The same for a report on a competitor, and whom it was about.
+  private let m_reportAsked: array<Bool>;
   // Buttons pressed on the site, waiting for the tick: corporation times 100 plus the service.
   private let m_queued: array<Int32>;
 
@@ -50,6 +54,7 @@ public class CCDesks {
     ArrayClear(this.m_menus);
     ArrayClear(this.m_briefs);
     ArrayClear(this.m_briefAsked);
+    ArrayClear(this.m_reportAsked);
   }
 
   private func Ensure() -> Void {
@@ -61,6 +66,9 @@ public class CCDesks {
     }
     while ArraySize(this.m_briefAsked) < CCCorpCount() {
       ArrayPush(this.m_briefAsked, false);
+    }
+    while ArraySize(this.m_reportAsked) < CCCorpCount() {
+      ArrayPush(this.m_reportAsked, false);
     }
   }
 
@@ -139,6 +147,10 @@ public class CCDesks {
       }
       ArrayPush(labels, CCT(n"CyberbaneCorpo-Menu-Brief"));
       ArrayPush(menu.actions, CCActBrief());
+      if IsNameValid(this.Competitor(game, corp)) {
+        ArrayPush(labels, CCT(n"CyberbaneCorpo-Menu-Report"));
+        ArrayPush(menu.actions, CCActReport());
+      }
       return;
     }
     if ArraySize(menu.actions) > 0 {
@@ -169,6 +181,10 @@ public class CCDesks {
       this.RequestWork(game, corp);
       return;
     }
+    if act == CCActReport() {
+      this.AskReport(game, corp);
+      return;
+    }
     if act == CCActBrief() {
       this.AskBrief(game, corp);
       return;
@@ -191,9 +207,14 @@ public class CCDesks {
     if IsDefined(desk) {
       desk.AddSettle(corp, CCGameSeconds(game));
     }
+    // A settle menu still waiting in the thread is taken back (level 5); before that, spent, and its price paid back.
     this.Ensure();
     if IsDefined(this.m_menus[corp]) {
-      this.m_menus[corp].spent = true;
+      if c.Withdraw(game, corp, CCAskMenu()) {
+        this.m_menus[corp] = null;
+      } else {
+        this.m_menus[corp].spent = true;
+      }
     }
     let standing = c.Standing(game, corp);
     if standing < 0.0 {
@@ -254,6 +275,82 @@ public class CCDesks {
     }
   }
 
+  // ---- Report a competitor (corpo.md 9.1) -------------------------------------------------------------------------
+
+  // The gang most against V that a corporation holding V's partner code will lean on: one hostile to V, the most hostile
+  // first. Nobody while a report is still in force, or before level 3 (the posture layer it works through).
+  public func Competitor(game: GameInstance, corp: Int32) -> CName {
+    let c = this.core;
+    let ground = CCGroundBook.Get(game);
+    if !c.l3.Present() || !IsDefined(ground) || ground.Reporting(CCGameSeconds(game)) || !CCCorpHasPeople(corp) {
+      return n"";
+    }
+    let worst = n"";
+    let worstStanding = CCConfig.PostureHostile();
+    let factions = CCTrackedFactions();
+    for f in factions {
+      if CCCorpIndex(f) < 0 && CyberbaneAPI.FactionOn(f) {
+        let standing = CyberbaneAPI.GetStanding(game, f);
+        if standing <= worstStanding {
+          worst = f;
+          worstStanding = standing;
+        }
+      }
+    }
+    return worst;
+  }
+
+  // Asked from the menu: the price as a question of its own, as a briefing is.
+  private func AskReport(game: GameInstance, corp: Int32) -> Void {
+    let competitor = this.Competitor(game, corp);
+    if !IsNameValid(competitor) {
+      this.core.Say(game, corp, CCDeskLine(CCDeskRiskAssessment(), CCT(n"CyberbaneCorpo-Report-Nobody")));
+      return;
+    }
+    let options: array<String>;
+    ArrayPush(options, CCTf(n"CyberbaneCorpo-Report-Pay", [CCMoney(CCConfig.ReportPrice())]));
+    ArrayPush(options, CCT(n"CyberbaneCorpo-Brief-No"));
+    let text = CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-Report-Ask", [CyberbaneAPI.FactionLabel(competitor)]));
+    if this.core.Ask(game, corp, CCAskReport(), text, options, CCConfig.ReportPrice(), CCTokenReport() + corp) {
+      this.Ensure();
+      this.m_reportAsked[corp] = true;
+    }
+  }
+
+  public func ReportAnswered(game: GameInstance, corp: Int32, choice: Int32, paid: Bool) -> Void {
+    this.Ensure();
+    let open = corp >= 0 && corp < ArraySize(this.m_reportAsked) && this.m_reportAsked[corp];
+    if corp >= 0 && corp < ArraySize(this.m_reportAsked) {
+      this.m_reportAsked[corp] = false;
+    }
+    if choice == 0 && paid {
+      if open && IsNameValid(this.Competitor(game, corp)) {
+        this.Report(game, corp);
+      } else {
+        this.Refund(game, corp, CCConfig.ReportPrice(), CCDeskRiskAssessment(), n"CyberbaneCorpo-Report-Refunded");
+      }
+    }
+  }
+
+  // The corporation's people lean on the gang: for a few days it sits a band warmer towards V (a posture layer of
+  // Cyberbane's, never what V earned), by text, as a crew job is.
+  private func Report(game: GameInstance, corp: Int32) -> Void {
+    let c = this.core;
+    let ground = CCGroundBook.Get(game);
+    let gang = this.Competitor(game, corp);
+    if !IsDefined(ground) || !IsNameValid(gang) {
+      CCPay(game, CCConfig.ReportPrice());
+      return;
+    }
+    let until = CCGameSeconds(game) + CCConfig.ReportDays() * CCConfig.SecondsPerDay();
+    let layer = c.l3.AddLayer(game, gang, CCConfig.ReportLayer(), until, n"CyberbaneCorpo-Layer-Report");
+    ground.Report(corp, gang, layer, until);
+    CyberbaneAPI.FileHistory(game, CCCorpFaction(corp), n"CyberbaneCorpo-History-Report");
+    c.Say(game, corp, CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-Report-Done", [CyberbaneAPI.FactionLabel(gang)])));
+    c.hub.Refresh(game);
+    CCLog.Info(s"\(NameToString(CCCorpFaction(corp))) leaned on \(NameToString(gang)) for V.");
+  }
+
   // A price Cyberbane took for something already done some other way, paid back with the desk's word for it.
   private func Refund(game: GameInstance, corp: Int32, price: Int32, desk: Int32, key: CName) -> Void {
     CCPay(game, price);
@@ -303,7 +400,7 @@ public class CCDesks {
           if standing <= CCConfig.PostureVendetta() {
             label = CCTf(n"CyberbaneCorpo-Brief-Vendetta", [label]);
           }
-          hostile = StrLen(hostile) > 0 ? hostile + ", " + label : label;
+          hostile = StrLen(hostile) > 0 ? hostile + CCT(n"CyberbaneCorpo-Format-List") + label : label;
         }
       }
     }
@@ -314,7 +411,7 @@ public class CCDesks {
     while i < CCCorpCount() {
       if i != corp && c.CorpOn(game, i) && c.Tier(game, i) > CCTierNobody() {
         let one = CCTf(n"CyberbaneCorpo-Brief-File", [CCCorpName(i), CCT(CCTierNameKey(c.Tier(game, i)))]);
-        files = StrLen(files) > 0 ? files + ", " + one : one;
+        files = StrLen(files) > 0 ? files + CCT(n"CyberbaneCorpo-Format-List") + one : one;
       }
       i += 1;
     }
@@ -356,7 +453,7 @@ public class CCDesks {
     for id in picked {
       let one = CCTf(n"CyberbaneCorpo-Brief-Rival", [CyberbaneAPI.RivalName(game, id), IntToString(CyberbaneAPI.RivalRank(game, id)),
                                                      CyberbaneAPI.FactionLabel(CyberbaneAPI.RivalFaction(game, id))]);
-      names = StrLen(names) > 0 ? names + "; " + one : one;
+      names = StrLen(names) > 0 ? names + CCT(n"CyberbaneCorpo-Format-ListLong") + one : one;
     }
     return CCTf(n"CyberbaneCorpo-Brief-Rivals", [names]);
   }
@@ -372,6 +469,14 @@ public class CCDesks {
     ArrayClear(acts);
     if !IsDefined(c) || !c.CorpOn(game, corp) {
       return;
+    }
+    let assetLabels: array<String>;
+    let assetActs: array<Int32>;
+    c.asset.Acts(game, corp, assetLabels, assetActs);
+    let k = 0;
+    while k < ArraySize(assetActs) && k < ArraySize(assetLabels) {
+      this.AddAct(cap, labels, acts, assetLabels[k], assetActs[k]);
+      k += 1;
     }
     if c.city.MeetingWaiting(game, corp) {
       this.AddAct(cap, labels, acts, CCT(n"CyberbaneCorpo-Hub-ActMeetAccept"), CCActMeetAccept());
@@ -410,6 +515,11 @@ public class CCDesks {
     if this.HasCode(game, corp) {
       if c.WillWork(game, corp) {
         this.AddAct(cap, labels, acts, CCT(n"CyberbaneCorpo-Hub-ActWork"), CCActWork());
+      }
+      let competitor = this.Competitor(game, corp);
+      if IsNameValid(competitor) {
+        this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActReport", [CyberbaneAPI.FactionLabel(competitor), CCMoney(CCConfig.ReportPrice())]),
+                    CCActReport());
       }
       this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActBrief", [CCMoney(CCConfig.BriefingPrice())]), CCActBrief());
     }
@@ -478,6 +588,23 @@ public class CCDesks {
   // What a service does, wherever it was asked for.
   public func Do(game: GameInstance, corp: Int32, act: Int32) -> Void {
     let c = this.core;
+    if act >= CCActContractIntel() && act <= CCActCounter() {
+      c.asset.Act(game, corp, act);
+      c.hub.Refresh(game);
+      return;
+    }
+    if act == CCActReport() {
+      if c.l3.ChargeV(game, CCConfig.ReportPrice()) {
+        this.Ensure();
+        this.m_reportAsked[corp] = false;
+        c.Withdraw(game, corp, CCAskReport());
+        this.Report(game, corp);
+      } else {
+        c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Settle-Short", [CCMoney(CCConfig.ReportPrice())])));
+      }
+      c.hub.Refresh(game);
+      return;
+    }
     if act == CCActSettle() {
       let price = this.SettlePrice(game, corp);
       if CCTake(game, price) {
@@ -490,6 +617,7 @@ public class CCDesks {
       this.RequestWork(game, corp);
     }
     if act == CCActTakeProgram() || act == CCActDeclineProgram() {
+      c.Withdraw(game, corp, CCAskProgram());
       c.DoneAsking(corp, CCAskProgram());
       c.programs.OfferAnswered(game, corp, act == CCActTakeProgram() ? 0 : 1);
     }
@@ -513,6 +641,7 @@ public class CCDesks {
       c.board.Directive(game, corp);
     }
     if act == CCActMeetAccept() || act == CCActMeetRefuse() {
+      c.Withdraw(game, corp, CCAskMeeting());
       c.DoneAsking(corp, CCAskMeeting());
       c.city.MeetingAnswered(game, corp, act == CCActMeetAccept() ? 0 : 1);
     }
@@ -520,6 +649,7 @@ public class CCDesks {
       if CCTake(game, CCConfig.BriefingPrice()) {
         this.Ensure();
         this.m_briefAsked[corp] = false;
+        c.Withdraw(game, corp, CCAskBrief());
         this.GiveBriefing(game, corp);
       } else {
         c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Settle-Short", [CCMoney(CCConfig.BriefingPrice())])));

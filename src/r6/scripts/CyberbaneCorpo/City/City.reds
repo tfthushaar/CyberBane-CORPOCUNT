@@ -22,6 +22,7 @@ public func CCEventTakeover() -> CName = n"CorpoHostileTakeover"
 public func CCEventWhistle() -> CName = n"CorpoWhistleblower"
 public func CCEventMeeting() -> CName = n"CorpoBadForBusiness"
 public func CCEventBlackSite() -> CName = n"CorpoBlackSite"
+public func CCEventAudit() -> CName = n"CorpoAudit"
 
 // How a job ended.
 public func CCEndKept() -> Int32 = 1          // done: the courier stopped, the site held, the files taken, the site raided
@@ -49,6 +50,7 @@ public class CCCity {
   private let m_whistle: ref<CCWhistleHandler>;
   private let m_meeting: ref<CCMeetingHandler>;
   private let m_blackSite: ref<CCBlackSiteHandler>;
+  private let m_audit: ref<CCAuditHandler>;
   private let m_ticks: Int32;
   // This session's part of the current job: whether its world part was asked for, and the handles Cyberbane gave.
   private let m_started: Bool;
@@ -72,11 +74,14 @@ public class CCCity {
       this.m_meeting.city = this;
       this.m_blackSite = new CCBlackSiteHandler();
       this.m_blackSite.city = this;
+      this.m_audit = new CCAuditHandler();
+      this.m_audit.city = this;
     }
     CyberbaneAPI.RegisterEventKind(game, CCEventTakeover(), this.m_takeover, n"CyberbaneCorpo-Event-Takeover");
     CyberbaneAPI.RegisterEventKind(game, CCEventWhistle(), this.m_whistle, n"CyberbaneCorpo-Event-Whistle");
     CyberbaneAPI.RegisterEventKind(game, CCEventMeeting(), this.m_meeting, n"CyberbaneCorpo-Event-Meeting");
     CyberbaneAPI.RegisterEventKind(game, CCEventBlackSite(), this.m_blackSite, n"CyberbaneCorpo-Event-BlackSite");
+    CyberbaneAPI.RegisterEventKind(game, CCEventAudit(), this.m_audit, n"CyberbaneCorpo-Event-Audit");
   }
 
   // Every tick, on or off: a kind switched off is ended by Cyberbane the safe way if it is running.
@@ -86,6 +91,7 @@ public class CCCity {
     CyberbaneAPI.SetEventKindOn(game, CCEventWhistle(), on && s.whistles);
     CyberbaneAPI.SetEventKindOn(game, CCEventMeeting(), s.enabled && s.meetings && CyberbaneAPI.IsEnabled());
     CyberbaneAPI.SetEventKindOn(game, CCEventBlackSite(), on && s.blackSites);
+    CyberbaneAPI.SetEventKindOn(game, CCEventAudit(), on && s.audits);
   }
 
   // Start over: anything of the job in the world goes; the book is cleared by the core.
@@ -158,7 +164,10 @@ public class CCCity {
 
   private func MaybeOffer(game: GameInstance, book: ref<CCEventBook>, s: ref<CCSettings>) -> Void {
     let c = this.core;
-    if !s.events || !c.VKnown(game) || c.l3.ClockHeld(game) || this.InBadlands(game) || !IsNameValid(CyberbaneAPI.CurrentDistrict(game)) {
+    let asset = CCAssetBook.Get(game);
+    // Never over a contract of the Asset's, and within Corpo's one unasked-for offer an hour.
+    if !s.events || !c.VKnown(game) || c.l3.ClockHeld(game) || this.InBadlands(game) || !IsNameValid(CyberbaneAPI.CurrentDistrict(game))
+       || !c.MayOffer(game) || (IsDefined(asset) && asset.State() != 0) {
       return;
     }
     let now = CCGameSeconds(game);
@@ -184,6 +193,7 @@ public class CCCity {
       }
       if ArraySize(curious) > 0 && this.OfferCourier(game, book, curious[RandRange(0, ArraySize(curious))], false) {
         ccBook.ClearCurious();
+        c.Offered(game);
         return;
       }
     }
@@ -201,10 +211,17 @@ public class CCCity {
     if s.blackSites {
       ArrayPush(kinds, CCJobBlackSite());
     }
+    if couriers && s.freight && CCStreetCred(game) >= CCConfig.FreightStreetCred() {
+      ArrayPush(kinds, CCJobFreight());
+    }
+    if s.audits && c.l3.Level6() {
+      ArrayPush(kinds, CCJobAudit());
+    }
     // Each kind tried once, in a random order weighted by how often it is listed.
     while ArraySize(kinds) > 0 {
       let kind = kinds[RandRange(0, ArraySize(kinds))];
       if this.OfferKind(game, book, kind) {
+        c.Offered(game);
         return;
       }
       let k = ArraySize(kinds) - 1;
@@ -224,6 +241,8 @@ public class CCCity {
     if kind == CCJobTakeover() { return this.OfferTakeover(game, book); }
     if kind == CCJobWhistle() { return this.OfferWhistle(game, book); }
     if kind == CCJobBlackSite() { return this.OfferBlackSite(game, book); }
+    if kind == CCJobFreight() { return this.OfferAnyFreight(game, book); }
+    if kind == CCJobAudit() { return this.OfferAudit(game, book); }
     return false;
   }
 
@@ -245,6 +264,164 @@ public class CCCity {
       ArrayErase(offerers, k);
     }
     return false;
+  }
+
+  // City Freight (corpo.md 10.10): a rival's armoured van between two corporate places, offered once V is infamous.
+  private func OfferAnyFreight(game: GameInstance, book: ref<CCEventBook>) -> Bool {
+    let c = this.core;
+    let offerers: array<Int32>;
+    let i = 0;
+    while i < CCCorpCount() {
+      if c.WillWork(game, i) {
+        ArrayPush(offerers, i);
+      }
+      i += 1;
+    }
+    while ArraySize(offerers) > 0 {
+      let k = RandRange(0, ArraySize(offerers));
+      if this.OfferFreight(game, book, offerers[k]) {
+        return true;
+      }
+      ArrayErase(offerers, k);
+    }
+    return false;
+  }
+
+  private func OfferFreight(game: GameInstance, book: ref<CCEventBook>, offerer: Int32) -> Bool {
+    let c = this.core;
+    let targets: array<Int32>;
+    let rivals = CCCorpRivals(offerer);
+    for r in rivals {
+      if c.CorpOn(game, r) && CyberbaneAPI.FactionOn(CCSecurityFaction(r)) && !c.OnBoard(r) {
+        ArrayPush(targets, r);
+      }
+    }
+    if ArraySize(targets) == 0 {
+      return false;
+    }
+    let target = targets[RandRange(0, ArraySize(targets))];
+    let start: Vector4;
+    let end: Vector4;
+    let startName: String;
+    let endName: String;
+    if !this.PickFreightRoute(game, start, startName, end, endName) && !this.PickRoute(game, start, startName, end, endName) {
+      return false;
+    }
+    let now = CCGameSeconds(game);
+    let from = now + CCConfig.CourierLeadSeconds();
+    let serial = book.Begin(CCJobFreight(), offerer, target, false, now, from, from + CCConfig.CourierWindowSeconds());
+    book.AddPoint(start);
+    book.AddPoint(end);
+    let text = CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-Offer-Freight",
+      [CCCorpName(target), startName, CyberbaneAPI.ClockWord(from), endName, CCMoney(CCConfig.FreightPay())]));
+    let options: array<String>;
+    ArrayPush(options, CCT(n"CyberbaneCorpo-Answer-Take"));
+    ArrayPush(options, CCT(n"CyberbaneCorpo-Answer-Pass"));
+    if !c.Ask(game, offerer, CCAskJob(), text, options, 0, serial) {
+      book.End();
+      return false;
+    }
+    c.hub.Refresh(game);
+    CCLog.Info(s"Offered a freight job (\(NameToString(CCCorpFaction(offerer))) against \(NameToString(CCCorpFaction(target)))).");
+    return true;
+  }
+
+  // From a corporate place near V to another across the city (corpo.md 4.2), on level 3; false to fall back on the
+  // courier's route.
+  private func PickFreightRoute(game: GameInstance, out start: Vector4, out startName: String, out end: Vector4,
+                                out endName: String) -> Bool {
+    let c = this.core;
+    let places = CCPostPlaces();
+    let found = false;
+    for p in places {
+      let positions: array<Vector4>;
+      let names: array<String>;
+      let n = Min(c.l3.FindPlacesIn(game, p, CCConfig.CourierStartMin(), CCConfig.CourierStartMax(), positions, names),
+                  Min(ArraySize(positions), ArraySize(names)));
+      if !found && n > 0 {
+        start = positions[0];
+        startName = names[0];
+        found = true;
+      }
+    }
+    if !found {
+      return false;
+    }
+    for p in places {
+      let far: array<Vector4>;
+      let farNames: array<String>;
+      let m = Min(c.l3.FindPlacesIn(game, p, CCConfig.CourierEndMin(), CCConfig.CourierEndMax(), far, farNames),
+                  Min(ArraySize(far), ArraySize(farNames)));
+      let j = 0;
+      while j < m {
+        if Vector4.Distance(start, far[j]) >= CCConfig.CourierEndFromStart() {
+          end = far[j];
+          endName = farNames[j];
+          return true;
+        }
+        j += 1;
+      }
+    }
+    return false;
+  }
+
+  // ---- The Audit (corpo.md 10.7; level 6) ---------------------------------------------------------------------------
+
+  // A district the crew holds with a corporate place in it: the corporation audits the crew's corners there.
+  private func OfferAudit(game: GameInstance, book: ref<CCEventBook>) -> Bool {
+    let c = this.core;
+    let ground = CCGroundBook.Get(game);
+    let now = CCGameSeconds(game);
+    if !IsDefined(ground) || now < ground.AuditNextAt() || !c.l3.CrewOn() {
+      return false;
+    }
+    let districts = CCAuditDistricts();
+    for d in districts {
+      let corp = CCAuditCorp(d);
+      if Equals(CyberbaneAPI.TurfHolder(game, d), CCCrewTurf()) && c.CorpOn(game, corp) && !c.OnBoard(corp) {
+        let at: Vector4;
+        let name: String;
+        if this.PickPlace(game, d, 0.0, CCConfig.AuditPlaceFar(), at, name)
+           && this.SetEvent(game, book, CCJobAudit(), corp, corp, at, CCConfig.AuditLeadSeconds()) {
+          ground.SetAuditNextAt(now + CCConfig.AuditGap());
+          c.Say(game, corp, CCDeskLine(CCDeskLegal(), CCTf(n"CyberbaneCorpo-Offer-Audit",
+            [CCT(CCDistrictKey(d)), name, CyberbaneAPI.ClockWord(book.From())])));
+          c.hub.Refresh(game);
+          CCLog.Info(s"\(NameToString(CCCorpFaction(corp))) is auditing the crew in \(NameToString(d)).");
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  public func AuditEnded(game: GameInstance, placed: Bool, beaten: Bool) -> Void {
+    let c = this.core;
+    let book = CCEventBook.Get(game);
+    if !IsDefined(book) || book.Kind() != CCJobAudit() {
+      return;
+    }
+    this.m_started = false;
+    let corp = book.Offerer();
+    let ids = c.l3.CrewIds(game);
+    if beaten {
+      book.AddDone(CCJobAudit());
+      for id in ids {
+        c.l3.CrewLoyaltyBy(game, id, CCConfig.AuditLoyalty());
+      }
+      c.ledger.Change(game, corp, CCConfig.AuditLiability(), CCIncidentStaffLost(), CCConfig.AuditPeople(),
+                      CyberbaneAPI.CurrentDistrict(game), true);
+      c.Say(game, corp, CCDeskLine(CCDeskLegal(), CCT(n"CyberbaneCorpo-Audit-Resisted")));
+      this.Wrap(game, book, CCEndKept());
+      return;
+    }
+    // Nobody stood in their way: the audit fines the crew, and the crew takes it badly.
+    c.l3.CrewFundAdd(game, -CCConfig.AuditFine());
+    for id in ids {
+      c.l3.CrewLoyaltyBy(game, id, -CCConfig.AuditLoyalty());
+    }
+    c.Say(game, corp, CCDeskLine(CCDeskLegal(), CCTf(n"CyberbaneCorpo-Audit-Concluded", [CCMoney(CCConfig.AuditFine())])));
+    this.Wrap(game, book, placed ? CCEndFailed() : CCEndLapsed());
   }
 
   // A corporation V holds the code of, and one of its rivals: who tips V off, and about whom. -1 for none.
@@ -409,16 +586,18 @@ public class CCCity {
     let route: array<Vector4>;
     ArrayPush(route, book.Point(0));
     ArrayPush(route, book.Point(1));
+    let freight = book.Kind() == CCJobFreight();
     let spec = new CBConvoySpec();
     spec.faction = CCSecurityFaction(target);
-    spec.vehicles = CCCourierCars(target);
+    spec.vehicles = freight ? CCFreightCars(target) : CCCourierCars(target);
     spec.crew = CCSecurity(target);
     spec.route = route;
     spec.startsIn = MaxF(book.From() - now, 0.0);
     spec.speed = CCConfig.CourierSpeed();
     spec.hostile = true;
-    spec.rams = false;
-    spec.leadFlees = true;   // a courier runs for it
+    // A courier runs for it; freight's escorts ram and its van carries on.
+    spec.rams = freight;
+    spec.leadFlees = !freight;
     this.m_convoy = CyberbaneAPI.RequestConvoy(game, spec);
     if this.m_convoy <= 0 {
       CCLog.Info(s"Cyberbane would not take the courier: \(CyberbaneAPI.ConvoyWhyNot(game)).");
@@ -426,7 +605,7 @@ public class CCCity {
       return false;
     }
     this.m_started = true;
-    this.m_pin = CyberbaneAPI.PinPlace(game, n"CyberbaneCorpo-Pin-Courier", book.Point(0), book.Until());
+    this.m_pin = CyberbaneAPI.PinPlace(game, freight ? n"CyberbaneCorpo-Pin-Freight" : n"CyberbaneCorpo-Pin-Courier", book.Point(0), book.Until());
     return true;
   }
 
@@ -458,7 +637,7 @@ public class CCCity {
       return;
     }
     if outcome == CBConvoyOutcomeBroken() {
-      this.QueueLoot(where, CCConfig.CourierLootTier());
+      this.QueueLoot(where, book.Kind() == CCJobFreight() ? CCConfig.FreightLootTier() : CCConfig.CourierLootTier());
       this.Finish(game, book, CCEndKept());
       return;
     }
@@ -485,10 +664,11 @@ public class CCCity {
     }
     book.SetState(CCJobOn());
     let offerer = book.Offerer();
+    let freight = book.Kind() == CCJobFreight();
     if this.StartCourier(game, book) {
-      c.Say(game, offerer, CCDeskLine(CCDeskClientRelations(), CCT(n"CyberbaneCorpo-Courier-Confirmed")));
+      c.Say(game, offerer, CCDeskLine(CCDeskClientRelations(), CCT(freight ? n"CyberbaneCorpo-Freight-Confirmed" : n"CyberbaneCorpo-Courier-Confirmed")));
     } else {
-      c.Say(game, offerer, CCDeskLine(CCDeskClientRelations(), CCT(n"CyberbaneCorpo-Courier-Cancelled")));
+      c.Say(game, offerer, CCDeskLine(CCDeskClientRelations(), CCT(freight ? n"CyberbaneCorpo-Freight-Cancelled" : n"CyberbaneCorpo-Courier-Cancelled")));
     }
     c.hub.Refresh(game);
   }
@@ -503,7 +683,7 @@ public class CCCity {
       }
       return;
     }
-    if book.Kind() == CCJobCourier() {
+    if book.Kind() == CCJobCourier() || book.Kind() == CCJobFreight() {
       this.RunCourier(game, book, now);
       return;
     }
@@ -531,6 +711,7 @@ public class CCCity {
     if kind == CCJobWhistle() { return CCEventWhistle(); }
     if kind == CCJobMeeting() { return CCEventMeeting(); }
     if kind == CCJobBlackSite() { return CCEventBlackSite(); }
+    if kind == CCJobAudit() { return CCEventAudit(); }
     return CCEventTakeover();
   }
 
@@ -538,6 +719,7 @@ public class CCCity {
     if kind == CCJobWhistle() { return CCConfig.WhistleWindowSeconds(); }
     if kind == CCJobMeeting() { return CCConfig.MeetingWindowSeconds(); }
     if kind == CCJobBlackSite() { return CCConfig.BlackSiteWindowSeconds(); }
+    if kind == CCJobAudit() { return CCConfig.AuditWindowSeconds(); }
     return 0.0;
   }
 
@@ -554,6 +736,9 @@ public class CCCity {
     }
     if kind == CCJobMeeting() {
       this.m_meeting.corp = book.Offerer();
+    }
+    if kind == CCJobAudit() {
+      this.m_audit.corp = book.Offerer();
     }
     if kind == CCJobBlackSite() {
       this.m_blackSite.owner = book.Target();
@@ -660,13 +845,35 @@ public class CCCity {
   // ---- Whistleblower Run (corpo.md 10.1) ----------------------------------------------------------------------------
 
   private func OfferWhistle(game: GameInstance, book: ref<CCEventBook>) -> Bool {
-    let c = this.core;
-    let deals = CCDealBook.Get(game);
     let owner = -1;
     let buyer = this.Tipper(game, false, CCTierNobody(), owner);
+    return buyer >= 0 && this.OfferWhistleFor(game, book, buyer, owner);
+  }
+
+  // A tip from a Mandated Break (Posts/Posts.reds): the intern's corporation on one of its rivals, no code needed.
+  public func TipWhistle(game: GameInstance, buyer: Int32) -> Bool {
+    let c = this.core;
+    let book = CCEventBook.Get(game);
+    let deals = CCDealBook.Get(game);
+    let s = CCS(game);
+    if !IsDefined(book) || !IsDefined(deals) || book.Kind() != CCJobNone() || !s.events || !s.whistles || this.InBadlands(game) {
+      return false;
+    }
+    let rivals = CCCorpRivals(buyer);
+    for r in rivals {
+      if c.CorpOn(game, r) && !c.OnBoard(r) && !deals.HasFiles(r) {
+        return this.OfferWhistleFor(game, book, buyer, r);
+      }
+    }
+    return false;
+  }
+
+  private func OfferWhistleFor(game: GameInstance, book: ref<CCEventBook>, buyer: Int32, owner: Int32) -> Bool {
+    let c = this.core;
+    let deals = CCDealBook.Get(game);
     let at: Vector4;
     let name: String;
-    if buyer < 0 || !IsDefined(deals) || deals.HasFiles(owner)
+    if buyer < 0 || owner < 0 || !IsDefined(deals) || deals.HasFiles(owner)
        || !this.PickPlace(game, n"", CCConfig.TakeoverPlaceMin(), CCConfig.TakeoverPlaceMax(), at, name) {
       return false;
     }
@@ -701,6 +908,10 @@ public class CCCity {
       if spared {
         deals.AddSpared();
         c.l3.Emit(game, n"Corpo/Exodus", CCCorpFaction(owner), 1);
+        // Level 6: half the time the officer V let walk comes back as one of the owner's Rivals (corpo.md 12).
+        if RandF() < 0.5 {
+          c.l3.MakeRival(game, CCCorpFaction(owner), CCOfficer(), 1);
+        }
         if deals.Spared() >= CCSparedForTitle() {
           c.l3.UnlockTitle(game, CCTitleId(CCTitleWhistle()));
         }
@@ -712,6 +923,17 @@ public class CCCity {
   }
 
   // The files, offered to both: the corporation that tipped V off buys, the owner buys them back.
+  // The files are gone, sold or sent back: both threads' questions about them are taken back (or end, before level 5).
+  private func EndFilesQuestions(game: GameInstance, owner: Int32, buyer: Int32) -> Void {
+    let c = this.core;
+    c.Withdraw(game, owner, CCAskFiles());
+    c.DoneAsking(owner, CCAskFiles());
+    if buyer >= 0 {
+      c.Withdraw(game, buyer, CCAskFiles());
+      c.DoneAsking(buyer, CCAskFiles());
+    }
+  }
+
   private func AskFiles(game: GameInstance, owner: Int32) -> Void {
     let c = this.core;
     let deals = CCDealBook.Get(game);
@@ -768,7 +990,7 @@ public class CCCity {
     CCPay(game, price);
     CyberbaneAPI.AdjustStanding(game, CCCorpFaction(buyer), CCConfig.FilesStanding(), CCKeyFor("CyberbaneCorpo-History-WorkDone", buyer));
     c.ledger.Change(game, owner, CCConfig.FilesLeakedLiability(), CCIncidentFilesLeaked(), 1, CyberbaneAPI.CurrentDistrict(game), true);
-    c.DoneAsking(owner, CCAskFiles());
+    this.EndFilesQuestions(game, owner, buyer);
     c.Say(game, buyer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Sold", [CCMoney(price), CCCorpName(buyer)])));
     c.hub.Refresh(game);
   }
@@ -783,9 +1005,7 @@ public class CCCity {
     deals.DropFiles(owner, true);
     CCPay(game, CCConfig.FilesToOwner());
     c.ledger.Change(game, owner, -CCConfig.FilesReturnedLiability(), CCIncidentFilesReturned(), 1, CyberbaneAPI.CurrentDistrict(game), false);
-    if buyer >= 0 {
-      c.DoneAsking(buyer, CCAskFiles());
-    }
+    this.EndFilesQuestions(game, owner, buyer);
     c.Say(game, owner, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Returned", [CCMoney(CCConfig.FilesToOwner()), CCCorpName(owner)])));
     c.hub.Refresh(game);
   }
@@ -835,6 +1055,7 @@ public class CCCity {
     }
     CyberbaneAPI.AdjustStanding(game, CCCorpFaction(tipper), CCConfig.CourierStanding(), CCKeyFor("CyberbaneCorpo-History-WorkDone", tipper));
     c.Say(game, tipper, CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-BlackSite-Cleared", [CCCorpName(owner)])));
+    c.l3.Headline(game, n"CyberbaneCorpo-Headline-BlackSite", CCCorpFaction(owner));
     this.Wrap(game, book, CCEndKept());
   }
 
@@ -847,9 +1068,12 @@ public class CCCity {
     let response = CCResponseBook.Get(game);
     let deals = CCDealBook.Get(game);
     let s = CCS(game);
+    let asset = CCAssetBook.Get(game);
+    // Nothing unasked while the story holds Cyberbane's clocks, nor over one of the Asset's contracts; the next team V
+    // beats asks again.
     if !IsDefined(book) || !IsDefined(response) || !IsDefined(deals) || !s.meetings || !c.l3.Present() || book.Kind() != CCJobNone()
        || deals.Met(corp) || !CCCorpHasPeople(corp) || c.DealtTier(game, corp) < CCTierTermination()
-       || response.BeatenAtTop(corp) < CCConfig.MeetingAfterTeams() {
+       || response.BeatenAtTop(corp) < CCConfig.MeetingAfterTeams() || c.l3.ClockHeld(game) || (IsDefined(asset) && asset.State() != 0) {
       return;
     }
     // The nearest fast-travel point of the Badlands, wherever V is.
@@ -872,6 +1096,7 @@ public class CCCity {
       return;
     }
     c.l3.Emit(game, n"Corpo/Meeting", CCCorpFaction(corp), 1);
+    c.Offered(game);
     c.Say(game, corp, CCDeskLine(CCDeskExecutive(), CCTf(n"CyberbaneCorpo-Offer-Meeting",
       [CCCorpName(corp), names[best], CyberbaneAPI.ClockWord(book.From())])));
     c.hub.Refresh(game);
@@ -903,7 +1128,7 @@ public class CCCity {
     }
   }
 
-  public func MeetingEnded(game: GameInstance, placed: Bool, outcome: Int32, at: Vector4) -> Void {
+  public func MeetingEnded(game: GameInstance, placed: Bool, outcome: Int32, at: Vector4, spared: Bool) -> Void {
     let c = this.core;
     let book = CCEventBook.Get(game);
     let deals = CCDealBook.Get(game);
@@ -957,6 +1182,13 @@ public class CCCity {
       this.QueueLoot(at, CCConfig.MeetingLootTier());
       c.l3.UnlockTitle(game, CCTitleId(CCTitleBadBusiness()));
       c.Say(game, corp, CCDeskLine(CCDeskSpecialProjects(), CCT(n"CyberbaneCorpo-Meeting-Survived")));
+      // Level 6: an executive V let live after refusing comes back as one of the corporation's Rivals (corpo.md 10.6, 12).
+      if spared {
+        let rival = c.l3.MakeRival(game, faction, CCOfficer(), 2);
+        if rival > 0 {
+          c.l3.FromHandler(game, CCTf(n"CyberbaneCorpo-Meeting-Spared", [CCCorpName(corp), CyberbaneAPI.RivalName(game, rival)]));
+        }
+      }
       this.Wrap(game, book, CCEndSurvived());
       return;
     }
@@ -992,6 +1224,21 @@ public class CCCity {
       }
       if end == CCEndDeclined() || end == CCEndLapsed() {
         c.programs.RetainerMissed(game, offerer);
+      }
+    }
+    if kind == CCJobFreight() {
+      if end == CCEndKept() {
+        book.AddDone(kind);
+        CCPay(game, CCConfig.FreightPay());
+        this.WorkDone(game, offerer, CCConfig.CourierStanding(), district);
+        c.ledger.Change(game, target, CCConfig.FreightLiability(), CCIncidentCourierLost(), 1, district, true);
+        // Level 6: the cargo is V's to sell through the street's own talk (the owner's enemies pay more).
+        c.l3.Goods(game, CCCorpFaction(target), CCConfig.FreightGoods());
+        c.Say(game, offerer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Freight-Kept",
+                                                                 [CCMoney(CCConfig.FreightPay()), CCCorpName(offerer)])));
+      }
+      if end == CCEndFailed() || end == CCEndLapsed() {
+        c.Say(game, offerer, CCDeskLine(CCDeskRiskAssessment(), CCT(n"CyberbaneCorpo-Freight-Missed")));
       }
     }
     if kind == CCJobTakeover() {

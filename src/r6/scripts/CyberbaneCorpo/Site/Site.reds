@@ -246,7 +246,12 @@ public class CCSiteListener extends BrowserEventsListener {
       y = this.Para(root, data.program, x, y, 2990.0, 40, n"Medium", CCSiteInk());
     }
     if StrLen(data.done) > 0 && y < CCSiteBottom() - 40.0 {
-      this.Para(root, data.done, x, y, 2990.0, 36, n"Medium", CCSiteDim());
+      y = this.Para(root, data.done, x, y, 2990.0, 36, n"Medium", CCSiteDim());
+    }
+    for line in data.asset {
+      if y < CCSiteBottom() - 40.0 {
+        y = this.Para(root, line, x, y, 2990.0, 36, n"Semi-Bold", CCSiteBrand());
+      }
     }
   }
 

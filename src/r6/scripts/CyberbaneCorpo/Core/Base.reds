@@ -59,15 +59,16 @@ public func CCKeyFor(prefix: String, corp: Int32) -> CName {
   return StringToName(prefix + "-" + CCCorpSuffix(corp));
 }
 
-// An amount of eddies as the game writes one: 4,000.
+// An amount of eddies as the player's language writes one: 4,000 (the separator is a line of English.reds).
 public func CCMoney(amount: Int32) -> String {
   let digits = IntToString(Max(amount, 0));
+  let sep = CCT(n"CyberbaneCorpo-Format-Thousands");
   let out = "";
   let n = StrLen(digits);
   let i = 0;
   while i < n {
     if i > 0 && (n - i) % 3 == 0 {
-      out += ",";
+      out += sep;
     }
     out += StrMid(digits, i, 1);
     i += 1;

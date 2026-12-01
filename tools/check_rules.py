@@ -29,7 +29,7 @@ SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src" / "r6" / 
 
 GUARD = '@if(ModuleExists("Cyberbane.Api2"))'
 # A higher level implies the lower: code that names Cyberbane may sit under either.
-GUARDS = (GUARD, '@if(ModuleExists("Cyberbane.Api3"))')
+GUARDS = (GUARD, '@if(ModuleExists("Cyberbane.Api3"))', '@if(ModuleExists("Cyberbane.Api5"))', '@if(ModuleExists("Cyberbane.Api6"))')
 DECL = re.compile(r"^(?:public |private |protected )?(?:abstract |final |static )*(class|func|enum|struct)\s+(\w+)")
 CYBERBANE_NAME = re.compile(r"\bCyberbaneAPI\b|\bCB[A-Z][A-Za-z0-9_]*\b")
 HOOKS = re.compile(r"@(wrapMethod|replaceMethod|addMethod|addField|replaceGlobal|wrapGlobal)\b")

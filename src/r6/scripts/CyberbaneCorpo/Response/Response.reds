@@ -25,12 +25,18 @@ public class CCResponse {
   private let m_teamSeen: Bool;
   private let m_teamAway: Int32;
   private let m_teamAge: Int32;
+  // When the last cleanup crew was sent, this session.
+  private let m_cleanupAt: Float;
   // The one officer standing with V: an Insurance Policy officer, or an owner's security.
   private let m_guard: Int32;
   private let m_guardCorp: Int32;
   private let m_guardAge: Int32;
   private let m_guardSeen: Bool;
   private let m_guardForIntern: Bool;
+  // On level 5 the officer is one of Cyberbane's bodyguards: who is hunting V, and whether they walked off (not fell).
+  private let m_guardEscort: Bool;
+  private let m_guardHunter: CName;
+  private let m_guardLeft: Bool;
 
   // ---- The session ----------------------------------------------------------------------------------------------
 
@@ -39,11 +45,20 @@ public class CCResponse {
     if this.m_team > 0 {
       CyberbaneAPI.ReleaseGroup(game, this.m_team);
     }
-    if this.m_guard > 0 {
-      CyberbaneAPI.ReleaseGroup(game, this.m_guard);
-    }
+    this.DropGuard(game);
     this.m_team = 0;
+  }
+
+  private func DropGuard(game: GameInstance) -> Void {
+    if this.m_guard > 0 {
+      if this.m_guardEscort {
+        this.core.l3.ReleaseEscort(game, this.m_guard);
+      } else {
+        CyberbaneAPI.ReleaseGroup(game, this.m_guard);
+      }
+    }
     this.m_guard = 0;
+    this.m_guardEscort = false;
   }
 
   // Corpo switched off: nobody out, and every claim let go so Cyberbane hunts as it did before.
@@ -76,10 +91,15 @@ public class CCResponse {
     }
   }
 
-  // Cyberbane says somebody is hunting V: an intern's Insurance Policy, or an owner's security, stands with V.
+  // Cyberbane says somebody is hunting V: an intern's Insurance Policy, or an owner's security, stands with V; and
+  // since 2.8.3, when that hunt ends the officer leaves.
   public func FromSignal(game: GameInstance, name: CName, faction: CName, value: Int32) -> Void {
     if Equals(name, n"Cyberbane/HuntStarted") {
       this.Insure(game, faction);
+    }
+    if Equals(name, n"Cyberbane/HuntEnded") && this.m_guard > 0 && Equals(faction, this.m_guardHunter) {
+      this.m_guardLeft = true;
+      this.DropGuard(game);
     }
   }
 
@@ -166,6 +186,8 @@ public class CCResponse {
       }
       let tier = this.ResponseTier(game, i);
       let wanted = on && c.board.Tier(i) < CCShareSignificant() ? CCConfig.BountyFor(tier) : 0;
+      // A corporation that burned V (the Asset) wants its own price on V's head while the burn lasts.
+      wanted = Max(wanted, on ? c.asset.BurnBounty(game, i) : 0);
       if wanted > posted && (!IsNameValid(holder) || Equals(holder, faction)) {
         if c.l3.PostBounty(game, faction, wanted, n"CyberbaneCorpo-History-Bounty") {
           book.SetBounty(i, wanted);
@@ -212,7 +234,7 @@ public class CCResponse {
     if IsDefined(programs) && programs.ExitCorp() >= 0 && now >= programs.ExitAt() {
       let leaver = programs.ExitCorp();
       programs.SetExit(-1, 0.0);
-      if c.CorpOn(game, leaver) && CCCorpHasPeople(leaver) && !c.OnBoard(leaver) && this.SendTeam(game, leaver, CCTierLiability(), true) {
+      if c.CorpOn(game, leaver) && CCCorpHasPeople(leaver) && !c.OnBoard(leaver) && this.SendTeam(game, leaver, CCTierLiability(), CCTeamExit()) {
         return;
       }
     }
@@ -231,7 +253,7 @@ public class CCResponse {
       i += 1;
     }
     if best >= 0 {
-      this.SendTeam(game, best, bestTier, false);
+      this.SendTeam(game, best, bestTier, CCTeamFile());
     }
   }
 
@@ -241,7 +263,8 @@ public class CCResponse {
     return IsDefined(programs) && programs.Kind() != CCProgramNone() && programs.Corp() == corp;
   }
 
-  private func SendTeam(game: GameInstance, corp: Int32, tier: Int32, exit: Bool) -> Bool {
+  private func SendTeam(game: GameInstance, corp: Int32, tier: Int32, why: Int32) -> Bool {
+    let exit = why == CCTeamExit();
     let c = this.core;
     let book = CCResponseBook.Get(game);
     let s = CCS(game);
@@ -288,7 +311,7 @@ public class CCResponse {
     if IsDefined(book) {
       book.SetTeamAt(corp, CCGameSeconds(game));
     }
-    let line = exit ? n"CyberbaneCorpo-Team-Exit" : CCTeamLineKey(tier, s.heavy);
+    let line = exit ? n"CyberbaneCorpo-Team-Exit" : (why == CCTeamCleanup() ? n"CyberbaneCorpo-Team-Cleanup" : CCTeamLineKey(tier, s.heavy));
     c.Say(game, corp, CCDeskLine(exit ? CCDeskHumanResources() : CCDeskOfTier(tier), CCTf(line, [CCCorpName(corp)])));
     CyberbaneAPI.FileHistory(game, CCCorpFaction(corp), n"CyberbaneCorpo-History-Team");
     this.Insure(game, CCCorpFaction(corp));
@@ -352,6 +375,21 @@ public class CCResponse {
     CCLog.Info(s"\(NameToString(CCCorpFaction(corp)))'s team is done (beaten \(beaten), lost V \(lost)).");
   }
 
+  // Cleanup (corpo.md 10.9, redesigned): V killed a corporation's staff on its own ground, in front of its people, and it
+  // sends a crew to the scene, whatever its file on V says. Not while one of its teams is out, not from a corporation
+  // whose board V sits on, and not twice inside the cleanup's own gap.
+  public func Cleanup(game: GameInstance, corp: Int32) -> Void {
+    let c = this.core;
+    let now = CCGameSeconds(game);
+    if !c.l3.Present() || !CCS(game).teams || !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) || c.OnBoard(corp)
+       || this.m_team > 0 || c.l3.ClockHeld(game) || (this.m_cleanupAt > 0.0 && now - this.m_cleanupAt < CCConfig.CleanupGap()) {
+      return;
+    }
+    if this.SendTeam(game, corp, CCTierLiability(), CCTeamCleanup()) {
+      this.m_cleanupAt = now;
+    }
+  }
+
   public func TeamOut(corp: Int32) -> Bool {
     return this.m_team > 0 && this.m_teamCorp == corp;
   }
@@ -382,6 +420,20 @@ public class CCResponse {
     if corp < 0 || Equals(CCCorpFaction(corp), hunter) || !c.CorpOn(game, corp) {
       return;
     }
+    this.m_guardHunter = hunter;
+    this.m_guardLeft = false;
+    this.m_guardSeen = false;
+    this.m_guardAge = 0;
+    this.m_guardCorp = corp;
+    this.m_guardForIntern = intern;
+    // Level 5: one of Cyberbane's own bodyguards, who follows V and leaves once the fight is over.
+    let escort = c.l3.Escort(game, CCElite(corp), true);
+    if escort > 0 {
+      this.m_guard = escort;
+      this.m_guardEscort = true;
+      this.SayInsured(game, corp, intern);
+      return;
+    }
     let spec = new CBSpawnSpec();
     spec.faction = CCCorpFaction(corp);
     let records: array<TweakDBID>;
@@ -396,12 +448,13 @@ public class CCResponse {
       return;
     }
     this.m_guard = handle;
-    this.m_guardCorp = corp;
-    this.m_guardAge = 0;
-    this.m_guardSeen = false;
-    this.m_guardForIntern = intern;
-    c.Say(game, corp, CCDeskLine(intern ? CCDeskHumanResources() : CCDeskInvestorRelations(),
-                                 CCT(intern ? n"CyberbaneCorpo-Insurance-Sent" : n"CyberbaneCorpo-Insurance-Owner")));
+    this.m_guardEscort = false;
+    this.SayInsured(game, corp, intern);
+  }
+
+  private func SayInsured(game: GameInstance, corp: Int32, intern: Bool) -> Void {
+    this.core.Say(game, corp, CCDeskLine(intern ? CCDeskHumanResources() : CCDeskInvestorRelations(),
+                                         CCT(intern ? n"CyberbaneCorpo-Insurance-Sent" : n"CyberbaneCorpo-Insurance-Owner")));
     CCLog.Info(s"\(NameToString(CCCorpFaction(corp))) sent an officer to stand with V.");
   }
 
@@ -415,8 +468,17 @@ public class CCResponse {
     if alive > 0 {
       this.m_guardSeen = true;
     }
+    // A bodyguard walking off (the fight over, V too far, V shot them) is no loss in the line of duty.
+    if this.m_guardEscort && alive > 0 && !c.l3.EscortActive(game, this.m_guard) {
+      this.m_guardLeft = true;
+    }
+    if this.m_guardEscort && !this.m_guardSeen && !c.l3.EscortActive(game, this.m_guard) && this.m_guardAge > 3 {
+      this.m_guard = 0;
+      this.m_guardEscort = false;
+      return;
+    }
     if this.m_guardSeen && alive == 0 {
-      if this.m_guardForIntern {
+      if this.m_guardForIntern && !this.m_guardLeft {
         let programs = CCProgramBook.Get(game);
         if IsDefined(programs) && programs.Kind() == CCProgramInternship() {
           programs.Dock(CCConfig.GuardDocked());
@@ -424,16 +486,23 @@ public class CCResponse {
                                                                                 [CCMoney(CCConfig.GuardDocked())])));
         }
       }
-      CyberbaneAPI.ReleaseGroup(game, this.m_guard);
-      this.m_guard = 0;
+      this.DropGuard(game);
       return;
     }
-    if this.m_guardAge >= CCConfig.GuardTicks() || c.l3.ClockHeld(game) {
-      CyberbaneAPI.ReleaseGroup(game, this.m_guard);
-      this.m_guard = 0;
+    // Before level 5 nothing tells Corpo the fight is over: the officer goes after a while, or with the story on stage.
+    if !this.m_guardEscort && (this.m_guardAge >= CCConfig.GuardTicks() || c.l3.ClockHeld(game)) {
+      this.DropGuard(game);
+    }
+    if this.m_guardEscort && this.m_guardAge >= CCConfig.GuardTicks() * 2 {
+      this.DropGuard(game);
     }
   }
 }
+
+// Why a team is sent: the file, an exit interview after a resignation, or a cleanup on the corporation's own ground.
+public func CCTeamFile() -> Int32 = 0
+public func CCTeamExit() -> Int32 = 1
+public func CCTeamCleanup() -> Int32 = 2
 
 // What the desk that sends a team says. {0} the corporation
 public func CCTeamLineKey(tier: Int32, heavy: Bool) -> CName {

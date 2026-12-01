@@ -33,6 +33,27 @@ public class CCSettings {
   public let hubFile: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-General")
+  @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Asset")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Asset-Desc")
+  public let asset: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-General")
+  @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Posts")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Posts-Desc")
+  public let posts: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-General")
+  @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-CorpGround")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-CorpGround-Desc")
+  public let corpGround: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
   @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-Ledger")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-FadeRate")
@@ -149,4 +170,25 @@ public class CCSettings {
   @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Meetings")
   @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Meetings-Desc")
   public let meetings: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-Events")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Freight")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Freight-Desc")
+  public let freight: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-Events")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Audits")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Audits-Desc")
+  public let audits: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "CyberBane Corpo")
+  @runtimeProperty("ModSettings.category", "CyberbaneCorpo-Settings-Category-Events")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "CyberbaneCorpo-Settings-Checkpoints")
+  @runtimeProperty("ModSettings.description", "CyberbaneCorpo-Settings-Checkpoints-Desc")
+  public let checkpoints: Bool = true;
 }

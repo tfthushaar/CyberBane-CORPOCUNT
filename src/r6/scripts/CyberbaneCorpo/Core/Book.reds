@@ -404,7 +404,9 @@ public func CCJobTakeover() -> Int32 = 2
 public func CCJobWhistle() -> Int32 = 3
 public func CCJobMeeting() -> Int32 = 4
 public func CCJobBlackSite() -> Int32 = 5
-public func CCJobKinds() -> Int32 = 6   // one past the last, for per-kind counts
+public func CCJobFreight() -> Int32 = 6
+public func CCJobAudit() -> Int32 = 7
+public func CCJobKinds() -> Int32 = 8   // one past the last, for per-kind counts
 
 public func CCJobOffered() -> Int32 = 1    // asked by text, no answer yet
 public func CCJobOn() -> Int32 = 2         // on: waiting for its time, or under way

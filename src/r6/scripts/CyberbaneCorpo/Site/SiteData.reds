@@ -35,6 +35,8 @@ public class CCSiteData {
   public let contract: String;
   public let done: String;
   public let program: String;
+  // The Asset's lines: the contract, Bianca's trust and the ledger, targets still wanted, a burn, a poaching offer.
+  public let asset: array<String>;
   public let ncse: Bool;
 }
 

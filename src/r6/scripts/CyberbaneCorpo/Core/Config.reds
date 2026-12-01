@@ -223,4 +223,121 @@ public abstract class CCConfig {
   public static func BoardLayer() -> Float = 40.0
   public static func BoardRivalLiability() -> Float = 10.0
   public static func SharesLookEveryTicks() -> Int32 = 10
+
+  // ---- Corp ground: posts (corpo.md 8; API level 5) ----
+  public static func PostPeople() -> Int32 = 3
+  public static func PostPeopleCityCenter() -> Int32 = 4
+  public static func PostLookEveryTicks() -> Int32 = 5
+  public static func PostNear() -> Float = 40.0
+  public static func PostFar() -> Float = 260.0
+  public static func PostLeaveDistance() -> Float = 350.0
+  public static func PostPlaceTicks() -> Int32 = 60
+  // A place that refused a post waits half an hour; one whose guards were all put down, two hours.
+  public static func PostRetrySeconds() -> Float = 1800.0
+  public static func PostQuietSeconds() -> Float = 7200.0
+  // Squeezing a guard for the code: a fifth of the time, more with Street Cred, at most three in five; a refusal is
+  // reported.
+  public static func SqueezeBase() -> Float = 0.2
+  public static func SqueezePerCred() -> Float = 0.004
+  public static func SqueezeMost() -> Float = 0.6
+  public static func SqueezeReported() -> Float = 3.0
+
+  // ---- The Asset (corpo.md 23; API level 6) ----
+  public static func TrustStart() -> Int32 = 50
+  public static func TrustHigh() -> Int32 = 60
+  public static func TrustDirtyBelow() -> Int32 = 30
+  public static func TrustClean() -> Int32 = 6
+  public static func TrustMessy() -> Int32 = 8
+  public static func TrustFailed() -> Int32 = 10
+  public static func ContractLookEveryTicks() -> Int32 = 20
+  public static func ContractFirstDelay() -> Float = 86400.0
+  public static func ContractChance() -> Float = 0.35
+  public static func ContractLookGap() -> Float = 14400.0
+  public static func ContractGap() -> Float = 129600.0
+  public static func ContractAnswerWait() -> Float = 7200.0
+  public static func ContractPlaceMin() -> Float = 500.0
+  public static func ContractPlaceMax() -> Float = 1500.0
+  public static func ContractLeadMin() -> Float = 1800.0
+  public static func ContractLeadMax() -> Float = 3600.0
+  public static func ContractWindow() -> Float = 10800.0
+  public static func ContractLastHour() -> Float = 3600.0
+  public static func ContractGrace() -> Float = 1800.0
+  public static func ContractPlaceDistance() -> Float = 140.0
+  public static func ContractEngageDistance() -> Float = 60.0
+  public static func ContractEscapeDistance() -> Float = 450.0
+  public static func ContractEscapeTicks() -> Int32 = 10
+  public static func ContractSeenTicks() -> Int32 = 40
+  public static func ContractPlaceTries() -> Int32 = 30
+  public static func ContractGuards() -> Int32 = 2
+  public static func PayQuiet() -> Int32 = 6000
+  public static func PayMessage() -> Int32 = 9000
+  public static func PayAccident() -> Int32 = 7000
+  public static func AccidentBonus() -> Int32 = 2000
+  public static func PayLift() -> Int32 = 8000
+  public static func SweepPerHead() -> Int32 = 1200
+  public static func SweepPeople() -> Int32 = 4
+  public static func CityCenterPay() -> Float = 1.25
+  public static func IntelPrice() -> Int32 = 2000
+  public static func LiftCarMin() -> Float = 300.0
+  public static func LiftCarMax() -> Float = 900.0
+  public static func LiftReach() -> Float = 20.0
+  public static func MessageRivalCool() -> Float = 4.0
+  public static func AvengerChance() -> Float = 0.25
+  public static func OtherAssetChance() -> Float = 0.25
+  public static func OtherAssetRank() -> Int32 = 3
+  public static func AssetKillLayer() -> Float = 15.0
+  public static func CrewJobHours() -> Float = 6.0
+  public static func HeatLiability() -> Float = 6.0
+  public static func HeatStanding() -> Float = 4.0
+  public static func HeatLayer() -> Float = 15.0
+  public static func HeatDays() -> Float = 3.0
+  public static func OpenMost() -> Int32 = 8
+  public static func HoldDays() -> Float = 7.0
+  public static func BurnDays() -> Float = 7.0
+  public static func BurnBounty() -> Int32 = 15000
+  public static func BurnForget() -> Int32 = 30000
+  public static func PoachGap() -> Float = 432000.0
+  public static func PoachRank() -> Int32 = 3
+  public static func PoachLoyalty() -> Int32 = 55
+  public static func PoachPrice() -> Int32 = 10000
+  public static func CounterPrice() -> Int32 = 2000
+  public static func CounterLoyalty() -> Int32 = 15
+  public static func CleanForTitle() -> Int32 = 10
+  public static func MessyForTitle() -> Int32 = 10
+  public static func ClientForTitle() -> Int32 = 20
+
+  // At most one offer V didn't ask for, from all of Corpo, per in-game hour (expansions.md 5.3).
+  public static func OfferGapSeconds() -> Float = 3600.0
+
+  // ---- City Freight (corpo.md 10.10): once V is infamous ----
+  public static func FreightStreetCred() -> Float = 40.0
+  public static func FreightPay() -> Int32 = 8000
+  public static func FreightLootTier() -> Int32 = 4
+  public static func FreightLiability() -> Float = 12.0
+  public static func FreightGoods() -> Int32 = 6000
+
+  // ---- The Audit (corpo.md 10.7; level 6) ----
+  public static func AuditPeople() -> Int32 = 5
+  public static func AuditPlaceFar() -> Float = 20000.0
+  public static func AuditLeadSeconds() -> Float = 1800.0
+  public static func AuditWindowSeconds() -> Float = 3600.0
+  public static func AuditGap() -> Float = 259200.0
+  public static func AuditLoyalty() -> Int32 = 5
+  public static func AuditLiability() -> Float = 6.0
+  public static func AuditFine() -> Int32 = 3000
+
+  // ---- Checkpoints (corpo.md 8.3, on foot; level 5) ----
+  public static func CheckpointPeople() -> Int32 = 3
+  public static func CheckpointFee() -> Int32 = 1500
+  public static func CheckpointReach() -> Float = 10.0
+  public static func CheckpointLiability() -> Float = 2.0
+  public static func CheckpointPaid() -> Float = 1.0
+
+  // ---- Cleanup (corpo.md 10.9, redesigned; level 3) ----
+  public static func CleanupGap() -> Float = 7200.0
+
+  // ---- Report a competitor (corpo.md 9.1; level 3) ----
+  public static func ReportPrice() -> Int32 = 3000
+  public static func ReportDays() -> Float = 3.0
+  public static func ReportLayer() -> Float = 15.0
 }

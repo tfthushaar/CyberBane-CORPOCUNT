@@ -23,6 +23,9 @@ public class CCHub {
   // Your File is on the Hub this session (Cyberbane's Hub keeps a page once it has it).
   private let m_pageOn: Bool;
   private let m_site: ref<CCSiteData>;
+  // Whether Biotechnica and Petrochem are off Cyberbane's Gangs list this session, and whether that was decided yet.
+  private let m_unlisted: Bool;
+  private let m_listedKnown: Bool;
 
   public func Start(game: GameInstance, actions: ref<CBHubActionListener>) -> Void {
     if !IsDefined(this.m_row) {
@@ -47,9 +50,32 @@ public class CCHub {
     }
     this.m_actions = actions;
     this.m_pageOn = false;
+    this.m_listedKnown = false;
     // The row first, as before, then the page (Refresh decides whether it goes on): the Hub reads both as it draws.
     CyberbaneAPI.RegisterGangsRow(game, this.m_row, null);
     this.Refresh(game);
+  }
+
+  // The corporations Corpo registers (Biotechnica, Petrochem) stay off Cyberbane's Gangs list while Partner Net shows them
+  // (expansions.md 5.4, level 5); their standing and History stay Cyberbane's. Session only, so decided each session.
+  private func KeepListed(game: GameInstance) -> Void {
+    let c = this.core;
+    if !c.l3.Level5() {
+      return;
+    }
+    let unlisted = CCBrowserSiteOn(game) && !CCS(game).hubFile;
+    if this.m_listedKnown && Equals(unlisted, this.m_unlisted) {
+      return;
+    }
+    let i = 0;
+    while i < CCCorpCount() {
+      if CCCorpRegisteredHere(i) {
+        c.l3.SetListed(game, CCCorpFaction(i), !unlisted);
+      }
+      i += 1;
+    }
+    this.m_unlisted = unlisted;
+    this.m_listedKnown = true;
   }
 
   // Your File goes on the Hub unless the Partner Net site carries it. Once on, it stays for the session: Cyberbane's Hub
@@ -78,6 +104,7 @@ public class CCHub {
       return;
     }
     this.KeepPage(game);
+    this.KeepListed(game);
     this.RefreshRow(game);
     if this.m_pageOn {
       this.RefreshFiles(game);
@@ -125,6 +152,11 @@ public class CCHub {
     if StrLen(program) > 0 {
       ArrayPush(lines, program);
     }
+    let asset: array<String>;
+    c.asset.Lines(game, asset);
+    for line in asset {
+      ArrayPush(lines, line);
+    }
     if IsDefined(events) {
       let job = this.JobLine(game, events);
       if StrLen(job) > 0 {
@@ -168,6 +200,8 @@ public class CCHub {
     if kind == CCJobWhistle() { key = n"CyberbaneCorpo-Hub-JobWhistle"; }
     if kind == CCJobMeeting() { key = n"CyberbaneCorpo-Hub-JobMeeting"; }
     if kind == CCJobBlackSite() { key = n"CyberbaneCorpo-Hub-JobBlackSite"; }
+    if kind == CCJobFreight() { key = n"CyberbaneCorpo-Hub-JobFreight"; }
+    if kind == CCJobAudit() { key = n"CyberbaneCorpo-Hub-JobAudit"; }
     line = CCTf(key, [CCCorpName(events.Offerer()), CCCorpName(events.Target()), CyberbaneAPI.ClockWord(events.From())]);
     if events.State() == CCJobOffered() {
       line += " " + CCT(n"CyberbaneCorpo-Hub-JobAsked");
@@ -296,6 +330,9 @@ public class CCHub {
     let site = new CCSiteData();
     site.ncse = this.core.board.Readable();
     site.program = this.ProgramLine(game);
+    let asset: array<String>;
+    this.core.asset.Lines(game, asset);
+    site.asset = asset;
     let events = CCEventBook.Get(game);
     if IsDefined(events) {
       site.contract = this.JobLine(game, events);
@@ -463,7 +500,7 @@ public func CCHubOrder() -> Int32 = 200
 // A stake as people write one: 3.2%.
 public func CCPercent(fraction: Float) -> String {
   let tenths = RoundF(fraction * 1000.0);
-  return IntToString(tenths / 10) + "." + IntToString(tenths % 10) + "%";
+  return CCTf(n"CyberbaneCorpo-Format-Percent", [IntToString(tenths / 10), IntToString(tenths % 10)]);
 }
 
 // How many incidents a card shows.

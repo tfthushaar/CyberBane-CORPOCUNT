@@ -1,209 +1,169 @@
 # CyberBane - Corpo Expansion
 
-An expansion for [Cyberbane](https://github.com/tfthushaar/CyberBane) that turns Night City's corporations into
-institutions. Arasaka, Militech, Kang Tao, Biotechnica and Petrochem each keep a file on what you cost them. Their
-departments write to you as the file grows, their customer service lines answer when you text back, and when the file
-gets too thick they send their own people. They also hire you, pay you, and, if you buy enough of their stock, give you
-a seat on the board.
+**Version 1.0.0.** An expansion for Cyberbane that turns Night City's corporations into institutions that notice you,
+keep a file on you, send their own people, hire you, and, on the darker side, pay you to kill for them.
 
-**Version 0.1.0**, the first release. Needs **Cyberbane 2.7.5** or later; most of what is below needs **Cyberbane
-2.8.1** or later, and each part says so. Works on Cyberpunk 2077 **2.5** and **2.31**, like Cyberbane. What changed in
-each version: [CHANGELOG.md](CHANGELOG.md).
+## What Cyberbane is
 
-## What it does
+[Cyberbane](https://github.com/tfthushaar/CyberBane) is a Cyberpunk 2077 mod that makes Night City remember you. Gangs
+and corporations keep a standing with you that moves with what you do to them. Cross one and its people hunt you; earn
+its respect and it sends you work. Named Rivals rise from the people you fight, climb ranks, scar and come back for you.
+You can build a crew of your own and hold turf. The street talks about you, and Cyberbane's Hub shows all of it in the
+game's own style.
 
-### Your file
+## What this expansion adds
 
-- **A file at every corporation**, from Nobody through Noticed, Flagged, Liability and Termination to Black budget. It
-  grows when you kill their people (their elites and officers count for more), stop their couriers or take a site from
-  them, and it fades while you stay out of their way. Their standing with you is Cyberbane's and moves on its own, so a
-  corporation can rate you as a contractor and still have a thick file on you after a bad week.
-- **Departments.** A small file is Client Relations' business. As it grows it moves to Legal, then Asset Recovery, then
-  Special Projects, and each desk writes in its own voice when it takes your file over. Nobody above Client Relations
-  takes an interest in you before your Street Cred reaches 30.
-- **Where you came from counts.** A Corpo starts with a file at Arasaka, and Militech or Kang Tao has an early job for
-  you once your name is known. A Nomad starts noticed by every corporation. A Street Kid starts with no file anywhere.
-- **Biotechnica and Petrochem** join Cyberbane as corporations. They have no soldiers of their own in the city, so their
-  couriers ride with hired security, and they offer you work against each other.
+Cyberbane already lets the corporations like or hate you. Corpo makes them behave like corporations.
 
-### What they send (Cyberbane 2.8.1)
+### They keep a file on you
 
-- **Their own security.** Once a file reaches Liability the corporation sends its own team after you, and from
-  Termination its Special Projects people; at Black budget the heavy asset comes with them. Cyberbane's own crews for
-  that corporation stand down meanwhile. Beat enough of their teams and they think again.
-- **A price on your head.** From Flagged, Legal puts a price on you through Cyberbane's own bounty, and takes it down
-  when the file drops.
-- **Dearer in City Center.** City Center's shops charge you a little more for each corporation with a file on you.
+- **Arasaka, Militech, Kang Tao, Biotechnica and Petrochem** each keep a file on what you cost them, from Nobody to
+  Black budget. It grows with the staff you kill, the couriers you stop, the sites you take, and it fades while you stay
+  out of their way, twice as fast when you lie low on your home ground.
+- **Departments.** A small file is Client Relations' business. As it grows it passes to Legal, then Asset Recovery, then
+  Special Projects, and each desk writes to you in its own voice.
+- **Where you came from counts.** A Corpo starts with a file at Arasaka; a Nomad is noticed by everyone.
+- **Biotechnica and Petrochem** join Cyberbane as corporations.
 
-### Customer service
+### They answer the phone
 
-Each corporation has its own line on your phone: Arasaka Client Relations, Militech Partner Support, Kang Tao Customer
-Care, Biotechnica Grower Services and Petrochem Partner Desk. When they text you, you can answer:
+Each corporation has its own line: Arasaka Client Relations, Militech Partner Support, Kang Tao Customer Care,
+Biotechnica Grower Services and Petrochem Partner Desk. Settle your account to bring the file down a tier; with the
+corporation's **partner code**, ask for work, buy a risk briefing on who is after you, or **report a competitor**: pay
+the corporation to have a word with the gang giving you the most trouble, and it keeps its distance for a few days. A corporation gives you its code
+once it counts you as a friend, or a guard gives it up if you squeeze hard enough.
 
-- **Settle the account.** Pay to bring your file down a tier. The price grows with the file. Settling also eases a
-  corporation's hostility towards you, never past neutral. Arasaka does not settle once your file reaches Termination.
-- **Request work** and **Ask about threats**, once you hold that corporation's partner code. A risk briefing tells you
-  who is hostile to you, which of your Rivals are still breathing, who has a price on you, and what the other
-  corporations have on you.
-- **The partner code** comes once a corporation counts you as Friendly. It makes settling cheaper, and opens work on
-  request and risk briefings. It is rotated if your file with them gets as far as Liability.
+### They send their own people
 
-### Working for them (Cyberbane 2.8.1)
+From Liability a corporation sends its own security after you, and from Termination its Special Projects team, with the
+heavy asset at Black budget. Legal puts a price on your head, and City Center's shops charge you more. Kill its people
+on its own ground and it sends a **cleanup crew** to the scene, whatever your file says. Beat enough of their teams and
+an executive asks to meet you in the Badlands with a settlement on the table; refuse, survive, and let the executive
+live, and they come back as one of your Rivals.
 
-- **The Temporary Internship Program.** Seven days with a corporation, paid on completion. Human Resources asks things
-  of you now and then, harming their staff is a breach of contract, and every gang that knows your name sits a little
-  colder while you wear the badge. Your Insurance Policy sends an officer when someone else comes for you.
-- **The Retainer**, for those a corporation counts as allies with a clean file: a week on call, paid up front. Leave two
-  calls unanswered and it ends, with a note on your file.
-- **Severance.** Resign through Human Resources and there is no breach, but an exit interview team comes a day later.
+### Corporate ground
 
-### Work in the city
+City Center belongs to the corporations: no gang or crew can take it. Their guards stand at their places (Corpo Plaza,
+Downtown, Arasaka Waterfront, the Arroyo warehouse, the Charter Hill power plant). Talk to them, squeeze them for the
+code, or, as an intern, take a Mandated Break and hear what they know. Once a corporation's file on you reaches
+Liability, its guards stand as a **checkpoint**: go round, pay the inspection fee, walk through and be reported, or go
+through them. If your crew holds Watson, Santo Domingo or Westbrook, the corporation whose place is there sends an
+**audit** to sweep your crew's corners: stop it, or your crew pays a fine.
 
-One job at a time, never in the Badlands except where it says so:
+### Working for them
 
-- **Data couriers.** A corporation pays you to stop a rival's courier crossing the city. Be where it leaves from when it
-  leaves, and stop it before it gets where it is going.
-- **Hostile takeovers.** Two corporations' security fight over a site near you, and you choose a side (before Cyberbane
-  2.8.1, the side that asked you). Help it hold the
-  site and it thinks better of you, while the other side's file on you grows. It happens whether you come or not.
-- **Whistleblowers** (Cyberbane 2.8.1). A corporation whose partner code you hold tips you off to a rival's officer
-  walking out with files. Take the files and sell them to the highest bidder, or send them back to their owner. Or let
-  the whistleblower go.
-- **Black sites.** When a corporation's file on you reaches Termination, a rival tells you where it keeps a guarded site
-  with a prototype inside.
-- **Executive meetings** (Cyberbane 2.8.1). Beat enough of a corporation's teams and one of its executives asks to meet
-  you in the Badlands, with a settlement on the table: your file cleared, the contract on you withdrawn and eddies for
-  your trouble. Or refuse, and live through what comes after.
+- **The Temporary Internship Program**: seven days with a corporation, paid on completion, with an Insurance Policy
+  officer who stands with you when anyone comes for you. **The Retainer**: a week on call for a corporation that counts
+  you as an ally. Resign early and an exit interview team comes the next day.
+- **Work in the city**: stop a rival's data courier, or once you are infamous its armoured freight (the cargo is yours
+  to sell), stand with one side in a hostile takeover, take a whistleblower's files and sell them, clear out a black
+  site.
+
+### The Asset: you, as a corporate hitman
+
+Bianca V, the corporations' middleman, offers you contracts: a target, their guards, a place, a window, and terms.
+
+- **Six kinds of contract.** A Quiet One nobody sees, a Message everybody sees, an Accident that has to look like one, a
+  Lift (put the researcher down, not out, and walk them to the car), a Sweep of a competitor's post, and a Proxy through
+  Cyberbane's own corporate work.
+- **How you did it matters.** The client reads Cyberbane's own report of the kill: seen or not, which weapon, killed or
+  put down. Clean work pays in full and earns Bianca's trust; messy work pays half.
+- **Targets remember.** A target who gets away becomes one of Cyberbane's Rivals, still wanted at half the fee, and may
+  dig in at a black site. A Message may bring a rival corporation's own Asset after you.
+- **Intel.** Buy the package and you know the target's hour; otherwise lean on, stand over or scan their people to find
+  it.
+- **Heat.** Every contract kill costs you with the target's corporation for a few days.
+- **Burned.** Go messy too often, or kill your client's own people, and the client burns you: no work for a week, a price
+  on your head and its Asset after you, unless you pay to be forgotten or put the Asset down.
+- **Your crew** can take a contract off your hands, and the corporations will try to poach your best people. With
+  Bianca's trust high, you hear of it a day early.
 
 ### Stock and the board (with NCSE)
 
-With [NCSE, Night City Stock Exchange and Wire](https://www.nexusmods.com/cyberpunk2077/mods/34174) installed, the stock
-you hold in a corporation changes how it treats you:
-
-| Holding | What it brings |
-|---|---|
-| Any | Investor Relations keeps you informed. |
-| 1% | Your file grows a tenth slower, and settling it costs a fifth less. |
-| 5% | A partner code, no price on your head from Legal, and your file fades twice as fast. |
-| 20%, a seat on the board | The corporation sends nobody after you and counts you as one of its own, and once a week the board can close your file. Its competitors open one on you. |
-| 50%, control | Your file stays closed, and company security watches your back when anyone else comes for you. |
-
-Corpo only reads what you hold; buying and selling is NCSE's.
+With [NCSE, Night City Stock Exchange and Wire](https://www.nexusmods.com/cyberpunk2077/mods/34174), the stock you hold
+changes how a corporation treats you: from a slower-growing file at 1%, to a partner code and no price on your head at
+5%, a seat on the board at 20%, and control at 50%.
 
 ### Partner Net (with the Browser Extension Framework)
 
-With the [Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038) installed, every computer's
-browser lists **Partner Net** (`NETdir://partners.net`), the corporations' extranet. Its directory shows each
-corporation's file on you at a glance, with whatever wants your attention: a price on your head, a team out, an offer or
-a meeting waiting. Each corporation's portal has four pages:
+With the [Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038), every computer's browser
+lists **Partner Net** (`NETdir://partners.net`), the corporations' extranet: your file at each corporation, every service
+as a button, Careers, Investor Relations, and your contract and ledger as an Asset. With it, the Hub stays uncluttered.
 
-- **Your File**: the dossier and what is on file, in the corporation's own words.
-- **Services**: every desk service open to you as a button: settling, work, briefings, answering offers and meetings,
-  selling or returning files, resigning, the board's directive. The answer comes by message.
-- **Careers**: where you stand with Human Resources, and what the programs pay.
-- **Investor Relations**: your stake, what each rung of stock brings, and a link to NCSE's exchange.
+### Titles
 
-With Partner Net there, the Hub keeps only **The Corporations** row, so it stays uncluttered; a setting puts **Your
-File** back on the Hub as well.
+Twelve titles of Corpo's own on Cyberbane's Titles page, from Company Rat to The Quiet Professional.
 
-### On the Hub, and titles
+## With MADMAX
 
-- **The Corporations** on Cyberbane's Gangs page shows every corporation's file, the desk handling it and how they see
-  you, with any program or job on. **Your File** (without Partner Net) has a card for each corporation, written as their
-  dossier on you, with buttons for the most pressing services.
-- **Titles** (Cyberbane 2.8.1): Company Rat, On the Board, The Owner, Persona Non Grata, Courier Hunter, Friend of
-  Whistleblowers and Bad for Business.
+Corpo works alone and alongside [MADMAX](https://github.com/tfthushaar/CyberBane-MADMAX), Cyberbane's Nomad expansion.
+MADMAX has the Badlands and Corpo has the city, so their work never overlaps: Corpo holds City Center and MADMAX the
+Badlands, Corpo's posts, contracts and black sites stay in the city, and Corpo never tries to poach your Aldecaldo or
+Wraith kin. The two hear each other: what you do to a corporation in the Badlands reaches its file, MADMAX stands aside
+while an executive meets you out there, and an internship or a nation taking you in counts on both sides.
 
 ## Requirements
 
-Install these first:
+- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **2.9.0** or later for everything, with what it needs
+  (RED4ext, redscript, Codeware). Corpo also runs on older Cyberbane from 2.7.5 and does as much as that version allows:
+  the corporations' own teams, prices and programs need 2.8.1, the posts 2.8.3, and the Asset and City Center 2.9.0.
+- Cyberpunk 2077 **2.5** or **2.31**, like Cyberbane.
 
-- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **2.7.5** or later, with everything it needs
-  (RED4ext, redscript, Codeware), and **2.8.1** or later for everything marked so above. With an older Cyberbane,
-  Corpo does nothing and says so in the log.
-
-Recommended:
-
-- [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885), to change Corpo's settings. Without it, Corpo runs
-  on its defaults.
-- [Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038), for Partner Net.
-- [NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174), for stock and the board. Corpo reads its portfolio and
-  needs no particular version; if NCSE ever changes how it reports holdings, stakes count for nothing and the log says
-  why.
-
-Works alone with Cyberbane, and alongside [MADMAX](https://github.com/tfthushaar/CyberBane-MADMAX): MADMAX has the
-Badlands and Corpo has the city. With Cyberbane 2.8.1 or later the two hear each other: what you do to a corporation in
-the Badlands reaches its file, MADMAX stands aside while an executive meets you out there, and an internship or a
-nation taking you in counts on both sides.
+Optional: [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) to change Corpo's settings, the
+[Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038) for Partner Net, and
+[NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174) for stock and the board.
 
 ## Install
 
-**Vortex:** add the zip with "Install From File", enable it and Deploy.
-
-**By hand:** extract the zip into your Cyberpunk 2077 folder (the one with `bin` and `r6`). The scripts end up in
-`r6\scripts\CyberbaneCorpo\`, beside Cyberbane's. To update, extract the new zip over the old one.
-
-To uninstall, delete `r6\scripts\CyberbaneCorpo` or disable the mod in Vortex. Your Cyberbane progress is not touched.
-Corpo's own progress lives in your saves: a save made while Corpo is removed loses it.
-
-## How to play
-
-- **Getting noticed.** Corporations take an interest once your name is known on the street (Cyberbane's Before you're
-  known). Kill their people and their file on you grows. The first text from each one opens its line on your phone.
-- **Answering.** When a corporation texts about your file, its menu is the answers in the thread. Settling is paid right
-  there. If you can't pay, you say so and the question stays open.
-- **Without the phone.** On any computer, open the browser and pick Partner Net; or, without the Browser Extension
-  Framework, open the Hub, go to the Gangs page and pick a card under **Your File**. Their buttons do the same as the
-  phone's answers.
-- **Couriers.** A courier job says where and when the courier leaves. Be there before it leaves; once it is on the road
-  it is on your map. A courier you never meet arrives on schedule and the job lapses, with no harm done to you.
-- **Hostile takeovers.** The place and time are on your map. Turn up and the side you chose is on your side.
-- If Cyberbane's **Where messages go** is not set to the phone, the corporations' texts come as plain messages with
-  nothing to answer. Everything is still on Partner Net or the Hub, and courier jobs come only when you ask.
+**Vortex:** add the zip with "Install From File", enable it and Deploy. **By hand:** extract the zip into your Cyberpunk
+2077 folder (the one with `bin` and `r6`); the scripts end up in `r6\scripts\CyberbaneCorpo\`. To uninstall, delete that
+folder. Corpo's progress lives in your saves; Cyberbane's own progress is never touched.
 
 ## Settings
 
-Everything is under **Mod Settings > CyberBane Corpo**.
+Everything is under **Mod Settings > CyberBane Corpo**: Corpo on or off, the texts, the Asset, the posts, City Center,
+Your File on the Hub, how fast files fade, Biotechnica and Petrochem, stock, each kind of response, customer service,
+the programs, and each kind of city work. Cyberbane's own switches apply too: its master switch, Where messages go, How
+much you hear, Before you're known, its Factions page and Freeze reputation.
 
-- **General:** **Corpo on**, **Your File on the Hub as well** (with Partner Net), and **Texts from the corporations**.
-- **The files:** **How fast files fade**, **Biotechnica and Petrochem**, and **Stock in the corporations** (NCSE).
-- **What they send:** their own teams, the heavy asset, prices on your head, and City Center's prices, each on its own.
-- **Customer service:** settling, work and briefings, and **The Internship and the Retainer**.
-- **City events:** on or off, **How often city events come**, and each kind on its own: data couriers, hostile
-  takeovers, whistleblowers, black sites and executive meetings.
+## Translating
 
-Cyberbane's own switches apply to Corpo as well: turn Cyberbane off and Corpo stops too, and **Where messages go**,
-**How much you hear** and **Before you're known** all reach it. Switch off Arasaka, Militech or Kang Tao under
-Cyberbane's **Factions** and Corpo keeps no file for it. **Freeze reputation** stops the standing changes Corpo makes,
-and from Cyberbane 2.8.1 holds the files where they are too.
+Every line Corpo shows is in `r6\scripts\CyberbaneCorpo\Localization\en-us\English.reds`. To translate it:
+
+1. Copy that file into a folder of your own beside Corpo's, for example `r6\scripts\CyberbaneCorpo_de\German.reds`, so
+   updating Corpo never overwrites your work.
+2. In your copy, rename `CCLocalizationEnUs` to `CyberbaneCorpoText_` and your game language with its dash as an
+   underscore: `CyberbaneCorpoText_de_de`, `CyberbaneCorpoText_fr_fr`, `CyberbaneCorpoText_pt_br` and so on. Change the
+   `module` line to one of your own.
+3. Translate the second text in each line and leave the first, the key, as it is. `{0}` and `{1}` are filled in by the
+   game and can go wherever your language needs them. `DefineFormats` sets how your language writes numbers and lists.
+
+The top of the file explains the rest. Lines you have not translated yet show in English. The log says whether your
+translation loaded, and once a launch whether translations can load at all. Share your translation as a mod of its own,
+with Corpo as a requirement.
 
 ## Compatibility
 
-- **The story comes first.** Nobody is put in the world during a story mission, a scene or a job, near an objective,
-  or in safe areas; a job waits, or carries on without you. While the story has Cyberbane's clocks held, the
-  corporations do not text. No story character works for any corporation in Corpo, and Arasaka Tower and the Arasaka
-  estate are never used.
-- **The police stay the police.** A corporation never calls the NCPD or MaxTac on you. The Militech patrols in the
-  Badlands are filed by the game as police, so killing them never counts against Militech's file.
-- Everything Cyberbane works with, Corpo works with: it places nobody itself. Every person, car and pin it puts in the
-  world comes through Cyberbane, under Cyberbane's limits, and anyone it sends can be killed.
-- Corpo changes no game code, with one exception: with the Browser Extension Framework installed, it adds Partner Net
-  to the browser the way the framework asks, when a computer's browser opens and closes.
+- **The story comes first.** Nobody is placed during a story mission, a scene or near an objective, and while the story
+  has Cyberbane's clocks held the corporations stay quiet. No story character works for any corporation in Corpo, and
+  Arasaka Tower and the Arasaka estate are never used.
+- **The police stay the police.** A corporation never calls the NCPD or MaxTac on you.
+- Everyone Corpo puts in the world comes through Cyberbane, under its limits, and can be killed. Corpo changes no game
+  code, except to add Partner Net to the browser the way the Browser Extension Framework asks.
 
 ## Reporting a bug
 
-Open an issue on this page with your game version, your Cyberbane and Corpo versions (and MADMAX's, NCSE's and the
-Browser Extension Framework's, if you have them), your list of mods, and what you were doing. With Cyber Engine Tweaks
-installed, send `bin\x64\plugins\cyber_engine_tweaks\gamelog.log`: Corpo's lines start with `[CORPO]`, and Cyberbane's
-are in the same file.
+Open an issue with your game version, your Cyberbane, Corpo and (if installed) MADMAX, NCSE and Browser Extension
+Framework versions, your mod list, and what you were doing. With Cyber Engine Tweaks installed, send
+`bin\x64\plugins\cyber_engine_tweaks\gamelog.log`: Corpo's lines start with `[CORPO]`.
 
 ## Credits
 
 Built on [Cyberbane](https://github.com/tfthushaar/CyberBane), RED4ext (WopsS), redscript (jac3km4), Codeware (psiberx)
-and Mod Settings (jackhumbert). Partner Net is built on the Browser Extension Framework by r457 and gh057. Stock and the
-board read NCSE, Night City Stock Exchange and Wire, by its author on Nexus Mods. Neither is bundled. The ideas for the
-corporations' departments, customer service, the partner code, whistleblowers, the Internship, the board and the rest
-came from Cyberbane's players.
+and Mod Settings (jackhumbert). Partner Net is built on the Browser Extension Framework by r457 and gh057; stock and the
+board read NCSE by its author on Nexus Mods. Neither is bundled. Bianca V is Cyberbane's corporate middleman, named after
+the supporter ModAcctV2. The ideas for the departments, customer service, the partner code, whistleblowers, the
+Internship, the board and the Asset came from Cyberbane's players.
 
 ## Legal
 

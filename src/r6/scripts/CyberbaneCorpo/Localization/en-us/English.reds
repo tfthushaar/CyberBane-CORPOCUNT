@@ -4,18 +4,41 @@ import Codeware.Localization.*
 
 // CyberBane - Corpo Expansion: English, the language every other one falls back to.
 //
-// Every line Corpo shows is here, by key (CyberbaneCorpo-<Area>-<Id>); the code asks for it with CCT and CCTf. Numbered
-// slots ({0}, {1}) are filled in by the code. Keys ending in a corporation's name (-Arasaka, -Militech, -KangTao,
-// -Biotechnica, -Petrochem) are picked by the code for that corporation and must exist for all five. Log lines are not
-// here: they are for bug reports.
+// Every line Corpo shows the player is in this one file, by key (CyberbaneCorpo-<Area>-<Id>): one class, one method per
+// part of the mod. The code asks for a line by its key (CCT and CCTf, in Core/Base.reds). Log lines are not here: they
+// are for bug reports.
+//
+// To translate Corpo:
+//   1. Copy this file into a folder of your own beside Corpo's, for example r6/scripts/CyberbaneCorpo_de/German.reds.
+//      A folder of your own, so updating Corpo never overwrites your work.
+//   2. In your copy, replace CCLocalizationEnUs with CyberbaneCorpoText_ and your game language with its dash as an
+//      underscore: CyberbaneCorpoText_de_de, CyberbaneCorpoText_fr_fr, CyberbaneCorpoText_es_es,
+//      CyberbaneCorpoText_pt_br, CyberbaneCorpoText_ru_ru, CyberbaneCorpoText_zh_cn and so on, the codes the game uses for
+//      its interface languages. Corpo finds your package by that name (Localization/Provider.reds).
+//   3. Replace the first line, module CyberbaneCorpo, with one of your own, for example: module CyberbaneCorpoDe
+//      Keep the import line as it is.
+//   4. Translate the second text in each this.Text(...) line and leave the first one, the key, exactly as it is.
+//      Numbered slots like {0} and {1} are filled in by the game (a corporation, a place, a number of eddies, a time):
+//      put them wherever your language needs them, in any order. The comment above a line says what fills its slots.
+//      A line you have not translated yet can be deleted, and the English shows there instead. Keep every method, even
+//      an empty one.
+//   5. A line spoken to V can have a female and a male form: this.Text(key, "female", "male").
+//   6. Keys ending in a corporation (-Arasaka, -Militech, -KangTao, -Biotechnica, -Petrochem) name that corporation
+//      themselves; keep all five. DefineFormats sets how numbers and lists are written in your language.
+//   7. Keep these as they are, because Corpo reads them: the \n line breaks, and a leading or trailing space where a
+//      line has one (the separators in DefineFormats).
+// When Corpo adds or changes lines, they show in English until your file has them; each release's changelog says which
+// parts of this file changed. The log says whether your translation loaded ("Translation for ... loaded"), and once a
+// launch whether translations can load at all ("Translations can load here").
 //
 // Voice (corpo.md 5): nobody at a corporation hates V; each desk has its own voice. Client Relations is polite and
 // threatening only by implication, Legal writes like a notice, Asset Recovery is short, Special Projects says almost
-// nothing, Accounting thanks V for choosing the corporation. No line names or speaks for a story character, and no line
-// promises anything the game will not do.
+// nothing, Accounting thanks V for choosing the corporation, and Bianca V is polished, dry and discreet. No line names
+// or speaks for a story character, and no line promises anything the game will not do.
 
 public class CCLocalizationEnUs extends ModLocalizationPackage {
   protected func DefineTexts() -> Void {
+    this.DefineFormats();
     this.DefineCorps();
     this.DefineLedger();
     this.DefineDesks();
@@ -28,7 +51,19 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.DefineShares();
     this.DefineTitles();
     this.DefineSite();
+    this.DefineAsset();
+    this.DefinePosts();
+    this.DefineGround();
     this.DefineSettings();
+  }
+
+  // How numbers and lists are written: the separator in 4,000, between the items of a list, between longer items, and a
+  // stake ({0} whole, {1} tenths: 3.2%). Keep the spaces where these have them.
+  private func DefineFormats() -> Void {
+    this.Text("CyberbaneCorpo-Format-Thousands", ",");
+    this.Text("CyberbaneCorpo-Format-List", ", ");
+    this.Text("CyberbaneCorpo-Format-ListLong", "; ");
+    this.Text("CyberbaneCorpo-Format-Percent", "{0}.{1}%");
   }
 
   private func DefineCorps() -> Void {
@@ -403,6 +438,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     // The Hub's lines for these. {0} who offered it, {1} whose it is, {2} when
     this.Text("CyberbaneCorpo-Hub-JobWhistle", "Whistleblower: {1}'s files, tipped by {0}, from {2}.");
     this.Text("CyberbaneCorpo-Hub-JobMeeting", "Executive meeting: {0}'s executive waits in the Badlands from {2}.");
+    this.Text("CyberbaneCorpo-Hub-JobFreight", "City freight: stop a {1} van for {0}. It leaves at {2}.");
+    this.Text("CyberbaneCorpo-Hub-JobAudit", "Audit: {0} sweeps your crew's corners from {2}.");
     this.Text("CyberbaneCorpo-Hub-JobBlackSite", "Black site: {1}'s, tipped by {0}, from {2}.");
     // {0} the corporation, {1} days left
     this.Text("CyberbaneCorpo-Hub-OnInternship", "Interning at {0}: {1} days to go.");
@@ -440,6 +477,10 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-File-MeetingAccepted", "Settlement accepted at an executive meeting.");
     this.Text("CyberbaneCorpo-File-MeetingRefused", "Settlement refused at an executive meeting.");
     this.Text("CyberbaneCorpo-File-BlackSite", "Black site compromised. Location: {1}.");
+    // {0} how many, {1} where
+    this.Text("CyberbaneCorpo-File-Contract", "A contract killing traced to you, {1}.");
+    this.Text("CyberbaneCorpo-File-Squeeze", "Attempted to obtain company credentials from staff, {1}.");
+    this.Text("CyberbaneCorpo-File-Checkpoint", "Passed a checkpoint without inspection, {1}.");
     this.Text("CyberbaneCorpo-File-RetainerBroken", "Retainer broken.");
   }
 
@@ -493,6 +534,16 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Title-Whistle", "Friend of Whistleblowers");
     this.Text("CyberbaneCorpo-Title-Whistle-How", "Let three whistleblowers walk away with their lives.");
     this.Text("CyberbaneCorpo-Title-BadBusiness", "Bad for Business");
+    this.Text("CyberbaneCorpo-Title-Quiet", "The Quiet Professional");
+    this.Text("CyberbaneCorpo-Title-Quiet-How", "Finish ten contracts clean in a row.");
+    this.Text("CyberbaneCorpo-Title-WetWork", "Wet Work");
+    this.Text("CyberbaneCorpo-Title-WetWork-How", "Finish ten contracts messy.");
+    this.Text("CyberbaneCorpo-Title-CompanyMan", "Company Man");
+    this.Text("CyberbaneCorpo-Title-CompanyMan-How", "Take twenty contracts from one corporation.");
+    this.Text("CyberbaneCorpo-Title-Freelance", "Freelance");
+    this.Text("CyberbaneCorpo-Title-Freelance-How", "Take contracts from Arasaka, Militech and Kang Tao.");
+    this.Text("CyberbaneCorpo-Title-OtherAsset", "The Other Asset");
+    this.Text("CyberbaneCorpo-Title-OtherAsset-How", "Kill a rival corporation's Asset.");
     this.Text("CyberbaneCorpo-Title-BadBusiness-How", "Refuse an executive's settlement, and live through what comes after.");
   }
 
@@ -559,6 +610,187 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-Perk-Control", "50%, control: your file stays closed, and our security watches your back when anyone else comes for you.");
   }
 
+  // The Asset (corpo.md 23): Bianca V's lines in her own voice, polished, dry and discreet; a client's in its own.
+  private func DefineAsset() -> Void {
+    this.Text("CyberbaneCorpo-Contract-Quiet", "Quiet One");
+    this.Text("CyberbaneCorpo-Contract-Message", "Message");
+    this.Text("CyberbaneCorpo-Contract-Accident", "Accident");
+    this.Text("CyberbaneCorpo-Contract-Lift", "Lift");
+    this.Text("CyberbaneCorpo-Contract-Sweep", "Sweep");
+    this.Text("CyberbaneCorpo-Contract-Proxy", "Proxy");
+    // Pitches. {0} the client, {1} the target's corporation, {2} the place, {3} and {4} the window, {5} eddies, {6} terms
+    this.Text("CyberbaneCorpo-Contract-PitchQuiet", "{0} has a quiet one. One of {1}'s people walks out of a meeting near {2}, some time between {3} and {4}. Nobody sees it. {6} {5} eddies.");
+    this.Text("CyberbaneCorpo-Contract-PitchMessage", "{0} wants a message sent. A {1} director, near {2}, between {3} and {4}, and they want it seen. {5} eddies. Loud is the point, for once.");
+    this.Text("CyberbaneCorpo-Contract-PitchAccident", "{0} needs an accident. Someone who knows too much about {1}, near {2}, between {3} and {4}. Blunt, fists or a bang, and nobody watching. {5} eddies, and a little more if it reads right.");
+    this.Text("CyberbaneCorpo-Contract-PitchLift", "{0} would like one of {1}'s researchers to change employers. Near {2}, between {3} and {4}. Put them down, not out, and walk them to the car. {5} eddies on delivery.");
+    this.Text("CyberbaneCorpo-Contract-PitchSweep", "{0} wants a {1} post near {2} cleared, between {3} and {4}. Paid by the head: {5} eddies if nobody walks away.");
+    this.Text("CyberbaneCorpo-Contract-PitchProxy", "{0} has someone on the street it would rather didn't exist. I can put it through the usual channels.");
+    // {0} the client
+    this.Text("CyberbaneCorpo-Contract-Ask", "{0} awaits your answer on the contract Bianca V described.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Contract-TakeIntel", "Take it, with the intel package ({0} eddies)");
+    this.Text("CyberbaneCorpo-Contract-Take", "Take it");
+    this.Text("CyberbaneCorpo-Contract-Crew", "Give it to my crew");
+    this.Text("CyberbaneCorpo-Contract-Pass", "Pass");
+    this.Text("CyberbaneCorpo-Contract-Passed", "Noted. I'll tell them you're booked.");
+    this.Text("CyberbaneCorpo-Contract-Withdrawn", "The client found someone else. It happens when you take your time.");
+    this.Text("CyberbaneCorpo-Contract-CantPay", "That's {0} eddies you don't have. Come back when you do.");
+    this.Text("CyberbaneCorpo-Contract-NoGuns", "No guns.");
+    this.Text("CyberbaneCorpo-Contract-NoExplosives", "No explosives.");
+    this.Text("CyberbaneCorpo-Contract-NoHacks", "No quickhacks.");
+    this.Text("CyberbaneCorpo-Contract-AnyMethod", "Any way you like.");
+    // {0} the hour; {0} and {1} the window
+    this.Text("CyberbaneCorpo-Contract-OnIntel", "Contract's yours. The package says they arrive at {0}. It's pinned.");
+    this.Text("CyberbaneCorpo-Contract-OnBlind", "Contract's yours. Some time between {0} and {1}. Lean on their people if you want the hour. It's pinned.");
+    this.Text("CyberbaneCorpo-Contract-ProxyOn", "Done. The contract will reach you the usual way.");
+    this.Text("CyberbaneCorpo-Contract-ProxyNone", "The usual channels are busy. Another time.");
+    // Endings. {0} eddies paid, {1} the client
+    this.Text("CyberbaneCorpo-Contract-PaidClean", "Clean. {1} sends {0} eddies, and its regards.");
+    this.Text("CyberbaneCorpo-Contract-PaidMessy", "Done, not the way they asked. {1} pays {0}. Clean is the only result that pays in full.");
+    this.Text("CyberbaneCorpo-Contract-Lapsed", "The window closed with nothing to show for it. {1} is disappointed. So am I.");
+    this.Text("CyberbaneCorpo-Contract-Gone", "The contract fell through. Nobody's fault, for once.");
+    this.Text("CyberbaneCorpo-Contract-Beaten", "Somebody else got there first. {1} pays the one who did it.");
+    this.Text("CyberbaneCorpo-Contract-LiftDead", "They wanted them breathing. {1} pays nothing for a body.");
+    this.Text("CyberbaneCorpo-Contract-LiftWalk", "They're coming round. Walk them to the car; it's pinned.");
+    this.Text("CyberbaneCorpo-Contract-LiftLost", "You lost the package. {1} is less than pleased.");
+    this.Text("CyberbaneCorpo-Contract-LiftDone", "Delivered. {1} sends {0} eddies, and a new employee's thanks.");
+    this.Text("CyberbaneCorpo-Contract-SweepPaid", "The post is quiet. {1} sends {0} eddies, by the head.");
+    // {0} the Rival's name, {1} eddies
+    this.Text("CyberbaneCorpo-Contract-Escaped", "{0} got away. The client still wants the file closed: {1} eddies whenever you manage it.");
+    // {0} eddies, {1} the client
+    this.Text("CyberbaneCorpo-Contract-OpenClosed", "An old file closed at last. {1} sends {0} eddies.");
+    // The other Asset, avengers, strongholds. {0} a corporation, {1} a Rival's name
+    this.Text("CyberbaneCorpo-Asset-Other", "{0} hedged its bets. It has its own Asset on this, {1}, and they know your name now.");
+    this.Text("CyberbaneCorpo-Asset-Avenger", "The director had friends. {0}'s head of security, {1}, has taken it personally.");
+    this.Text("CyberbaneCorpo-Asset-Down", "{0}'s Asset is out of the business. That was impressive, and expensive.");
+    // {0} a Rival's name
+    this.Text("CyberbaneCorpo-Asset-Hold", "{0} has gone to ground at a black site. The client's offer still stands.");
+    this.Text("CyberbaneCorpo-Hold-BlackSite", "Black site");
+    // The burn notice. {0} the corporation
+    this.Text("CyberbaneCorpo-Burn-Notice", "{0} is ending its arrangement with you. Our people have been informed.");
+    this.Text("CyberbaneCorpo-Burn-Bianca", "{0} has burned you. I can't put work your way for a week. They've put a price on you and sent their Asset. Survive, pay, or make the Asset go away.");
+    this.Text("CyberbaneCorpo-Burn-Ask", "Your arrangement with us can be forgotten, for a fee.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Burn-Pay", "Pay to be forgotten ({0} eddies)");
+    this.Text("CyberbaneCorpo-Burn-Refuse", "Refuse");
+    this.Text("CyberbaneCorpo-Burn-ForgetButton", "Pay to be forgotten ({0} eddies)");
+    this.Text("CyberbaneCorpo-Burn-Forgotten", "{0} has forgotten you. Expensive memories, theirs.");
+    this.Text("CyberbaneCorpo-Burn-Over", "{0} has moved on. You're back on my list.");
+    this.Text("CyberbaneCorpo-Burn-AssetDown", "{0}'s Asset is gone and so is the burn. That was impressive, and expensive.");
+    // The crew. {0} a crew member's name, or the client
+    this.Text("CyberbaneCorpo-Crew-Sent", "{0} is on it. I'll tell you how it goes.");
+    this.Text("CyberbaneCorpo-Crew-None", "Nobody of yours is free for it.");
+    this.Text("CyberbaneCorpo-Crew-Done", "Your people did {0}'s job. The pay is in your crew's fund.");
+    this.Text("CyberbaneCorpo-Crew-Missed", "Your people missed {0}'s job. Nobody's dead, at least.");
+    // Poaching. {0} a corporation, {1} a crew member, {2} eddies
+    this.Text("CyberbaneCorpo-Poach-Warn", "A word: {0} means to make {1} an offer tomorrow. A raise of {2} eddies would keep them, on Partner Net or the Hub.");
+    // {0} a crew member, {1} a corporation
+    this.Text("CyberbaneCorpo-Poach-Took", "{0} took {1}'s offer. Loyalty has a price, and they named it.");
+    this.Text("CyberbaneCorpo-Poach-Refused", "{0} turned {1} down. Keep that one.");
+    this.Text("CyberbaneCorpo-Poach-Kept", "{0} is staying. Money well spent.");
+    // {0} a crew member, {1} eddies
+    this.Text("CyberbaneCorpo-Poach-CounterButton", "Raise {0}'s cut ({1} eddies)");
+    // Intel. {0} the hour
+    this.Text("CyberbaneCorpo-Intel-Hour", "Useful. The target arrives at {0}.");
+    this.Text("CyberbaneCorpo-Intel-HourSaid", "Alright! They come through at {0}. You didn't hear it from me.");
+    this.Text("CyberbaneCorpo-Intel-CodeSaid", "Fine! Take the partner code, just leave me out of it.");
+    // Partner Net and the Hub. {0} the kind, {1} the client, {2} the target's corporation, {3} eddies or when
+    this.Text("CyberbaneCorpo-Asset-LineOffered", "Contract on offer: a {0} for {1}, on {2}, {3} eddies.");
+    this.Text("CyberbaneCorpo-Asset-LineOn", "Contract: a {0} for {1}, on {2}, {3}.");
+    this.Text("CyberbaneCorpo-Asset-At", "at {0}");
+    this.Text("CyberbaneCorpo-Asset-Between", "between {0} and {1}");
+    // {0} trust, {1} clean contracts, {2} of how many
+    this.Text("CyberbaneCorpo-Asset-LineTrust", "Bianca V's trust: {0}. Clean: {1} of your last {2} contracts.");
+    this.Text("CyberbaneCorpo-Asset-LineOpen", "Targets who got away and are still wanted: {0}.");
+    // {0} a corporation, {1} until when
+    this.Text("CyberbaneCorpo-Asset-LineBurned", "Burned by {0} until {1}.");
+    this.Text("CyberbaneCorpo-Asset-LinePoach", "{0} is about to make {1} an offer.");
+    // Pins
+    this.Text("CyberbaneCorpo-Pin-Contract", "Contract");
+    this.Text("CyberbaneCorpo-Pin-ContractQuiet", "A quiet one: nobody sees it.");
+    this.Text("CyberbaneCorpo-Pin-ContractMessage", "A message: make sure it's seen.");
+    this.Text("CyberbaneCorpo-Pin-ContractAccident", "An accident: blunt, fists or a bang, unseen.");
+    this.Text("CyberbaneCorpo-Pin-ContractLift", "A lift: put them down, not out.");
+    this.Text("CyberbaneCorpo-Pin-ContractSweep", "A sweep: nobody walks away.");
+    this.Text("CyberbaneCorpo-Pin-LiftCar", "The client's car");
+    this.Text("CyberbaneCorpo-Pin-LiftCarLine", "Bring them here.");
+    // What the street and the History hear. {0} the corporation
+    this.Text("CyberbaneCorpo-Headline-Message", "A {0} director was killed in the street, in front of everyone.");
+    this.Text("CyberbaneCorpo-Headline-BlackSite", "A {0} black site was cleared out.");
+    this.Text("CyberbaneCorpo-History-Contract", "A contract killing was traced back to you.");
+    this.Text("CyberbaneCorpo-History-Message", "Your message was received, by everyone.");
+    this.Text("CyberbaneCorpo-Layer-Heat", "Heat from a contract.");
+    this.Text("CyberbaneCorpo-Layer-AssetKilled", "You killed their Asset.");
+    this.Text("CyberbaneCorpo-Turf-Corporations", "The corporations");
+  }
+
+  // Corp ground's posts (corpo.md 8): street talk with a corporation's guards.
+  private func DefinePosts() -> Void {
+    this.Text("CyberbaneCorpo-Talk-Squeeze", "I need your partner code.");
+    this.Text("CyberbaneCorpo-Talk-SqueezeGiven", "...Fine. Here. You didn't get it from me.");
+    this.Text("CyberbaneCorpo-Talk-SqueezeRefused", "Move along, before this becomes a report.");
+    this.Text("CyberbaneCorpo-Talk-Break", "Mandated break. Heard anything?");
+    // {0} a corporation
+    this.Text("CyberbaneCorpo-Break-Whistle", "One of {0}'s people is about to walk out with files. Keep your phone on.");
+    // {0} who has a price on V, {1} eddies
+    this.Text("CyberbaneCorpo-Break-Bounty", "{0} put {1} eddies on you. The hunters are already talking.");
+    // {0} a gang
+    this.Text("CyberbaneCorpo-Break-Hostile", "{0} have been asking around about you.");
+    // {0} a Rival, {1} their gang
+    this.Text("CyberbaneCorpo-Break-Rival", "{0} of {1} has been telling everyone what they'll do to you.");
+    this.Text("CyberbaneCorpo-Break-Nothing", "Quiet week. Nobody's asking about you. Enjoy it.");
+    this.Text("CyberbaneCorpo-Talk-Board", "Report.");
+    this.Text("CyberbaneCorpo-Talk-Board1", "Director. All quiet on this post.");
+    this.Text("CyberbaneCorpo-Talk-Board2", "Nothing to report. Anything you need, just say the word.");
+    this.Text("CyberbaneCorpo-Talk-Board3", "All in order. The board's visits keep us sharp.");
+    this.Text("CyberbaneCorpo-Squeeze-Reported", "An attempt to obtain company credentials from our staff has been noted on your account.");
+    // {0} the corporation
+    this.Text("CyberbaneCorpo-History-Squeezed", "You squeezed {0}'s partner code out of one of its guards.");
+  }
+
+  // City Freight, the Audit, checkpoints, Cleanup and Report a competitor (corpo.md 10.10, 10.7, 8.3, 10.9, 9.1).
+  private func DefineGround() -> Void {
+    // {0} the target corporation, {1} where it leaves, {2} when, {3} where it is going, {4} eddies
+    this.Text("CyberbaneCorpo-Offer-Freight", "{0} is moving freight across the city: an armoured van with escorts, leaving {1} at {2} for {3}. Stop it and the cargo is yours to sell, with {4} eddies from us.");
+    this.Text("CyberbaneCorpo-Freight-Confirmed", "The freight job is yours. It's pinned.");
+    this.Text("CyberbaneCorpo-Freight-Cancelled", "The freight run was called off. Another time.");
+    // {0} eddies, {1} the corporation
+    this.Text("CyberbaneCorpo-Freight-Kept", "Freight stopped. {0} eddies released. Thank you for choosing {1}.");
+    this.Text("CyberbaneCorpo-Freight-Missed", "The freight got through. A pity.");
+    this.Text("CyberbaneCorpo-Pin-Freight", "Corporate freight");
+    // {0} the district, {1} the place, {2} when
+    this.Text("CyberbaneCorpo-Offer-Audit", "Compliance notice: unregistered operations in {0} will be audited at {1}, from {2}. Cooperation is expected.");
+    this.Text("CyberbaneCorpo-Audit-Resisted", "The audit of your operations met with resistance. This has been noted.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Audit-Concluded", "Audit concluded. Irregularities found. A fine of {0} eddies has been collected from your associates.");
+    this.Text("CyberbaneCorpo-Event-Audit", "Corporate audit");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Checkpoint-Up", "A checkpoint has been set up near your location. Inspection fee: {0} eddies, payable at the line.");
+    this.Text("CyberbaneCorpo-Checkpoint-Reported", "You passed our checkpoint without inspection. Noted.");
+    this.Text("CyberbaneCorpo-Checkpoint-CantPay", "The inspection fee is {0} eddies. Come back when you have it.");
+    this.Text("CyberbaneCorpo-Talk-Fee", "Pay the inspection fee.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Talk-FeeTaken", "{0} eddies. You're cleared. Move along.");
+    // {0} the corporation
+    this.Text("CyberbaneCorpo-Team-Cleanup", "Cleanup crew dispatched to your location. {0} regrets any disruption.");
+    this.Text("CyberbaneCorpo-Menu-Report", "Report a competitor");
+    // {0} a gang, {1} eddies
+    this.Text("CyberbaneCorpo-Hub-ActReport", "Report a competitor: {0} ({1} eddies)");
+    // {0} a gang
+    this.Text("CyberbaneCorpo-Report-Ask", "We can have a word with {0} on your behalf, for a fee.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Report-Pay", "Have a word ({0} eddies)");
+    // {0} a gang
+    this.Text("CyberbaneCorpo-Report-Done", "Our people have spoken with {0}. They will be keeping their distance for a while.");
+    this.Text("CyberbaneCorpo-Report-Nobody", "Nobody is giving you enough trouble to be worth our time.");
+    this.Text("CyberbaneCorpo-Report-Refunded", "That matter has already been handled. Your payment has been returned.");
+    this.Text("CyberbaneCorpo-Layer-Report", "A corporation had a word with them.");
+    // {0} the corporation
+    this.Text("CyberbaneCorpo-History-Report", "{0} leaned on a gang for you.");
+    // {0} the corporation, {1} the Rival's name
+    this.Text("CyberbaneCorpo-Meeting-Spared", "The {0} executive you let walk has a new name on the street: {1}. They remember you.");
+  }
+
   private func DefineSettings() -> Void {
     this.Text("CyberbaneCorpo-Settings-Category-General", "General");
     this.Text("CyberbaneCorpo-Settings-Category-Ledger", "The files");
@@ -569,6 +801,18 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Settings-Texts", "Texts from the corporations");
     this.Text("CyberbaneCorpo-Settings-HubFile", "Your File on the Hub as well");
     this.Text("CyberbaneCorpo-Settings-HubFile-Desc", "With the Browser Extension Framework installed, your files and the desks' services are on Partner Net (NETdir://partners.net) on any computer, and Your File stays off the Hub. On, Your File is on the Hub as well; switched back off, it leaves the Hub from the next load. Without the framework Your File is always on the Hub.");
+    this.Text("CyberbaneCorpo-Settings-Asset", "The Asset: contracts from Bianca V");
+    this.Text("CyberbaneCorpo-Settings-Asset-Desc", "Bianca V, the corporations' middleman, offers you contracts: a target, a place, a window and terms the client reads off how you did it. Clean work earns her trust and better contracts; messy work gets you burned. Targets who get away become Rivals. Needs Cyberbane 2.9.0 or later.");
+    this.Text("CyberbaneCorpo-Settings-Posts", "Guard posts at corporate places");
+    this.Text("CyberbaneCorpo-Settings-Posts-Desc", "A few of a corporation's guards stand near you in Corpo Plaza, Downtown, Arasaka Waterfront, the Arroyo warehouse and the Charter Hill power plant. Talk to them: squeeze them for the partner code, or take a Mandated Break as an intern. Needs Cyberbane 2.8.3 or later.");
+    this.Text("CyberbaneCorpo-Settings-CorpGround", "City Center is corporate ground");
+    this.Text("CyberbaneCorpo-Settings-CorpGround-Desc", "City Center is held by the corporations on Cyberbane's turf map: no gang or crew can take it, and contracts there pay more. Needs Cyberbane 2.9.0 or later.");
+    this.Text("CyberbaneCorpo-Settings-Freight", "City freight");
+    this.Text("CyberbaneCorpo-Settings-Freight-Desc", "Once you are infamous, a corporation tips you off to a rival's armoured van crossing the city between its places. Stop it, and the cargo is yours to sell.");
+    this.Text("CyberbaneCorpo-Settings-Audits", "Audits of your crew");
+    this.Text("CyberbaneCorpo-Settings-Audits-Desc", "When your crew holds Watson, Santo Domingo or Westbrook, the corporation whose place is there sends security to sweep your crew's corners. Be there to stop it, or your crew pays a fine. Needs Cyberbane 2.9.0 or later.");
+    this.Text("CyberbaneCorpo-Settings-Checkpoints", "Checkpoints");
+    this.Text("CyberbaneCorpo-Settings-Checkpoints-Desc", "Once a corporation's file on you reaches Liability, its guards at its places stand as a checkpoint: go round, pay the inspection fee, walk through and be reported, or go through them. Needs Cyberbane 2.8.3 or later.");
     this.Text("CyberbaneCorpo-Settings-Texts-Desc", "The corporations' customer service lines text you about your file and with offers of work. Off, they say nothing, and work comes only when you ask for it, from Your File on the Hub or on Partner Net. Cyberbane's Where messages go and How much you hear apply as well.");
     this.Text("CyberbaneCorpo-Settings-FadeRate", "How fast files fade");
     this.Text("CyberbaneCorpo-Settings-FadeRate-Desc", "How quickly a corporation's file on you shrinks while you stay out of its way.");

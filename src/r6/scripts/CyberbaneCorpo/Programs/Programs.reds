@@ -63,7 +63,8 @@ public class CCPrograms {
 
   private func MaybeOffer(game: GameInstance, book: ref<CCProgramBook>, now: Float) -> Void {
     let c = this.core;
-    if !CCS(game).programs || !c.VKnown(game) || c.l3.ClockHeld(game) || CCStreetCred(game) < CCConfig.ProgramStreetCred() {
+    if !CCS(game).programs || !c.VKnown(game) || c.l3.ClockHeld(game) || CCStreetCred(game) < CCConfig.ProgramStreetCred()
+       || !c.MayOffer(game) {
       return;
     }
     if book.NextOfferAt() <= 0.0 {
@@ -113,6 +114,7 @@ public class CCPrograms {
   private func Offer(game: GameInstance, book: ref<CCProgramBook>, corp: Int32, kind: Int32, again: Bool) -> Void {
     let c = this.core;
     book.SetOffer(corp, kind, CCGameSeconds(game));
+    c.Offered(game);
     let options: array<String>;
     ArrayPush(options, CCT(kind == CCProgramRetainer() ? n"CyberbaneCorpo-Program-TakeRetainer" : n"CyberbaneCorpo-Program-TakeInternship"));
     ArrayPush(options, CCT(n"CyberbaneCorpo-Program-Decline"));

@@ -27,6 +27,8 @@ public class CCMeetingHandler extends CBEventKindHandler {
   // 0 no answer yet, 1 accepted, 2 refused.
   private let m_answer: Int32;
   private let m_outcome: Int32;
+  // The executive was still standing when V lived through what came after refusing.
+  private let m_spared: Bool;
 
   private func Clear() -> Void {
     this.m_rep = 0;
@@ -36,6 +38,7 @@ public class CCMeetingHandler extends CBEventKindHandler {
     this.m_asked = false;
     this.m_answer = 0;
     this.m_outcome = CCMeetingNone();
+    this.m_spared = false;
   }
 
   private func L3() -> ref<CCLevel3Base> {
@@ -124,6 +127,7 @@ public class CCMeetingHandler extends CBEventKindHandler {
       }
       if this.m_teamSeen && alive == 0 {
         this.m_outcome = CCMeetingSurvived();
+        this.m_spared = CyberbaneAPI.GroupAlive(game, this.m_rep) > 0;
         return true;
       }
     }
@@ -147,6 +151,7 @@ public class CCMeetingHandler extends CBEventKindHandler {
 
   public func Ended(game: GameInstance, ev: ref<CBStreetEvent>, placed: Bool) -> Void {
     let outcome = this.m_outcome;
+    let spared = this.m_spared;
     if this.m_team > 0 {
       CyberbaneAPI.ReleaseGroup(game, this.m_team);
     }
@@ -156,7 +161,7 @@ public class CCMeetingHandler extends CBEventKindHandler {
     this.Clear();
     let c = this.city;
     if IsDefined(c) {
-      c.MeetingEnded(game, placed, outcome, ev.at);
+      c.MeetingEnded(game, placed, outcome, ev.at, spared);
     }
   }
 

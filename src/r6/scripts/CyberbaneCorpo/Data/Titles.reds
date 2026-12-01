@@ -11,7 +11,13 @@ public func CCTitleNonGrata() -> Int32 = 3
 public func CCTitleCouriers() -> Int32 = 4
 public func CCTitleWhistle() -> Int32 = 5
 public func CCTitleBadBusiness() -> Int32 = 6
-public func CCTitleCount() -> Int32 = 7
+// The Asset's (corpo.md 23.6).
+public func CCTitleQuiet() -> Int32 = 7
+public func CCTitleWetWork() -> Int32 = 8
+public func CCTitleCompanyMan() -> Int32 = 9
+public func CCTitleFreelance() -> Int32 = 10
+public func CCTitleOtherAsset() -> Int32 = 11
+public func CCTitleCount() -> Int32 = 12
 
 public func CCTitleId(i: Int32) -> CName {
   switch i {
@@ -21,6 +27,11 @@ public func CCTitleId(i: Int32) -> CName {
     case 3: return n"CC_PERSONA_NON_GRATA";
     case 4: return n"CC_COURIER_HUNTER";
     case 5: return n"CC_WHISTLEBLOWERS_FRIEND";
+    case 7: return n"CC_QUIET_PROFESSIONAL";
+    case 8: return n"CC_WET_WORK";
+    case 9: return n"CC_COMPANY_MAN";
+    case 10: return n"CC_FREELANCE";
+    case 11: return n"CC_THE_OTHER_ASSET";
     default: return n"CC_BAD_FOR_BUSINESS";
   }
 }
@@ -33,6 +44,11 @@ public func CCTitleNameKey(i: Int32) -> CName {
     case 3: return n"CyberbaneCorpo-Title-NonGrata";
     case 4: return n"CyberbaneCorpo-Title-Couriers";
     case 5: return n"CyberbaneCorpo-Title-Whistle";
+    case 7: return n"CyberbaneCorpo-Title-Quiet";
+    case 8: return n"CyberbaneCorpo-Title-WetWork";
+    case 9: return n"CyberbaneCorpo-Title-CompanyMan";
+    case 10: return n"CyberbaneCorpo-Title-Freelance";
+    case 11: return n"CyberbaneCorpo-Title-OtherAsset";
     default: return n"CyberbaneCorpo-Title-BadBusiness";
   }
 }
@@ -46,6 +62,11 @@ public func CCTitleConditionKey(i: Int32) -> CName {
     case 3: return n"CyberbaneCorpo-Title-NonGrata-How";
     case 4: return n"CyberbaneCorpo-Title-Couriers-How";
     case 5: return n"CyberbaneCorpo-Title-Whistle-How";
+    case 7: return n"CyberbaneCorpo-Title-Quiet-How";
+    case 8: return n"CyberbaneCorpo-Title-WetWork-How";
+    case 9: return n"CyberbaneCorpo-Title-CompanyMan-How";
+    case 10: return n"CyberbaneCorpo-Title-Freelance-How";
+    case 11: return n"CyberbaneCorpo-Title-OtherAsset-How";
     default: return n"CyberbaneCorpo-Title-BadBusiness-How";
   }
 }
