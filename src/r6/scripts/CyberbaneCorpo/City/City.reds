@@ -37,6 +37,43 @@ public func CCEndAccepted() -> Int32 = 9      // V took the executive's settleme
 public func CCEndSurvived() -> Int32 = 10     // V refused it, and lived through what came
 
 // What asking for work came to.
+// Where a convoy can be put down (1.0.1). Cyberbane puts a convoy's cars on the person-sized navmesh points within 60 m
+// of where it is on paper, and the game's scripts have no road query to tell a road from a walkway. So a start whose
+// ground runs over more than one level (a footbridge, an overpass, a raised concourse, stairs) would put cars on it.
+// This looks at the same points Cyberbane will (the game's own FindPursuitPointsRange, read only, on Corpo's tick) round
+// the start and a little way along the route, and takes the start only if they are enough and all on its own level.
+// Every route Corpo hands Cyberbane's convoys passes through here (PickRoute, PickFreightRoute).
+public func CCConvoyGround(game: GameInstance, start: Vector4, toward: Vector4) -> Bool {
+  let dir = new Vector4(toward.X - start.X, toward.Y - start.Y, 0.0, 0.0);
+  let len = Vector4.Length(dir);
+  if len < 1.0 {
+    return false;
+  }
+  let unit = Vector4.Normalize(dir);
+  let ahead = new Vector4(start.X + unit.X * CCConfig.ConvoyGroundAhead(), start.Y + unit.Y * CCConfig.ConvoyGroundAhead(), start.Z, 1.0);
+  return CCLevelGround(game, start, unit, start.Z) && CCLevelGround(game, ahead, unit, start.Z);
+}
+
+func CCLevelGround(game: GameInstance, at: Vector4, dir: Vector4, level: Float) -> Bool {
+  let nav = GameInstance.GetNavigationSystem(game);
+  if !IsDefined(nav) {
+    return false;
+  }
+  let results: array<Vector4>;
+  let fallback: array<Vector4>;
+  nav.FindPursuitPointsRange(at, at, dir, CCConfig.ConvoyGroundNear(), CCConfig.ConvoyGroundFar(), CCConfig.ConvoyGroundPoints(),
+                             false, NavGenAgentSize.Human, results, fallback);
+  if ArraySize(results) < CCConfig.ConvoyGroundLeast() {
+    return false;
+  }
+  for p in results {
+    if AbsF(p.Z - level) > CCConfig.ConvoyGroundStep() {
+      return false;
+    }
+  }
+  return true;
+}
+
 public func CCWorkOk() -> Int32 = 0
 public func CCWorkBusy() -> Int32 = 1
 public func CCWorkNone() -> Int32 = 2
@@ -332,21 +369,27 @@ public class CCCity {
                                 out endName: String) -> Bool {
     let c = this.core;
     let places = CCPostPlaces();
-    let found = false;
     for p in places {
       let positions: array<Vector4>;
       let names: array<String>;
       let n = Min(c.l3.FindPlacesIn(game, p, CCConfig.CourierStartMin(), CCConfig.CourierStartMax(), positions, names),
                   Min(ArraySize(positions), ArraySize(names)));
-      if !found && n > 0 {
-        start = positions[0];
-        startName = names[0];
-        found = true;
+      let i = 0;
+      while i < n {
+        if this.FreightEnd(game, positions[i], end, endName) && CCConvoyGround(game, positions[i], end) {
+          start = positions[i];
+          startName = names[i];
+          return true;
+        }
+        i += 1;
       }
     }
-    if !found {
-      return false;
-    }
+    return false;
+  }
+
+  private func FreightEnd(game: GameInstance, start: Vector4, out end: Vector4, out endName: String) -> Bool {
+    let c = this.core;
+    let places = CCPostPlaces();
     for p in places {
       let far: array<Vector4>;
       let farNames: array<String>;
@@ -534,22 +577,36 @@ public class CCCity {
     let n = Min(CyberbaneAPI.FindPlaces(game, n"", CCConfig.CourierStartMin(), CCConfig.CourierStartMax(), positions, names),
                 Min(ArraySize(positions), ArraySize(names)));
     let mid = (CCConfig.CourierStartMin() + CCConfig.CourierStartMax()) / 2.0;
-    let best = -1;
-    let bestGap = 100000.0;
-    let i = 0;
-    while i < n {
-      let gap = AbsF(Vector4.Distance(v, positions[i]) - mid);
-      if gap < bestGap {
-        best = i;
-        bestGap = gap;
+    // Starts in order of how near they are to the middle distance; the first whose ground a convoy can stand on wins.
+    let tried: array<Int32>;
+    while ArraySize(tried) < n {
+      let best = -1;
+      let bestGap = 100000.0;
+      let i = 0;
+      while i < n {
+        let gap = AbsF(Vector4.Distance(v, positions[i]) - mid);
+        if !ArrayContains(tried, i) && gap < bestGap {
+          best = i;
+          bestGap = gap;
+        }
+        i += 1;
       }
-      i += 1;
+      if best < 0 {
+        return false;
+      }
+      ArrayPush(tried, best);
+      if this.EndFor(game, here, positions[best], end, endName) && CCConvoyGround(game, positions[best], end) {
+        start = positions[best];
+        startName = names[best];
+        return true;
+      }
     }
-    if best < 0 {
-      return false;
-    }
-    start = positions[best];
-    startName = names[best];
+    return false;
+  }
+
+  // Where a convoy from `start` is going: a place in another district of the city, well away from it.
+  private func EndFor(game: GameInstance, here: CName, start: Vector4, out end: Vector4, out endName: String) -> Bool {
+    let v = CCVPos(game);
     let found = false;
     let endGap = 100000.0;
     let aim = (CCConfig.CourierEndMin() + CCConfig.CourierEndMax()) / 2.0;
@@ -626,6 +683,14 @@ public class CCCity {
       book.SetEngaged();
     }
     let where = CyberbaneAPI.ConvoyWhere(game, h);
+    // Not put down at its start: by now it is on paper somewhere Corpo never checked, so it is let go rather than have its
+    // cars appear there (1.0.1). V is told to meet it where it leaves.
+    if outcome == CBConvoyOutcomeRunning() && state == CBConvoyPaper() && now > book.From() + CCConfig.ConvoyStartGrace() {
+      CyberbaneAPI.ReleaseConvoy(game, h);
+      CCLog.Info("The convoy was not met at its start, so it was let go before Cyberbane could put it down elsewhere.");
+      this.Finish(game, book, CCEndLapsed());
+      return;
+    }
     if outcome == CBConvoyOutcomeRunning() {
       if this.m_pin > 0 && state >= CBConvoyBoarding() {
         CyberbaneAPI.MovePin(game, this.m_pin, where);

@@ -96,6 +96,17 @@ public abstract class CCConfig {
   public static func CourierLeadSeconds() -> Float = 1200.0
   public static func CourierWindowSeconds() -> Float = 5400.0
   public static func CourierSpeed() -> Float = 12.0
+  // A convoy not put down at its start within this long of setting off is let go (game seconds: about 90 m on paper),
+  // so its cars only ever appear on the ground CCConvoyGround checked.
+  public static func ConvoyStartGrace() -> Float = 60.0
+  // How far round a start the ground is checked, as Cyberbane places a convoy's cars, how far along the route the second
+  // look is taken, how many points it asks for, and how far up or down one may be.
+  public static func ConvoyGroundNear() -> Float = 4.0
+  public static func ConvoyGroundFar() -> Float = 60.0
+  public static func ConvoyGroundAhead() -> Float = 75.0
+  public static func ConvoyGroundPoints() -> Int32 = 16
+  public static func ConvoyGroundLeast() -> Int32 = 6
+  public static func ConvoyGroundStep() -> Float = 2.5
   // Where it sets off (metres from V, close enough to get there by the time) and how far away it is going.
   public static func CourierStartMin() -> Float = 250.0
   public static func CourierStartMax() -> Float = 900.0

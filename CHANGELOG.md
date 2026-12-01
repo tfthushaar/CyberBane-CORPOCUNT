@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2 December 2026)
+
+**Fixes**
+- A courier or freight convoy could appear on a footbridge, an overpass or a raised walkway, where no car can drive.
+  Cyberbane puts a convoy's cars on the walkable ground near where the convoy is, and the game gives scripts no way to
+  tell a road from a walkway, so Corpo now checks a convoy's start itself: it only starts one where the ground around
+  the start, and a little way along its route, is all on one level. A convoy you don't meet where it leaves is now let
+  go, instead of appearing wherever it had got to.
+
 ## 1.0.0 (1 December 2026)
 
 Built on Cyberbane 2.9.0 (API level 6); still runs on Cyberbane from 2.7.5, doing as much as each version allows.
