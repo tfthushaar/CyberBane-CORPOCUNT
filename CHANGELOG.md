@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.2 (2 December 2026)
+
+**Fixes**
+- **Corpo no longer stops every script mod from loading on a Cyberbane older than 2.9.0.** 1.0.0 and 1.0.1 asked
+  Cyberbane something only 2.9.0 can answer, so on Cyberbane 2.7.5 to 2.8.9 the game's scripts failed to compile: no
+  talk, no texts, nothing happening, for every script mod. Corpo now runs on every Cyberbane from 2.7.5 as it says.
+- City Center goes back to the corporations after you load a save, instead of showing nobody holding it until you
+  restart the game.
+- A contract taken late no longer names a time that has already come. An offer stays open for a while after Bianca
+  pitches it; take it late and its hours now move back, so you always have the time a fresh offer gives you to get
+  there. Intel squeezed out of the target's people no longer names an hour that has passed either.
+- A courier or freight job can no longer be taken after it has set off. Its question closes once the convoy leaves too
+  soon for you to reach it, and a late yes is told the offer lapsed, instead of a job that was already lost.
+
 ## 1.0.1 (2 December 2026)
 
 **Fixes**

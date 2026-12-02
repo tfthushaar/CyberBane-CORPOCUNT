@@ -87,8 +87,10 @@ public abstract class CCConfig {
   public static func JobDeclinedGap() -> Float = 10800.0
   public static func JobRetryGap() -> Float = 1800.0
   public static func JobLookEveryTicks() -> Int32 = 15
-  // How long an offer by text waits for V's answer.
+  // How long an offer by text waits for V's answer, and never closer to its start than the second: a job whose start is
+  // nearer than that can no longer be made, so its question closes (City.reds, Run and OnAnswer).
   public static func JobAnswerWait() -> Float = 3600.0
+  public static func JobAnswerLead() -> Float = 600.0
   // A broken courier's loot is laid where it stopped; tried again for this many ticks if V is not near enough yet.
   public static func LootRetryTicks() -> Int32 = 60
 

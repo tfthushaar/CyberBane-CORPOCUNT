@@ -252,8 +252,12 @@ public class CCAsset {
   private func KeepGround(game: GameInstance) -> Void {
     let c = this.core;
     let want = CCS(game).corpGround;
-    if want && !this.m_ground {
-      this.m_ground = c.l3.SetHolder(game, n"CityCenter", CCCorpFaction(CCCorpArasaka()), n"CyberbaneCorpo-Turf-Corporations");
+    // Asked of Cyberbane every time rather than remembered: Cyberbane lets go of a fixed holder whenever a save loads
+    // (whatever the order its systems and Corpo's come back in), and a flag of Corpo's own then said City Center was held
+    // while the Streets page said nobody held it. A fixed holder is the whole of a district's share.
+    if want {
+      let held = c.l3.TurfShareOf(game, n"CityCenter", CCCorpFaction(CCCorpArasaka())) >= 0.99;
+      this.m_ground = held || c.l3.SetHolder(game, n"CityCenter", CCCorpFaction(CCCorpArasaka()), n"CyberbaneCorpo-Turf-Corporations");
     }
     if !want && this.m_ground {
       c.l3.ClearHolder(game, n"CityCenter");
@@ -535,6 +539,14 @@ public class CCAsset {
     book.SetState(CCContractOn());
     if intel {
       book.SetIntel();
+    }
+    // The contract's hours were set when it was offered, and the offer stays open for a while (ContractAnswerWait): taken
+    // late, its start, and with the package the hour the target arrives, could be the very minute V said yes, or already
+    // gone. They move later so V always has the lead a fresh offer gives to get there.
+    let late = CCGameSeconds(game) + CCConfig.ContractLeadMin() - book.From();
+    if late > 0.0 {
+      book.PushBack(late);
+      CCLog.Info(s"Contract \(book.Serial()) taken late: its hours moved \(RoundF(late / 60.0)) game minutes later.");
     }
     this.ReleaseWorld(game);
     this.Pins(game, book);
@@ -1220,9 +1232,16 @@ public class CCAsset {
     this.m_noteIntel = 0;
     if note == 1 && book.State() == CCContractOn() {
       book.SetIntel();
-      let hour = CyberbaneAPI.ClockWord(book.Arrive());
-      c.l3.SayAloud(game, this.m_notePerson, CCTf(n"CyberbaneCorpo-Intel-HourSaid", [hour]));
-      c.l3.FromHandler(game, CCTf(n"CyberbaneCorpo-Intel-Hour", [hour]));
+      // An hour already gone is no hour to give: the target is put there whenever V arrives (Run), so that is what is
+      // said.
+      if book.Arrive() > CCGameSeconds(game) {
+        let hour = CyberbaneAPI.ClockWord(book.Arrive());
+        c.l3.SayAloud(game, this.m_notePerson, CCTf(n"CyberbaneCorpo-Intel-HourSaid", [hour]));
+        c.l3.FromHandler(game, CCTf(n"CyberbaneCorpo-Intel-Hour", [hour]));
+      } else {
+        c.l3.SayAloud(game, this.m_notePerson, CCT(n"CyberbaneCorpo-Intel-HourPassedSaid"));
+        c.l3.FromHandler(game, CCT(n"CyberbaneCorpo-Intel-HourPassed"));
+      }
     }
     if note == 2 {
       let desk = CCDeskBook.Get(game);

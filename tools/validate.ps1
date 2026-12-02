@@ -84,9 +84,12 @@ foreach ($check in @('check_rules.py', 'check_loc.py', 'audit_settings.py')) {
 
 # One compile. Returns $true when scc wrote a cache and reported no error.
 function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$ModSettingsOn, [bool]$Older,
-                        [bool]$Browser = $false, [bool]$Ncse = $false, [int]$Top = 0, [bool]$Retried = $false) {
+                        [bool]$Browser = $false, [bool]$Ncse = $false, [int]$Top = 0, [int]$Retries = 0,
+                        [string]$CbSource = '') {
   if ($Older) { $Top = 1 }
-  if ($Cyberbane -and -not (Test-Path $cb)) { throw "Cyberbane not found at $cb" }
+  # A released Cyberbane's scripts (Invoke-Release) in place of the working tree's.
+  $cbFrom = if ($CbSource) { $CbSource } else { $cb }
+  if ($Cyberbane -and -not (Test-Path $cbFrom)) { throw "Cyberbane not found at $cbFrom" }
   if ($Browser -and -not (Test-Path $BrowserDir)) { throw "The browser framework's scripts not found at $BrowserDir" }
   if ($Ncse -and -not (Test-Path $NcseDir)) { throw "NCSE's scripts not found at $NcseDir" }
   if ($Madmax -and -not (Test-Path $mm)) { throw "MADMAX not found at $mm" }
@@ -101,7 +104,7 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
       Copy-Item (Join-Path $modSettings '*.reds') (Join-Path $scripts 'mod_settings')
     }
     if ($Cyberbane) {
-      Copy-Item $cb (Join-Path $scripts 'Cyberbane') -Recurse
+      Copy-Item $cbFrom (Join-Path $scripts 'Cyberbane') -Recurse
       if ($Top -gt 0) {
         # Cyberbane as it was at an older API level: no marker module above it (level 1: Corpo must switch itself off;
         # level 3 or 5: Corpo must compile without what the levels above it add).
@@ -166,11 +169,11 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
     $ok = (Test-Path $out) -and ((Get-Item $out).Length -gt 0) -and ($errors.Count -eq 0)
     if ($ok) {
       Write-Host "OK: $Name compiles cleanly." -ForegroundColor Green
-    } elseif ($errors.Count -eq 0 -and -not $Retried) {
-      # scc now and then stops without writing a cache or a word of why; that says nothing about the scripts, so the
-      # same compile runs once more before it counts.
+    } elseif ($errors.Count -eq 0 -and $Retries -lt 2) {
+      # scc now and then stops without writing a cache or a word of why, sometimes twice in a row; that says nothing
+      # about the scripts, so the same compile runs again, up to twice, before it counts.
       Write-Host "scc stopped without a cache or an error for $Name; compiling it once more." -ForegroundColor Yellow
-      return Invoke-Compile $Name $Cyberbane $Madmax $ModSettingsOn $Older $Browser $Ncse $Top $true
+      return Invoke-Compile $Name $Cyberbane $Madmax $ModSettingsOn $Older $Browser $Ncse $Top ($Retries + 1) $CbSource
     } else {
       Write-Host "FAILED: $Name (see scc's output above)." -ForegroundColor Red
     }
@@ -182,7 +185,32 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
 }
 
 $results = @()
+# Corpo against a released Cyberbane, its scripts taken from the Cyberbane repo at that release's commit. The level
+# configurations below only drop the newer marker modules from today's Cyberbane, which still carries every newer
+# CyberbaneAPI call: Corpo 1.0.0 and 1.0.1 called TurfHolder (new in 2.9.0) from code every level runs, compiled in all of
+# them, and stopped every script mod for a player on Cyberbane 2.7.5 to 2.8.9.
+function Invoke-Release([string]$Version, [string]$Commit) {
+  $snap = Join-Path ([System.IO.Path]::GetTempPath()) ("corpo-cb-" + $Version + "-" + [Guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $snap -Force | Out-Null
+  try {
+    $zip = Join-Path $snap 'cb.zip'
+    & git -C $CyberbaneDir archive --format=zip -o $zip $Commit src/r6/scripts/Cyberbane
+    if ($LASTEXITCODE -ne 0) { throw "git archive of Cyberbane $Version ($Commit) failed." }
+    Expand-Archive -Path $zip -DestinationPath $snap -Force
+    return Invoke-Compile "Cyberbane $Version as released" $true $false $true $false $false $false 0 0 (Join-Path $snap 'src/r6/scripts/Cyberbane')
+  } finally {
+    Remove-Item $snap -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
+# Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
+$releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d')
+
 if ($Matrix) {
+  foreach ($release in $releases) {
+    $parts = $release.Split(':')
+    $results += Invoke-Release $parts[0] $parts[1]
+  }
   $results += Invoke-Compile 'Corpo full' $true $false $true $false
   $results += Invoke-Compile 'Both' $true $true $true $false
   $results += Invoke-Compile 'No Cyberbane' $false $true $true $false

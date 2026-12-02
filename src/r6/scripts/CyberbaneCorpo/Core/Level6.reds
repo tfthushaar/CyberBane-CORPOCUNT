@@ -51,6 +51,14 @@ public class CCLevel6 extends CCLevel5 {
     return CyberbaneAPI.ClearDistrictHolder(game, district);
   }
 
+  public func TurfHolder(game: GameInstance, district: CName) -> CName {
+    return CyberbaneAPI.TurfHolder(game, district);
+  }
+
+  public func TurfShareOf(game: GameInstance, district: CName, faction: CName) -> Float {
+    return CyberbaneAPI.TurfShareOf(game, district, faction);
+  }
+
   public func CrewOn() -> Bool {
     return CyberbaneAPI.CrewOn();
   }

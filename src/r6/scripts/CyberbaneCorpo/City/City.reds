@@ -43,6 +43,9 @@ public func CCEndSurvived() -> Int32 = 10     // V refused it, and lived through
 // This looks at the same points Cyberbane will (the game's own FindPursuitPointsRange, read only, on Corpo's tick) round
 // the start and a little way along the route, and takes the start only if they are enough and all on its own level.
 // Every route Corpo hands Cyberbane's convoys passes through here (PickRoute, PickFreightRoute).
+// Cyberbane 2.9.1 gives a convoy's cars its own car-spot test as well (on the floor, within 2 m of the route's height
+// there, room for a car), and asks for route points on the road; this check is how Corpo keeps to that, and still
+// guards a Cyberbane before 2.9.1 (expansions.md 10, the 1.0.1 fix).
 public func CCConvoyGround(game: GameInstance, start: Vector4, toward: Vector4) -> Bool {
   let dir = new Vector4(toward.X - start.X, toward.Y - start.Y, 0.0, 0.0);
   let len = Vector4.Length(dir);
@@ -421,7 +424,7 @@ public class CCCity {
     let districts = CCAuditDistricts();
     for d in districts {
       let corp = CCAuditCorp(d);
-      if Equals(CyberbaneAPI.TurfHolder(game, d), CCCrewTurf()) && c.CorpOn(game, corp) && !c.OnBoard(corp) {
+      if Equals(c.l3.TurfHolder(game, d), CCCrewTurf()) && c.CorpOn(game, corp) && !c.OnBoard(corp) {
         let at: Vector4;
         let name: String;
         if this.PickPlace(game, d, 0.0, CCConfig.AuditPlaceFar(), at, name)
@@ -684,7 +687,9 @@ public class CCCity {
     }
     let where = CyberbaneAPI.ConvoyWhere(game, h);
     // Not put down at its start: by now it is on paper somewhere Corpo never checked, so it is let go rather than have its
-    // cars appear there (1.0.1). V is told to meet it where it leaves.
+    // cars appear there (1.0.1). V is told to meet it where it leaves. It stays on Cyberbane 2.9.1: on paper a convoy's
+    // height runs straight from point to point, so a walkway at that height halfway along could still pass the car-spot
+    // test.
     if outcome == CBConvoyOutcomeRunning() && state == CBConvoyPaper() && now > book.From() + CCConfig.ConvoyStartGrace() {
       CyberbaneAPI.ReleaseConvoy(game, h);
       CCLog.Info("The convoy was not met at its start, so it was let go before Cyberbane could put it down elsewhere.");
@@ -727,6 +732,13 @@ public class CCCity {
       this.Finish(game, book, CCEndDeclined());
       return;
     }
+    // A yes that comes after the job could still be made (the answer waits on Cyberbane's tick, and on V): the offer had
+    // run out, and V is told so instead of a job that sets off before V can get there.
+    if this.AnswerTooLate(book, CCGameSeconds(game)) {
+      c.Say(game, book.Offerer(), CCDeskLine(CCDeskClientRelations(), CCT(n"CyberbaneCorpo-Offer-TooLate")));
+      this.Finish(game, book, CCEndDeclined());
+      return;
+    }
     book.SetState(CCJobOn());
     let offerer = book.Offerer();
     let freight = book.Kind() == CCJobFreight();
@@ -738,12 +750,19 @@ public class CCCity {
     c.hub.Refresh(game);
   }
 
+  // An offer by text closes when it has waited its time, or once its start is too near for V to make it: the start comes
+  // a set time after the offer (CourierLeadSeconds), often sooner than the answer's own wait.
+  private func AnswerTooLate(book: ref<CCEventBook>, now: Float) -> Bool {
+    return now - book.OfferedAt() > CCConfig.JobAnswerWait() || now > book.From() - CCConfig.JobAnswerLead();
+  }
+
   // ---- Running the job ---------------------------------------------------------------------------------------------
 
   private func Run(game: GameInstance, book: ref<CCEventBook>) -> Void {
     let now = CCGameSeconds(game);
     if book.State() == CCJobOffered() {
-      if now - book.OfferedAt() > CCConfig.JobAnswerWait() {
+      if this.AnswerTooLate(book, now) {
+        this.core.Withdraw(game, book.Offerer(), CCAskJob());   // the question closes on V's phone too
         this.Finish(game, book, CCEndDeclined());
       }
       return;

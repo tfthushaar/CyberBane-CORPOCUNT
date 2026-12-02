@@ -84,6 +84,9 @@ public class CCLevel3Base {
   public func DistrictAt(game: GameInstance, at: Vector4) -> CName { return n""; }
   public func SetHolder(game: GameInstance, district: CName, holder: CName, labelKey: CName) -> Bool { return false; }
   public func ClearHolder(game: GameInstance, district: CName) -> Bool { return false; }
+  // Who Cyberbane says holds a district, and a faction's share of it (Cyberbane 2.9.0): nobody, and none, before that.
+  public func TurfHolder(game: GameInstance, district: CName) -> CName { return n""; }
+  public func TurfShareOf(game: GameInstance, district: CName, faction: CName) -> Float { return 0.0; }
   public func CrewOn() -> Bool { return false; }
   public func CrewIds(game: GameInstance) -> array<Int32> {
     let none: array<Int32>;

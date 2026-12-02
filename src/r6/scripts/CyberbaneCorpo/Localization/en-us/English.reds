@@ -203,6 +203,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Answer-Pass", "Not this one.");
     this.Text("CyberbaneCorpo-Courier-Confirmed", "Confirmed. Where the courier leaves from is on your map.");
     this.Text("CyberbaneCorpo-Courier-Cancelled", "The courier's run has been cancelled. The contract is void.");
+    this.Text("CyberbaneCorpo-Offer-TooLate", "Our offer lapsed before your answer arrived. It leaves too soon for you to reach it now. We will be in touch.");
     // {0} eddies, {1} the corporation
     this.Text("CyberbaneCorpo-Courier-Kept", "Contract complete. {0} eddies released. Thank you for choosing {1}.");
     this.Text("CyberbaneCorpo-Courier-Failed", "The courier got through. The contract is closed.");
@@ -693,6 +694,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     // Intel. {0} the hour
     this.Text("CyberbaneCorpo-Intel-Hour", "Useful. The target arrives at {0}.");
     this.Text("CyberbaneCorpo-Intel-HourSaid", "Alright! They come through at {0}. You didn't hear it from me.");
+    this.Text("CyberbaneCorpo-Intel-HourPassed", "Useful. The target's already due. They'll be there when you are.");
+    this.Text("CyberbaneCorpo-Intel-HourPassedSaid", "Alright! They're already on their way in. You didn't hear it from me.");
     this.Text("CyberbaneCorpo-Intel-CodeSaid", "Fine! Take the partner code, just leave me out of it.");
     // Partner Net and the Hub. {0} the kind, {1} the client, {2} the target's corporation, {3} eddies or when
     this.Text("CyberbaneCorpo-Asset-LineOffered", "Contract on offer: a {0} for {1}, on {2}, {3} eddies.");

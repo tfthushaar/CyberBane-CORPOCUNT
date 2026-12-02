@@ -104,8 +104,9 @@ while an executive meets you out there, and an internship or a nation taking you
 
 ## Requirements
 
-- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **2.9.0** or later for everything, with what it needs
-  (RED4ext, redscript, Codeware). Corpo also runs on older Cyberbane from 2.7.5 and does as much as that version allows:
+- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **2.9.1** or later recommended, **2.9.0** or later for
+  everything, with what it needs (RED4ext, redscript, Codeware). 2.9.1 announces a corporation's price on your head
+  once rather than twice, and puts convoys' cars on the road. Corpo also runs on older Cyberbane from 2.7.5 and does as much as that version allows:
   the corporations' own teams, prices and programs need 2.8.1, the posts 2.8.3, and the Asset and City Center 2.9.0.
 - Cyberpunk 2077 **2.5** or **2.31**, like Cyberbane.
 

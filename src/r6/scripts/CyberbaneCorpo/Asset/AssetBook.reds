@@ -170,6 +170,12 @@ public class CCAssetBook extends ScriptableSystem {
   public func From() -> Float { return this.m_from; }
   public func Until() -> Float { return this.m_until; }
   public func Arrive() -> Float { return this.m_arrive; }
+  // Every hour of the contract moved later by `by` seconds (Asset.reds, Accept).
+  public func PushBack(by: Float) -> Void {
+    this.m_from += by;
+    this.m_until += by;
+    this.m_arrive += by;
+  }
   public func Pay() -> Int32 { return this.m_pay; }
   public func NextAt() -> Float { return this.m_nextAt; }
   public func SetNextAt(t: Float) -> Void { this.m_nextAt = t; }
