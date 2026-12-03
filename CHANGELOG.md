@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (3 December 2026)
+
+**Fixes**
+- A contract Bianca says is pinned now always shows on your map. If the pin couldn't go up the moment you took the
+  job (map markers switched off just then, say), it stayed missing until you loaded a save; now it appears as soon as
+  it can. The same goes for the client's car on a lift job.
+
 ## 1.0.2 (2 December 2026)
 
 **Fixes**

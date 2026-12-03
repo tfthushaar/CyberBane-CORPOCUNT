@@ -590,12 +590,18 @@ public class CCAsset {
 
   // ---- A contract under way -------------------------------------------------------------------------------------
 
+  // The place, and the car once a lifted target is walking. A pin Cyberbane turned down (map markers off) is asked for
+  // again next tick: it used to count as made, so the contract stayed off the map until a reload.
   private func Pins(game: GameInstance, book: ref<CCAssetBook>) -> Void {
     let c = this.core;
     if this.m_pin <= 0 {
       this.m_pin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-Contract", CCContractLineKey(book.Kind()), book.Place(), book.Until());
     }
-    this.m_pinned = true;
+    let car = this.m_walking && book.HasCar();
+    if car && this.m_carPin <= 0 {
+      this.m_carPin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-LiftCar", n"CyberbaneCorpo-Pin-LiftCarLine", book.Car(), book.Until() + CCConfig.ContractGrace());
+    }
+    this.m_pinned = this.m_pin > 0 && (!car || this.m_carPin > 0);
   }
 
   private func Run(game: GameInstance, book: ref<CCAssetBook>, now: Float) -> Void {
@@ -738,9 +744,7 @@ public class CCAsset {
         return;
       }
       this.m_walking = true;
-      if book.HasCar() {
-        this.m_carPin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-LiftCar", n"CyberbaneCorpo-Pin-LiftCarLine", book.Car(), book.Until() + CCConfig.ContractGrace());
-      }
+      this.Pins(game, book);
       c.l3.FromHandler(game, CCT(n"CyberbaneCorpo-Contract-LiftWalk"));
       return;
     }
