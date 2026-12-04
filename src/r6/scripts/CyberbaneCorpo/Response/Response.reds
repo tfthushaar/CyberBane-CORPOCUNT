@@ -65,8 +65,15 @@ public class CCResponse {
   public func CallOff(game: GameInstance) -> Void {
     let c = this.core;
     this.ReleaseWorld(game);
+    let book = CCResponseBook.Get(game);
     let i = 0;
     while i < CCCorpCount() {
+      // Their price on V and the dearer City Center go too; both come back with Corpo.
+      this.CancelBounty(game, i);
+      if IsDefined(book) && book.PriceHandle(i) > 0 {
+        c.l3.RemovePriceFactor(game, book.PriceHandle(i));
+        book.SetPrice(i, 0, 0, 0.0);
+      }
       c.l3.Release(game, CCCorpFaction(i));
       i += 1;
     }
@@ -188,7 +195,8 @@ public class CCResponse {
       let wanted = on && c.board.Tier(i) < CCShareSignificant() ? CCConfig.BountyFor(tier) : 0;
       // A corporation that burned V (the Asset) wants its own price on V's head while the burn lasts.
       wanted = Max(wanted, on ? c.asset.BurnBounty(game, i) : 0);
-      if wanted > posted && (!IsNameValid(holder) || Equals(holder, faction)) {
+      // Down as well as up: a burn paid off, or a file brought down, left the old price on V's head.
+      if wanted > 0 && wanted != posted && (!IsNameValid(holder) || Equals(holder, faction)) {
         if c.l3.PostBounty(game, faction, wanted, n"CyberbaneCorpo-History-Bounty") {
           book.SetBounty(i, wanted);
           holder = faction;

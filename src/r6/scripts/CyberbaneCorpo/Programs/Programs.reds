@@ -134,7 +134,9 @@ public class CCPrograms {
     let corp = book.OfferCorp();
     book.ClearOffer();
     book.SetNextOfferAt(CCGameSeconds(game) + CCConfig.ProgramOfferGap());
-    c.DoneAsking(corp, CCAskProgram());
+    if !c.Withdraw(game, corp, CCAskProgram()) {   // its answers go from the phone as well
+      c.DoneAsking(corp, CCAskProgram());
+    }
     c.hub.Refresh(game);
   }
 
@@ -181,7 +183,7 @@ public class CCPrograms {
       this.m_toldInternship = true;
       c.Say(game, corp, CCDeskLine(CCDeskHumanResources(), CCTf(n"CyberbaneCorpo-Program-InternshipRules", [CCCorpName(corp)])));
     } else {
-      CCPay(game, CCConfig.RetainerPay());
+      this.core.l3.PayV(game, CCConfig.RetainerPay());
       c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Program-RetainerPaid",
                                                            [CCMoney(CCConfig.RetainerPay()), CCCorpName(corp)])));
     }
@@ -313,7 +315,7 @@ public class CCPrograms {
     }
     if served && kind == CCProgramInternship() {
       let pay = Max(CCConfig.InternshipPay() - book.Docked(), 0);
-      CCPay(game, pay);
+      this.core.l3.PayV(game, pay);
       CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
       CyberbaneAPI.AdjustStanding(game, CCCorpFaction(corp), CCConfig.InternshipStanding(), n"CyberbaneCorpo-History-Internship");
       let ledger = CCLiabilityBook.Get(game);

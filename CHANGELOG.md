@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.4 (4 December 2026)
+
+**Fixes**
+- Taking a Proxy contract by phone no longer charges you for intel it doesn't come with.
+- "Pay to be forgotten" leaves your phone once the burn is over.
+- Courier and freight offers wait a game hour for your answer, and one lost to a load is never held against your retainer.
+- Couriers and freight are offered far more often.
+- A lift waits for somebody to walk the researcher out instead of failing on the spot.
+- Driving away from a sweep, a black site, an audit or a team no longer counts as beating them.
+- Only your own kill closes a file or ends a burn.
+- A price on your head comes down when your file does, and switching Corpo off takes its prices with it.
+
 ## 1.0.3 (3 December 2026)
 
 **Fixes**

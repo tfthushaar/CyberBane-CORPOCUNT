@@ -57,6 +57,12 @@ public func CCConvoyGround(game: GameInstance, start: Vector4, toward: Vector4) 
   return CCLevelGround(game, start, unit, start.Z) && CCLevelGround(game, ahead, unit, start.Z);
 }
 
+// Does Cyberbane look for a car's spot itself when it puts a convoy on the road?
+@if(ModuleExists("Cyberbane.Api6"))
+func CCGroundCheckedLater() -> Bool = true
+@if(!ModuleExists("Cyberbane.Api6"))
+func CCGroundCheckedLater() -> Bool = false
+
 func CCLevelGround(game: GameInstance, at: Vector4, dir: Vector4, level: Float) -> Bool {
   let nav = GameInstance.GetNavigationSystem(game);
   if !IsDefined(nav) {
@@ -66,6 +72,11 @@ func CCLevelGround(game: GameInstance, at: Vector4, dir: Vector4, level: Float) 
   let fallback: array<Vector4>;
   nav.FindPursuitPointsRange(at, at, dir, CCConfig.ConvoyGroundNear(), CCConfig.ConvoyGroundFar(), CCConfig.ConvoyGroundPoints(),
                              false, NavGenAgentSize.Human, results, fallback);
+  // Nothing at all: that far from V the ground is not loaded yet, and Cyberbane looks for a car's spot itself when it
+  // puts the convoy on the road. Read as no road, hardly any courier was ever offered.
+  if ArraySize(results) == 0 && CCGroundCheckedLater() {
+    return true;
+  }
   if ArraySize(results) < CCConfig.ConvoyGroundLeast() {
     return false;
   }
@@ -739,6 +750,7 @@ public class CCCity {
       this.Finish(game, book, CCEndDeclined());
       return;
     }
+    this.PushBack(game, book);
     book.SetState(CCJobOn());
     let offerer = book.Offerer();
     let freight = book.Kind() == CCJobFreight();
@@ -750,10 +762,18 @@ public class CCCity {
     c.hub.Refresh(game);
   }
 
-  // An offer by text closes when it has waited its time, or once its start is too near for V to make it: the start comes
-  // a set time after the offer (CourierLeadSeconds), often sooner than the answer's own wait.
+  // An offer by text closes when it has waited its time: a courier sets off a while after V's yes, not after the offer
+  // (PushBack), or every one of them closed a minute after it was sent.
   private func AnswerTooLate(book: ref<CCEventBook>, now: Float) -> Bool {
-    return now - book.OfferedAt() > CCConfig.JobAnswerWait() || now > book.From() - CCConfig.JobAnswerLead();
+    return now - book.OfferedAt() > CCConfig.JobAnswerWait();
+  }
+
+  private func PushBack(game: GameInstance, book: ref<CCEventBook>) -> Void {
+    let late = CCGameSeconds(game) + CCConfig.JobAnswerLead() - book.From();
+    if late > 0.0 {
+      book.SetFrom(book.From() + late);
+      book.SetUntil(book.Until() + late);
+    }
   }
 
   // ---- Running the job ---------------------------------------------------------------------------------------------
@@ -761,6 +781,11 @@ public class CCCity {
   private func Run(game: GameInstance, book: ref<CCEventBook>) -> Void {
     let now = CCGameSeconds(game);
     if book.State() == CCJobOffered() {
+      // Its question went with a load, or something that matters more took its place: lost, and nobody's miss.
+      if this.core.Asking(book.Offerer()) != CCAskJob() {
+        this.Finish(game, book, CCEndLost());
+        return;
+      }
       if this.AnswerTooLate(book, now) {
         this.core.Withdraw(game, book.Offerer(), CCAskJob());   // the question closes on V's phone too
         this.Finish(game, book, CCEndDeclined());
@@ -785,6 +810,10 @@ public class CCCity {
       this.ArmHandler(book);
       if this.StartEvent(game, this.EventKindOf(kind), side, book.Point(0), book.From() - now, this.WindowOf(kind)) {
         this.m_started = true;
+        // MADMAX keeps the road clear for a meeting it was told of this session.
+        if kind == CCJobMeeting() {
+          this.core.l3.Emit(game, n"Corpo/Meeting", CCCorpFaction(side), 1);
+        }
         return;
       }
     }
@@ -1071,7 +1100,7 @@ public class CCCity {
     let buyer = deals.FilesFor(owner);
     let price = this.FilesPrice(game, buyer);
     deals.DropFiles(owner, true);
-    CCPay(game, price);
+    this.core.l3.PayV(game, price);
     CyberbaneAPI.AdjustStanding(game, CCCorpFaction(buyer), CCConfig.FilesStanding(), CCKeyFor("CyberbaneCorpo-History-WorkDone", buyer));
     c.ledger.Change(game, owner, CCConfig.FilesLeakedLiability(), CCIncidentFilesLeaked(), 1, CyberbaneAPI.CurrentDistrict(game), true);
     this.EndFilesQuestions(game, owner, buyer);
@@ -1087,7 +1116,7 @@ public class CCCity {
     }
     let buyer = deals.FilesFor(owner);
     deals.DropFiles(owner, true);
-    CCPay(game, CCConfig.FilesToOwner());
+    this.core.l3.PayV(game, CCConfig.FilesToOwner());
     c.ledger.Change(game, owner, -CCConfig.FilesReturnedLiability(), CCIncidentFilesReturned(), 1, CyberbaneAPI.CurrentDistrict(game), false);
     this.EndFilesQuestions(game, owner, buyer);
     c.Say(game, owner, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Returned", [CCMoney(CCConfig.FilesToOwner()), CCCorpName(owner)])));
@@ -1245,7 +1274,7 @@ public class CCCity {
     if outcome == CCMeetingAccepted() {
       c.ledger.WriteOff(game, corp, CCIncidentMeetingAccepted());
       c.response.CancelBounty(game, corp);
-      CCPay(game, CCConfig.MeetingPay());
+      this.core.l3.PayV(game, CCConfig.MeetingPay());
       CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
       let standing = c.Standing(game, corp);
       if standing < 0.0 {
@@ -1291,7 +1320,7 @@ public class CCCity {
     if kind == CCJobCourier() {
       if end == CCEndKept() {
         book.AddDone(kind);
-        CCPay(game, CCConfig.CourierPay());
+        this.core.l3.PayV(game, CCConfig.CourierPay());
         this.WorkDone(game, offerer, CCConfig.CourierStanding(), district);
         c.ledger.Change(game, target, CCConfig.CourierLiability(), CCIncidentCourierLost(), 1, district, true);
         c.Say(game, offerer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Courier-Kept",
@@ -1313,7 +1342,7 @@ public class CCCity {
     if kind == CCJobFreight() {
       if end == CCEndKept() {
         book.AddDone(kind);
-        CCPay(game, CCConfig.FreightPay());
+        this.core.l3.PayV(game, CCConfig.FreightPay());
         this.WorkDone(game, offerer, CCConfig.CourierStanding(), district);
         c.ledger.Change(game, target, CCConfig.FreightLiability(), CCIncidentCourierLost(), 1, district, true);
         // Level 6: the cargo is V's to sell through the street's own talk (the owner's enemies pay more).

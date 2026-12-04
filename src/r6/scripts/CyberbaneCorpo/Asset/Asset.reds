@@ -142,6 +142,9 @@ public class CCAsset {
   private let m_seen: Bool;
   private let m_engaged: Bool;
   private let m_walking: Bool;
+  private let m_liftDown: Bool;          // a Lift's target is down alive, and nobody could walk them yet
+  private let m_sweep: Int32;            // how many a Sweep's post was given
+  private let m_slain: array<Int32>;     // Rivals dead since the last tick, V's kill or not
   private let m_away: Int32;
   private let m_placeTries: Int32;
   private let m_placedAge: Int32;
@@ -200,6 +203,8 @@ public class CCAsset {
     this.m_seen = false;
     this.m_engaged = false;
     this.m_walking = false;
+    this.m_liftDown = false;
+    this.m_sweep = 0;
     this.m_away = 0;
     this.m_placeTries = 0;
     this.m_placedAge = 0;
@@ -208,6 +213,11 @@ public class CCAsset {
 
   // Corpo switched off: City Center goes back to the street as well.
   public func CallOff(game: GameInstance) -> Void {
+    // A contract under way is let go as nobody's fault, as the city's job is: its window ran out while Corpo was off.
+    let open = CCAssetBook.Get(game);
+    if IsDefined(open) && open.State() != CCContractNone() {
+      this.Finish(game, open, false);
+    }
     this.ReleaseWorld(game);
     if this.m_ground {
       this.core.l3.ClearHolder(game, n"CityCenter");
@@ -216,6 +226,7 @@ public class CCAsset {
   }
 
   public func Tick(game: GameInstance, ticks: Int32) -> Void {
+    this.SlainByOthers(game);
     let c = this.core;
     let book = CCAssetBook.Get(game);
     if !c.l3.Level6() || !IsDefined(book) {
@@ -416,8 +427,10 @@ public class CCAsset {
     let labels: array<String>;
     this.OfferActs(game, book, labels, this.m_offerActs);
     if c.CanAsk() {
+      // Only the first answer costs, and only when it is the intel: a Proxy's first answer is plain "take it".
+      let price = ArraySize(this.m_offerActs) > 0 && this.m_offerActs[0] == CCActContractIntel() ? this.IntelPrice(book.Trust()) : 0;
       c.Ask(game, client, CCAskContract(), CCDeskLine(CCDeskExecutive(), CCTf(n"CyberbaneCorpo-Contract-Ask", [CCCorpName(client)])),
-            labels, this.IntelPrice(book.Trust()), CCTokenContract() + client);
+            labels, price, CCTokenContract() + client);
     }
   }
 
@@ -599,7 +612,7 @@ public class CCAsset {
     }
     let car = this.m_walking && book.HasCar();
     if car && this.m_carPin <= 0 {
-      this.m_carPin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-LiftCar", n"CyberbaneCorpo-Pin-LiftCarLine", book.Car(), book.Until() + CCConfig.ContractGrace());
+      this.m_carPin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-LiftCar", n"CyberbaneCorpo-Pin-LiftCarLine", book.Car(), 0.0);   // as long as the walk takes (ReleaseWorld)
     }
     this.m_pinned = this.m_pin > 0 && (!car || this.m_carPin > 0);
   }
@@ -722,9 +735,9 @@ public class CCAsset {
     let c = this.core;
     let witnessed = false;
     let stealth = false;
-    let lethal = true;
+    let lethal = !this.m_liftDown;
     let method = 0;
-    if !this.m_bodyKnown || !c.l3.KillReport(game, this.m_body, witnessed, stealth, lethal, method) {
+    if !this.m_liftDown && (!this.m_bodyKnown || !c.l3.KillReport(game, this.m_body, witnessed, stealth, lethal, method)) {
       // Not V's doing: somebody else got there first, and the client pays nobody.
       this.Close(game, book, 0, 0, n"CyberbaneCorpo-Contract-Beaten");
       return;
@@ -738,7 +751,12 @@ public class CCAsset {
         this.Close(game, book, CCLedgerMessy(), 0, n"CyberbaneCorpo-Contract-LiftDead");
         return;
       }
+      // Nobody can walk them this moment (the police on V, no room): asked again every look until the window is out.
+      this.m_liftDown = true;
       this.m_escort = c.l3.Escort(game, CCTargetRecord(target, kind), false);
+      if this.m_escort <= 0 && CCGameSeconds(game) <= book.Until() + CCConfig.ContractGrace() {
+        return;
+      }
       if this.m_escort <= 0 {
         this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-LiftLost");
         return;
@@ -810,7 +828,10 @@ public class CCAsset {
       this.m_placed = false;
       return;
     }
-    let people = CCConfig.SweepPeople();
+    // As many as were put there: Cyberbane may have had room for fewer.
+    let bodies: array<EntityID>;
+    this.m_sweep = Max(this.m_sweep, CyberbaneAPI.GroupBodies(game, this.m_post, bodies));
+    let people = this.m_sweep > 0 ? Min(this.m_sweep, CCConfig.SweepPeople()) : CCConfig.SweepPeople();
     let away = Vector4.Distance(CCVPos(game), book.Place()) > CCConfig.ContractEscapeDistance();
     this.m_away = this.m_seen && away ? this.m_away + 1 : 0;
     let over = this.m_away >= CCConfig.ContractEscapeTicks() || now > book.Until() + CCConfig.ContractGrace();
@@ -985,8 +1006,13 @@ public class CCAsset {
 
   public func BurnAnswered(game: GameInstance, corp: Int32, choice: Int32, paid: Bool) -> Void {
     let book = CCAssetBook.Get(game);
-    if IsDefined(book) && choice == 0 && paid && book.BurnCorp() == corp {
+    if !IsDefined(book) || choice != 0 || !paid {
+      return;
+    }
+    if book.BurnCorp() == corp && book.Burned(CCGameSeconds(game)) {
       this.Forget(game, book, true);
+    } else {
+      CCPay(game, this.ForgetPrice(book));   // the burn was over before the answer came
     }
   }
 
@@ -1013,6 +1039,10 @@ public class CCAsset {
       book.DropAsset(i);
     }
     book.Unburn();
+    // Paying to be forgotten is no question any more, and it held back everything else they had to say.
+    if corp >= 0 && !c.Withdraw(game, corp, CCAskBurn()) {
+      c.DoneAsking(corp, CCAskBurn());
+    }
     c.l3.FromHandler(game, CCTf(key, [CCCorpName(corp)]));
     c.hub.Refresh(game);
   }
@@ -1113,6 +1143,25 @@ public class CCAsset {
 
   // ---- Cyberbane's word: Rivals, signals --------------------------------------------------------------------------
 
+  // A Rival on the books killed by somebody else: their entries go, and nobody is paid or thanked.
+  private func SlainByOthers(game: GameInstance) -> Void {
+    let book = CCAssetBook.Get(game);
+    if ArraySize(this.m_slain) == 0 || !IsDefined(book) {
+      return;
+    }
+    for id in this.m_slain {
+      let open = book.OpenIndex(id);
+      if open >= 0 {
+        book.DropOpen(open);
+      }
+      let asset = book.AssetIndex(id);
+      if asset >= 0 {
+        book.DropAsset(asset);
+      }
+    }
+    ArrayClear(this.m_slain);
+  }
+
   public func NoteRival(game: GameInstance, id: Int32, kind: CName) -> Void {
     let c = this.core;
     let book = CCAssetBook.Get(game);
@@ -1121,7 +1170,12 @@ public class CCAsset {
     }
     let open = book.OpenIndex(id);
     let asset = book.AssetIndex(id);
+    // Dead, whoever did it. V's kill is told of straight after (SlainByV); what is left on the next tick was somebody else's.
     if Equals(kind, n"Slain") {
+      ArrayPush(this.m_slain, id);
+      return;
+    }
+    if Equals(kind, n"SlainByV") {
       if open >= 0 {
         let client = book.OpenClient(open);
         let paid = c.l3.PayV(game, book.OpenPay(open));
