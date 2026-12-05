@@ -265,8 +265,8 @@ public abstract class CCConfig {
   public static func ContractLookEveryTicks() -> Int32 = 20
   public static func ContractFirstDelay() -> Float = 86400.0
   public static func ContractChance() -> Float = 0.35
-  public static func ContractLookGap() -> Float = 14400.0
-  public static func ContractGap() -> Float = 129600.0
+  public static func ContractLookGap() -> Float = 7200.0
+  public static func ContractGap() -> Float = 43200.0
   public static func ContractAnswerWait() -> Float = 7200.0
   public static func ContractPlaceMin() -> Float = 500.0
   public static func ContractPlaceMax() -> Float = 1500.0

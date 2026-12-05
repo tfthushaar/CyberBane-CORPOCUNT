@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 (5 December 2026)
+
+**Fixes**
+- Bianca has work for you far more often, and asking a corporation for work on a day it has none brings her word sooner.
+
 ## 1.0.4 (4 December 2026)
 
 **Fixes**

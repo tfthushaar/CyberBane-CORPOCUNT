@@ -278,6 +278,14 @@ public class CCAsset {
 
   // ---- Offers ---------------------------------------------------------------------------------------------------
 
+  // V asked for work and none was to be had: the next look is now, not hours away.
+  public func LookSoon(game: GameInstance) -> Void {
+    let book = CCAssetBook.Get(game);
+    if IsDefined(book) && book.State() == CCContractNone() {
+      book.SetNextAt(CCGameSeconds(game));
+    }
+  }
+
   private func MaybeOffer(game: GameInstance, book: ref<CCAssetBook>, now: Float) -> Void {
     let c = this.core;
     let s = CCS(game);

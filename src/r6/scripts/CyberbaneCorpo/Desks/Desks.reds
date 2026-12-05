@@ -258,6 +258,8 @@ public class CCDesks {
       desk.SetWorkGiven(corp, today);
       return;
     }
+    // Nothing on the desk today: Bianca gets word that V wants work, and looks sooner.
+    c.asset.LookSoon(game);
     c.Say(game, corp, CCDeskLine(CCDeskClientRelations(),
                                  CCT(result == CCWorkBusy() ? n"CyberbaneCorpo-Work-Busy" : n"CyberbaneCorpo-Work-None")));
   }
