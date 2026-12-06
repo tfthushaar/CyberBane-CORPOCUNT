@@ -204,7 +204,7 @@ function Invoke-Release([string]$Version, [string]$Commit) {
 }
 
 # Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
-$releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944')
+$releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169')
 
 if ($Matrix) {
   foreach ($release in $releases) {

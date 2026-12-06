@@ -364,7 +364,7 @@ public class CCCity {
     book.AddPoint(start);
     book.AddPoint(end);
     let text = CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-Offer-Freight",
-      [CCCorpName(target), startName, CyberbaneAPI.ClockWord(from), endName, CCMoney(CCConfig.FreightPay())]));
+      [CCCorpName(target), startName, CyberbaneAPI.ClockWord(from), endName, CCMoney(CCRewardFor(CCConfig.FreightPay()))]));
     let options: array<String>;
     ArrayPush(options, CCT(n"CyberbaneCorpo-Answer-Take"));
     ArrayPush(options, CCT(n"CyberbaneCorpo-Answer-Pass"));
@@ -472,12 +472,15 @@ public class CCCity {
       this.Wrap(game, book, CCEndKept());
       return;
     }
-    // Nobody stood in their way: the audit fines the crew, and the crew takes it badly.
-    c.l3.CrewFundAdd(game, -CCConfig.AuditFine());
+    // Nobody stood in their way: the audit fines the crew what the crew fund holds, up to the fine, and the crew takes it
+    // badly. Cyberbane takes all or nothing, so asking for more than the fund held took nothing and said it took it all.
+    let fine = Min(CCConfig.AuditFine(), c.l3.CrewFund(game));
+    let taken = fine > 0 && c.l3.CrewFundAdd(game, -fine);
     for id in ids {
       c.l3.CrewLoyaltyBy(game, id, -CCConfig.AuditLoyalty());
     }
-    c.Say(game, corp, CCDeskLine(CCDeskLegal(), CCTf(n"CyberbaneCorpo-Audit-Concluded", [CCMoney(CCConfig.AuditFine())])));
+    let said = taken ? CCTf(n"CyberbaneCorpo-Audit-Concluded", [CCMoney(fine)]) : CCT(n"CyberbaneCorpo-Audit-ConcludedEmpty");
+    c.Say(game, corp, CCDeskLine(CCDeskLegal(), said));
     this.Wrap(game, book, placed ? CCEndFailed() : CCEndLapsed());
   }
 
@@ -557,7 +560,7 @@ public class CCCity {
     book.AddPoint(start);
     book.AddPoint(end);
     let text = CCDeskLine(CCDeskClientRelations(), CCTf(n"CyberbaneCorpo-Offer-Courier",
-      [CCCorpName(target), startName, CyberbaneAPI.ClockWord(from), endName, CCMoney(CCConfig.CourierPay())]));
+      [CCCorpName(target), startName, CyberbaneAPI.ClockWord(from), endName, CCMoney(CCRewardFor(CCConfig.CourierPay()))]));
     if asked {
       book.SetState(CCJobOn());
       if !this.StartCourier(game, book) {
@@ -1100,11 +1103,11 @@ public class CCCity {
     let buyer = deals.FilesFor(owner);
     let price = this.FilesPrice(game, buyer);
     deals.DropFiles(owner, true);
-    this.core.l3.PayV(game, price);
+    let got = this.core.l3.PayV(game, price);
     CyberbaneAPI.AdjustStanding(game, CCCorpFaction(buyer), CCConfig.FilesStanding(), CCKeyFor("CyberbaneCorpo-History-WorkDone", buyer));
     c.ledger.Change(game, owner, CCConfig.FilesLeakedLiability(), CCIncidentFilesLeaked(), 1, CyberbaneAPI.CurrentDistrict(game), true);
     this.EndFilesQuestions(game, owner, buyer);
-    c.Say(game, buyer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Sold", [CCMoney(price), CCCorpName(buyer)])));
+    c.Say(game, buyer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Sold", [CCMoney(got), CCCorpName(buyer)])));
     c.hub.Refresh(game);
   }
 
@@ -1116,10 +1119,10 @@ public class CCCity {
     }
     let buyer = deals.FilesFor(owner);
     deals.DropFiles(owner, true);
-    this.core.l3.PayV(game, CCConfig.FilesToOwner());
+    let got = this.core.l3.PayV(game, CCConfig.FilesToOwner());
     c.ledger.Change(game, owner, -CCConfig.FilesReturnedLiability(), CCIncidentFilesReturned(), 1, CyberbaneAPI.CurrentDistrict(game), false);
     this.EndFilesQuestions(game, owner, buyer);
-    c.Say(game, owner, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Returned", [CCMoney(CCConfig.FilesToOwner()), CCCorpName(owner)])));
+    c.Say(game, owner, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Files-Returned", [CCMoney(got), CCCorpName(owner)])));
     c.hub.Refresh(game);
   }
 
@@ -1222,7 +1225,7 @@ public class CCCity {
     let options: array<String>;
     ArrayPush(options, CCT(n"CyberbaneCorpo-Meeting-Accept"));
     ArrayPush(options, CCT(n"CyberbaneCorpo-Meeting-Refuse"));
-    let text = CCDeskLine(CCDeskExecutive(), CCTf(n"CyberbaneCorpo-Meeting-Offer", [CCCorpName(corp), CCMoney(CCConfig.MeetingPay())]));
+    let text = CCDeskLine(CCDeskExecutive(), CCTf(n"CyberbaneCorpo-Meeting-Offer", [CCCorpName(corp), CCMoney(CCRewardFor(CCConfig.MeetingPay()))]));
     if !c.Ask(game, corp, CCAskMeeting(), text, options, 0, CCTokenMeeting() + corp) {
       c.Say(game, corp, text);
     }
@@ -1274,15 +1277,16 @@ public class CCCity {
     if outcome == CCMeetingAccepted() {
       c.ledger.WriteOff(game, corp, CCIncidentMeetingAccepted());
       c.response.CancelBounty(game, corp);
-      this.core.l3.PayV(game, CCConfig.MeetingPay());
+      let got = this.core.l3.PayV(game, CCConfig.MeetingPay());
       CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
-      let standing = c.Standing(game, corp);
+      // What V owes them by what V earned: a stance set by hand added on top made V their ally for life.
+      let standing = c.Earned(game, corp);
       if standing < 0.0 {
         CyberbaneAPI.AdjustStanding(game, faction, -standing, n"");
       }
       c.l3.Emit(game, n"Corpo/Settled", faction, 1);
       CyberbaneAPI.FileHistory(game, faction, n"CyberbaneCorpo-History-MeetingAccepted");
-      c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Meeting-Paid", [CCMoney(CCConfig.MeetingPay()), CCCorpName(corp)])));
+      c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Meeting-Paid", [CCMoney(got), CCCorpName(corp)])));
       this.Wrap(game, book, CCEndAccepted());
       return;
     }
@@ -1320,11 +1324,11 @@ public class CCCity {
     if kind == CCJobCourier() {
       if end == CCEndKept() {
         book.AddDone(kind);
-        this.core.l3.PayV(game, CCConfig.CourierPay());
+        let got = this.core.l3.PayV(game, CCConfig.CourierPay());
         this.WorkDone(game, offerer, CCConfig.CourierStanding(), district);
         c.ledger.Change(game, target, CCConfig.CourierLiability(), CCIncidentCourierLost(), 1, district, true);
         c.Say(game, offerer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Courier-Kept",
-                                                                 [CCMoney(CCConfig.CourierPay()), CCCorpName(offerer)])));
+                                                                 [CCMoney(got), CCCorpName(offerer)])));
         if book.Done(kind) >= CCCouriersForTitle() {
           c.l3.UnlockTitle(game, CCTitleId(CCTitleCouriers()));
         }
@@ -1342,13 +1346,13 @@ public class CCCity {
     if kind == CCJobFreight() {
       if end == CCEndKept() {
         book.AddDone(kind);
-        this.core.l3.PayV(game, CCConfig.FreightPay());
+        let got = this.core.l3.PayV(game, CCConfig.FreightPay());
         this.WorkDone(game, offerer, CCConfig.CourierStanding(), district);
         c.ledger.Change(game, target, CCConfig.FreightLiability(), CCIncidentCourierLost(), 1, district, true);
         // Level 6: the cargo is V's to sell through the street's own talk (the owner's enemies pay more).
         c.l3.Goods(game, CCCorpFaction(target), CCConfig.FreightGoods());
         c.Say(game, offerer, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Freight-Kept",
-                                                                 [CCMoney(CCConfig.FreightPay()), CCCorpName(offerer)])));
+                                                                 [CCMoney(got), CCCorpName(offerer)])));
       }
       if end == CCEndFailed() || end == CCEndLapsed() {
         c.Say(game, offerer, CCDeskLine(CCDeskRiskAssessment(), CCT(n"CyberbaneCorpo-Freight-Missed")));

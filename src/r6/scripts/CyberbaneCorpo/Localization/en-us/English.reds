@@ -765,6 +765,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Offer-Audit", "Compliance notice: unregistered operations in {0} will be audited at {1}, from {2}. Cooperation is expected.");
     this.Text("CyberbaneCorpo-Audit-Resisted", "The audit of your operations met with resistance. This has been noted.");
     // {0} eddies
+    this.Text("CyberbaneCorpo-Audit-ConcludedEmpty", "Audit concluded. Irregularities found. Your associates had nothing worth collecting. This has been noted.");
     this.Text("CyberbaneCorpo-Audit-Concluded", "Audit concluded. Irregularities found. A fine of {0} eddies has been collected from your associates.");
     this.Text("CyberbaneCorpo-Event-Audit", "Corporate audit");
     // {0} eddies
@@ -800,7 +801,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Settings-Category-Desks", "Customer service");
     this.Text("CyberbaneCorpo-Settings-Category-Events", "City events");
     this.Text("CyberbaneCorpo-Settings-Enabled", "Corpo on");
-    this.Text("CyberbaneCorpo-Settings-Enabled-Desc", "The corporations expansion for Cyberbane. Arasaka, Militech, Kang Tao, Biotechnica and Petrochem keep a file on what you cost them, answer the phone and offer work in the city. Needs Cyberbane 2.7.5 or later; without it, Corpo does nothing. The corporations sending their own teams, their guards at corporate sites, the Internship and working alongside MADMAX need a later Cyberbane and are not in this version. Cyberbane's own switches still apply: turn Cyberbane off and Corpo stops too.");
+    this.Text("CyberbaneCorpo-Settings-Enabled-Desc", "The corporations expansion for Cyberbane. Arasaka, Militech, Kang Tao, Biotechnica and Petrochem keep a file on what you cost them, answer the phone and offer work in the city. Needs Cyberbane 2.7.5 or later; without it, Corpo does nothing. On an older Cyberbane it does what that version allows: the corporations' own teams, prices and programs need 2.8.1, their guards at corporate sites 2.8.3, and the Asset and City Center 2.9.0. Cyberbane's own switches still apply: turn Cyberbane off and Corpo stops too.");
     this.Text("CyberbaneCorpo-Settings-Texts", "Texts from the corporations");
     this.Text("CyberbaneCorpo-Settings-HubFile", "Your File on the Hub as well");
     this.Text("CyberbaneCorpo-Settings-HubFile-Desc", "With the Browser Extension Framework installed, your files and the desks' services are on Partner Net (NETdir://partners.net) on any computer, and Your File stays off the Hub. On, Your File is on the Hub as well; switched back off, it leaves the Hub from the next load. Without the framework Your File is always on the Hub.");

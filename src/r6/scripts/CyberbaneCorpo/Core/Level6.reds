@@ -103,6 +103,10 @@ public class CCLevel6 extends CCLevel5 {
     return CyberbaneAPI.AddToCrewFund(game, amount);
   }
 
+  public func CrewFund(game: GameInstance) -> Int32 {
+    return CyberbaneAPI.CrewFund(game);
+  }
+
   public func PayV(game: GameInstance, amount: Int32) -> Int32 {
     return CyberbaneAPI.PayV(game, amount);
   }

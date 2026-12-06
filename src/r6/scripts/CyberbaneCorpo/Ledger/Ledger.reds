@@ -328,7 +328,8 @@ public class CCLedger {
       if c.CorpOn(game, i) {
         let tier = book.Tier(i);
         let held = desk.HasCode(i);
-        let earned = c.Posture(game, i) <= 1 || c.board.Tier(i) >= CCShareSignificant();
+        // Friendly by what V earned: a stance set by hand issues no code that outlives it.
+        let earned = CCPostureOf(c.Earned(game, i)) <= 1 || c.board.Tier(i) >= CCShareSignificant();
         if !held && tier < CCConfig.CodeRotateTier() && earned {
           desk.SetCode(i, true);
           book.AddIncident(i, CCIncidentCodeIssued(), 1, district, now);

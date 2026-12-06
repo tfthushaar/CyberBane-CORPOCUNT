@@ -183,9 +183,9 @@ public class CCPrograms {
       this.m_toldInternship = true;
       c.Say(game, corp, CCDeskLine(CCDeskHumanResources(), CCTf(n"CyberbaneCorpo-Program-InternshipRules", [CCCorpName(corp)])));
     } else {
-      this.core.l3.PayV(game, CCConfig.RetainerPay());
+      let got = this.core.l3.PayV(game, CCConfig.RetainerPay());
       c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Program-RetainerPaid",
-                                                           [CCMoney(CCConfig.RetainerPay()), CCCorpName(corp)])));
+                                                           [CCMoney(got), CCCorpName(corp)])));
     }
     CyberbaneAPI.FileHistory(game, CCCorpFaction(corp), kind == CCProgramRetainer() ? n"CyberbaneCorpo-History-RetainerOn"
                                                                                     : n"CyberbaneCorpo-History-InternshipOn");
@@ -315,7 +315,7 @@ public class CCPrograms {
     }
     if served && kind == CCProgramInternship() {
       let pay = Max(CCConfig.InternshipPay() - book.Docked(), 0);
-      this.core.l3.PayV(game, pay);
+      let got = this.core.l3.PayV(game, pay);
       CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
       CyberbaneAPI.AdjustStanding(game, CCCorpFaction(corp), CCConfig.InternshipStanding(), n"CyberbaneCorpo-History-Internship");
       let ledger = CCLiabilityBook.Get(game);
@@ -324,7 +324,7 @@ public class CCPrograms {
       }
       book.AddInternship();
       c.l3.UnlockTitle(game, CCTitleId(CCTitleRat()));
-      c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Program-InternshipPaid", [CCMoney(pay), CCCorpName(corp)])));
+      c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Program-InternshipPaid", [CCMoney(got), CCCorpName(corp)])));
       // The gangs that were hostile before hold it against V a little more.
       let gangs = CCTrackedFactions();
       for g in gangs {

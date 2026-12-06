@@ -437,8 +437,8 @@ public class CCHub {
     } else {
       ArrayPush(lines, this.CareerStanding(game, corp, book));
     }
-    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersInternship", [CCMoney(CCConfig.InternshipPay())]));
-    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersRetainer", [CCMoney(CCConfig.RetainerPay())]));
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersInternship", [CCMoney(CCRewardFor(CCConfig.InternshipPay()))]));
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersRetainer", [CCMoney(CCRewardFor(CCConfig.RetainerPay()))]));
     if book.Internships() > 0 {
       ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersServed", [IntToString(book.Internships())]));
     }

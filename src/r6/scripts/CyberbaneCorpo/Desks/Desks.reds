@@ -216,7 +216,7 @@ public class CCDesks {
         this.m_menus[corp].spent = true;
       }
     }
-    let standing = c.Standing(game, corp);
+    let standing = c.Earned(game, corp);
     if standing < 0.0 {
       CyberbaneAPI.AdjustStanding(game, CCCorpFaction(corp), MinF(CCConfig.SettleStanding(), -standing), n"");
     }
@@ -291,7 +291,8 @@ public class CCDesks {
     let worstStanding = CCConfig.PostureHostile();
     let factions = CCTrackedFactions();
     for f in factions {
-      if CCCorpIndex(f) < 0 && CyberbaneAPI.FactionOn(f) {
+      // Never a gang whose stance the player set by hand: Cyberbane would not read the corporation's word with it.
+      if CCCorpIndex(f) < 0 && CyberbaneAPI.FactionOn(f) && !CCStanceByHand(f) {
         let standing = CyberbaneAPI.GetStanding(game, f);
         if standing <= worstStanding {
           worst = f;
@@ -346,6 +347,11 @@ public class CCDesks {
     }
     let until = CCGameSeconds(game) + CCConfig.ReportDays() * CCConfig.SecondsPerDay();
     let layer = c.l3.AddLayer(game, gang, CCConfig.ReportLayer(), until, n"CyberbaneCorpo-Layer-Report");
+    // Cyberbane said no (the gang's stance is the player's, or it went off): the money back, nothing promised.
+    if layer <= 0 {
+      this.Refund(game, corp, CCConfig.ReportPrice(), CCDeskRiskAssessment(), n"CyberbaneCorpo-Report-Refunded");
+      return;
+    }
     ground.Report(corp, gang, layer, until);
     CyberbaneAPI.FileHistory(game, CCCorpFaction(corp), n"CyberbaneCorpo-History-Report");
     c.Say(game, corp, CCDeskLine(CCDeskRiskAssessment(), CCTf(n"CyberbaneCorpo-Report-Done", [CyberbaneAPI.FactionLabel(gang)])));

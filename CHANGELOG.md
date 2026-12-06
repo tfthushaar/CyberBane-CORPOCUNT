@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.6 (6 December 2026)
+
+**Fixes**
+- If you set a corporation (or a gang) to Allied, Friendly or Neutral under Cyberbane's **How gangs and corps see
+  you**, it no longer sends security teams or cleanup crews after you, and puts no price on your head. Needs Cyberbane
+  2.9.6.
+- An executive's settlement is worked out from what you really owe the corporation, so accepting it can no longer make
+  you its ally for life when you had set its stance by hand. A partner code is only issued once you have earned the
+  corporation's friendship. Both need Cyberbane 2.9.6.
+- **Report a competitor** no longer takes your money for a gang whose stance you set by hand: you get it back.
+- An audit fines your crew what its fund actually holds, up to 3,000 eddies, and says how much. With an empty fund it
+  says there was nothing to collect. It used to say 3,000 was taken when nothing was.
+- The amounts the corporations quote and pay you follow Cyberbane's **How much Cyberbane pays**: courier and freight
+  jobs, an executive's settlement, sold or returned files, the Retainer and the Internship show what you actually get.
+  Amounts quoted in advance need Cyberbane 2.9.6.
+- The main switch's description in Mod Settings no longer says the corporations' teams, their guards, the Internship
+  and MADMAX support are missing.
+
+**Translators:** one new line, CyberbaneCorpo-Audit-ConcludedEmpty; one changed, CyberbaneCorpo-Settings-Enabled-Desc.
+
 ## 1.0.5 (5 December 2026)
 
 **Fixes**

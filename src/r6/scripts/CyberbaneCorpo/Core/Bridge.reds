@@ -79,3 +79,36 @@ public func CCSettingsUnlisten(s: ref<IScriptable>) -> Void {
 @if(!ModuleExists("ModSettingsModule"))
 public func CCSettingsUnlisten(s: ref<IScriptable>) -> Void {
 }
+
+// What V earned with a faction, and whether the player set its stance by hand (Cyberbane API level 7). On an older
+// Cyberbane the standing it acts on (`acting`, read by the caller) stands in, and no stance counts as set by hand.
+@if(ModuleExists("Cyberbane.Api7"))
+public func CCEarnedStanding(game: GameInstance, faction: CName, acting: Float) -> Float {
+  return CyberbaneAPI.EarnedStanding(game, faction);
+}
+
+@if(!ModuleExists("Cyberbane.Api7"))
+public func CCEarnedStanding(game: GameInstance, faction: CName, acting: Float) -> Float {
+  return acting;
+}
+
+// A sum quoted in advance as Cyberbane will pay it (How much Cyberbane pays). On an older Cyberbane, the sum itself.
+@if(ModuleExists("Cyberbane.Api7"))
+public func CCRewardFor(amount: Int32) -> Int32 {
+  return CyberbaneAPI.RewardFor(amount);
+}
+
+@if(!ModuleExists("Cyberbane.Api7"))
+public func CCRewardFor(amount: Int32) -> Int32 {
+  return amount;
+}
+
+@if(ModuleExists("Cyberbane.Api7"))
+public func CCStanceByHand(faction: CName) -> Bool {
+  return CyberbaneAPI.StanceSetByHand(faction);
+}
+
+@if(!ModuleExists("Cyberbane.Api7"))
+public func CCStanceByHand(faction: CName) -> Bool {
+  return false;
+}

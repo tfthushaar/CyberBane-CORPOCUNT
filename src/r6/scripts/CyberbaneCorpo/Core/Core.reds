@@ -396,6 +396,12 @@ public class CCCore extends CCCoreBase {
     return CyberbaneAPI.GetStanding(game, CCCorpFaction(corp));
   }
 
+  // What V earned with the corporation, not the stance the player may set by hand (CCEarnedStanding). Read for anything
+  // kept for good or worked out from what V owes: a settlement, a partner code.
+  public func Earned(game: GameInstance, corp: Int32) -> Float {
+    return CCEarnedStanding(game, CCCorpFaction(corp), this.Standing(game, corp));
+  }
+
   // Cyberbane's posture, layers included (level 3), or worked out from standing by Cyberbane's marks: 0 Allied,
   // 1 Friendly, 2 Neutral, 3 Hostile, 4 Vendetta.
   public func Posture(game: GameInstance, corp: Int32) -> Int32 {

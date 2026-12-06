@@ -103,6 +103,7 @@ public class CCLevel3Base {
   // 1 they took the offer and left, 0 they turned it down, -1 nobody to ask.
   public func Headhunt(game: GameInstance, id: Int32, faction: CName, price: Int32) -> Int32 { return -1; }
   public func CrewFundAdd(game: GameInstance, amount: Int32) -> Bool { return false; }
+  public func CrewFund(game: GameInstance) -> Int32 { return 0; }
   // Eddies to V on Cyberbane's reward scale, and from V all or nothing; Corpo's own transfers before level 6.
   public func PayV(game: GameInstance, amount: Int32) -> Int32 {
     CCPay(game, amount);
