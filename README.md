@@ -36,9 +36,9 @@ Cyberbane already lets the corporations like or hate you. Corpo makes them behav
 
 | | |
 |:--|:--|
-| 📁 **Five corporations keep a file on what you cost them** | ☎️ **Their desks answer the phone, in their own voices** |
-| 🛡️ **Their own security, Special Projects and lawyers come for you** | 🏙️ **City Center as corporate ground, with posts and checkpoints** |
-| 💼 **Internships, retainers and city work** | 🎯 **The Asset: Bianca V's contracts, paid on how the job was done** |
+| **Five corporations keep a file on what you cost them** | **Their desks answer the phone, in their own voices** |
+| **Their own security, Special Projects and lawyers come for you** | **City Center as corporate ground, with posts and checkpoints** |
+| **Internships, retainers and city work** | **The Asset: Bianca V's contracts, paid on how the job was done** |
 
 ---
 
