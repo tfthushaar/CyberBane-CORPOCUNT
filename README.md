@@ -1,6 +1,6 @@
 # CyberBane - Corpo Expansion
 
-**Version 1.0.6.** An expansion for Cyberbane that turns Night City's corporations into institutions that notice you,
+**Version 1.0.7.** An expansion for Cyberbane that turns Night City's corporations into institutions that notice you,
 keep a file on you, send their own people, hire you, and, on the darker side, pay you to kill for them.
 
 ## What Cyberbane is

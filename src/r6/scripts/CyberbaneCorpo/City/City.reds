@@ -704,7 +704,10 @@ public class CCCity {
     // cars appear there (1.0.1). V is told to meet it where it leaves. It stays on Cyberbane 2.9.1: on paper a convoy's
     // height runs straight from point to point, so a walkway at that height halfway along could still pass the car-spot
     // test.
-    if outcome == CBConvoyOutcomeRunning() && state == CBConvoyPaper() && now > book.From() + CCConfig.ConvoyStartGrace() {
+    // Only once it has left its start on paper: a convoy V waits at is held there by Cyberbane (2.9.8) until its cars can
+    // be put down. Let go a minute after it was due, it was gone while V stood at the marker ("not met at its start").
+    if outcome == CBConvoyOutcomeRunning() && state == CBConvoyPaper() && now > book.From() + CCConfig.ConvoyStartGrace()
+       && (book.PointCount() == 0 || Vector4.Distance(where, book.Point(0)) > CCConfig.ConvoyStartSlack()) {
       CyberbaneAPI.ReleaseConvoy(game, h);
       CCLog.Info("The convoy was not met at its start, so it was let go before Cyberbane could put it down elsewhere.");
       this.Finish(game, book, CCEndLapsed());

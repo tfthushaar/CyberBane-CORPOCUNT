@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7 (9 December 2026)
+
+**Fixes**
+- Freight convoys and couriers start when you're at the marker. They were let go as "not met at its start" seconds after
+  they were due, with you standing right there. Best with Cyberbane 2.9.8, which holds a convoy at its start while you
+  wait; on an older Cyberbane you now get six minutes instead of one.
+
 ## 1.0.6 (6 December 2026)
 
 **Fixes**
