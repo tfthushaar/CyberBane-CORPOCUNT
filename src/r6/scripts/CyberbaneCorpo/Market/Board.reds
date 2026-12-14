@@ -21,14 +21,23 @@ public class CCBoard {
   private let m_readable: Bool;
   // The rung each corporation was last signalled at (Corpo/Board), this session; -1 not yet.
   private let m_sentTier: array<Int32>;
+  // NCSE installed and its market not up yet, before the first read this session: the rungs the save has (CCDealBook),
+  // so a seat on the board doesn't drop for the minute after every load. Empty once read, or when not waiting.
+  private let m_held: array<Int32>;
+  private let m_waitLooks: Int32;
 
   public func Reset() -> Void {
     ArrayClear(this.m_stakes);
     ArrayClear(this.m_shares);
+    ArrayClear(this.m_held);
     this.m_readable = false;
+    this.m_waitLooks = 0;
   }
 
   public func Readable() -> Bool { return this.m_readable; }
+
+  // Waiting on NCSE's first read, the saved rungs standing in for it.
+  public func Waiting() -> Bool { return !this.m_readable && ArraySize(this.m_held) > 0; }
 
   public func Stake(corp: Int32) -> Float {
     return corp >= 0 && corp < ArraySize(this.m_stakes) ? this.m_stakes[corp] : 0.0;
@@ -38,9 +47,22 @@ public class CCBoard {
     return corp >= 0 && corp < ArraySize(this.m_shares) ? this.m_shares[corp] : 0;
   }
 
-  // NCSE's tier of V's stake now; none with stock switched off or NCSE missing.
+  // NCSE's tier of V's stake now, the saved one while NCSE is still loading; none with stock switched off or NCSE missing.
   public func Tier(corp: Int32) -> Int32 {
+    if !this.m_readable && corp >= 0 && corp < ArraySize(this.m_held) {
+      return this.m_held[corp];
+    }
     return CCShareTierOf(this.Stake(corp));
+  }
+
+  private func HoldSaved(game: GameInstance) -> Void {
+    let deals = CCDealBook.Get(game);
+    ArrayClear(this.m_held);
+    let i = 0;
+    while i < CCCorpCount() {
+      ArrayPush(this.m_held, IsDefined(deals) ? deals.ShareTier(i) : CCShareNone());
+      i += 1;
+    }
   }
 
   private func SignalTiers(game: GameInstance) -> Void {
@@ -72,7 +94,22 @@ public class CCBoard {
     }
     let stakes: array<Float>;
     let shares: array<Int32>;
-    this.m_readable = CCReadStakes(game, stakes, shares);
+    let read = CCReadStakes(game, stakes, shares);
+    // NCSE there and its market not up yet: what was last read stands, or before that what the save says. Nothing
+    // changes and nothing is said until a real read. "My holdings disappeared after loading."
+    if !read && CCNcseFound() && this.m_waitLooks < CCConfig.SharesWaitLooks() {
+      this.m_waitLooks += 1;
+      if !this.m_readable && ArraySize(this.m_held) == 0 {
+        this.HoldSaved(game);
+        this.SignalTiers(game);
+      }
+      return;
+    }
+    if read {
+      this.m_waitLooks = 0;
+    }
+    ArrayClear(this.m_held);
+    this.m_readable = read;
     this.m_stakes = stakes;
     this.m_shares = shares;
     this.SignalTiers(game);

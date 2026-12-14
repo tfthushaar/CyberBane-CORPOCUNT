@@ -115,7 +115,7 @@ public class CCResponse {
   // The tier the corporation's own response answers to: what V is dealt with at, nothing with a seat on its board.
   private func ResponseTier(game: GameInstance, corp: Int32) -> Int32 {
     let c = this.core;
-    if !c.CorpOn(game, corp) || c.OnBoard(corp) {
+    if !c.CorpOn(game, corp) || c.Inside(corp) {
       return CCTierNobody();
     }
     return c.DealtTier(game, corp);
@@ -242,7 +242,7 @@ public class CCResponse {
     if IsDefined(programs) && programs.ExitCorp() >= 0 && now >= programs.ExitAt() {
       let leaver = programs.ExitCorp();
       programs.SetExit(-1, 0.0);
-      if c.CorpOn(game, leaver) && CCCorpHasPeople(leaver) && !c.OnBoard(leaver) && this.SendTeam(game, leaver, CCTierLiability(), CCTeamExit()) {
+      if c.CorpOn(game, leaver) && CCCorpHasPeople(leaver) && !c.Inside(leaver) && this.SendTeam(game, leaver, CCTierLiability(), CCTeamExit()) {
         return;
       }
     }
@@ -389,7 +389,7 @@ public class CCResponse {
   public func Cleanup(game: GameInstance, corp: Int32) -> Void {
     let c = this.core;
     let now = CCGameSeconds(game);
-    if !c.l3.Present() || !CCS(game).teams || !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) || c.OnBoard(corp)
+    if !c.l3.Present() || !CCS(game).teams || !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) || c.Inside(corp)
        || this.m_team > 0 || c.l3.ClockHeld(game) || (this.m_cleanupAt > 0.0 && now - this.m_cleanupAt < CCConfig.CleanupGap()) {
       return;
     }

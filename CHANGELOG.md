@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.8 (14 December 2026)
+
+**New**
+- **(Experimental)** Works with **Arasaka Office Job**: if you have a job at Arasaka through that mod, Arasaka treats
+  you as one of its own and sends nobody after you.
+
+**Fixes**
+- With Night City Stock Exchange installed, your shares no longer show as "none" for a while after loading a save,
+  which also took away the perks of owning them.
+- Loading a save or quitting to the menu while corporate teams, guards or a job were out no longer tries to remove
+  them as the game unloads the world, a possible crash.
+
+**Translators:** new lines CyberbaneCorpo-Layer-Staff, CyberbaneCorpo-Site-CareersStaff, CareersStaffProbation,
+CareersStaffPending, CareersStaffFired, CareersStaffNoOffers and CyberbaneCorpo-Site-StakeReading.
+
 ## 1.0.7 (9 December 2026)
 
 **Fixes**

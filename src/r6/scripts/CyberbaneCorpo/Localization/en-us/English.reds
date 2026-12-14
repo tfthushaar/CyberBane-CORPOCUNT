@@ -362,6 +362,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-History-Bounty", "{0} put a price on your head.");
     // Why a faction treats V differently for a while, as Cyberbane lists a posture layer.
     this.Text("CyberbaneCorpo-Layer-Board", "A seat on the board.");
+    this.Text("CyberbaneCorpo-Layer-Staff", "On the payroll.");
     this.Text("CyberbaneCorpo-Layer-Intern", "Working for a corporation.");
   }
 
@@ -594,6 +595,11 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-CareersOffer", "An offer is waiting for your answer, under Services.");
     this.Text("CyberbaneCorpo-Site-CareersBarred", "Your application has been closed. Human Resources will not consider you again.");
     this.Text("CyberbaneCorpo-Site-CareersBoard", "Members of the board are not offered positions.");
+    this.Text("CyberbaneCorpo-Site-CareersStaffNoOffers", "Employees are not offered contracts.");
+    this.Text("CyberbaneCorpo-Site-CareersStaff", "Our records show you as an employee in good standing.");
+    this.Text("CyberbaneCorpo-Site-CareersStaffProbation", "Our records show you as an employee on probation.");
+    this.Text("CyberbaneCorpo-Site-CareersStaffPending", "Your application is with Human Resources.");
+    this.Text("CyberbaneCorpo-Site-CareersStaffFired", "Our records show your employment was terminated.");
     this.Text("CyberbaneCorpo-Site-CareersNoRehire", "Our records show a previous employment. We do not rehire.");
     this.Text("CyberbaneCorpo-Site-CareersElsewhere", "Our records show you are working for {0}.");
     this.Text("CyberbaneCorpo-Site-CareersOpen", "Openings go out by message to contractors with Street Cred {0} or more: a retainer to those we count as allies with a clean file, an internship to anyone whose file is no worse than Noticed.");
@@ -602,6 +608,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-CareersServed", "Internships completed with any member: {0}.");
     // Investor Relations. {0} a corporation; in Next, {0} a stake and {1} what it makes you
     this.Text("CyberbaneCorpo-Site-NoStake", "You hold no {0} stock.");
+    this.Text("CyberbaneCorpo-Site-StakeReading", "Reading your holdings from the exchange...");
     this.Text("CyberbaneCorpo-Site-NextAny", "Any holding makes you a shareholder of record.");
     this.Text("CyberbaneCorpo-Site-Next", "At {0} you would be {1}.");
     this.Text("CyberbaneCorpo-Site-Perk-Retail", "Any holding, shareholder of record: Investor Relations keeps you informed.");

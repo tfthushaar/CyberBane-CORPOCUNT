@@ -328,7 +328,7 @@ public class CCHub {
 
   private func BuildSite(game: GameInstance) -> ref<CCSiteData> {
     let site = new CCSiteData();
-    site.ncse = this.core.board.Readable();
+    site.ncse = this.core.board.Readable() || this.core.board.Waiting();
     site.program = this.ProgramLine(game);
     let asset: array<String>;
     this.core.asset.Lines(game, asset);
@@ -424,6 +424,11 @@ public class CCHub {
       ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersNone", [CCCorpName(corp)]));
       return;
     }
+    // A job there of Arasaka Office Job's, kept by that mod: said first.
+    let staff = corp == CCCorpArasaka() ? c.office.CareerLine() : "";
+    if StrLen(staff) > 0 {
+      ArrayPush(lines, staff);
+    }
     let running = c.programs.Running(game, corp);
     if running != CCProgramNone() {
       ArrayPush(lines, CCTf(running == CCProgramRetainer() ? n"CyberbaneCorpo-Site-CareersOnRetainer" : n"CyberbaneCorpo-Site-CareersOnInternship",
@@ -456,6 +461,9 @@ public class CCHub {
     if c.OnBoard(corp) {
       return CCT(n"CyberbaneCorpo-Site-CareersBoard");
     }
+    if c.Inside(corp) {
+      return CCT(n"CyberbaneCorpo-Site-CareersStaffNoOffers");
+    }
     if corp == CCCorpArasaka() && CCLifePath(game) == EnumInt(gamedataLifePath.Corporate) {
       return CCT(n"CyberbaneCorpo-Site-CareersNoRehire");
     }
@@ -472,7 +480,8 @@ public class CCHub {
     s.shareTier = share;
     let stake = c.board.Stake(corp);
     s.stake = stake > 0.0 ? CCTf(n"CyberbaneCorpo-File-Stake", [IntToString(c.board.Shares(corp)), CCPercent(stake), CCT(CCShareTierKey(share))])
-                          : CCTf(n"CyberbaneCorpo-Site-NoStake", [CCCorpName(corp)]);
+                          : (c.board.Waiting() ? CCT(n"CyberbaneCorpo-Site-StakeReading")
+                                               : CCTf(n"CyberbaneCorpo-Site-NoStake", [CCCorpName(corp)]));
     let perks: array<String>;
     let tier = CCShareRetail();
     while tier <= CCShareControl() {

@@ -23,6 +23,8 @@
     Browser               Cyberbane + Corpo + the browser framework
     Browser, no Cyberbane The browser framework + Corpo: the site compiles and serves nothing
     Everything            Cyberbane + MADMAX + Corpo + the browser framework + NCSE
+  and, with -OfficeJobDir (Arasaka Office Job's r6\scripts folder) and the browser framework it needs:
+    Arasaka Office Job    Cyberbane + MADMAX + Corpo + the browser framework (+ NCSE when found) + Arasaka Office Job
   -WithBrowser and -WithNcse add them to a single compile.
   -WithInstalled adds every other script mod installed in the game's r6\scripts to each configuration.
 
@@ -42,6 +44,8 @@ param(
   # The folders holding the Browser Extension Framework's and NCSE's scripts (their r6\scripts\<name> folders).
   [string]$BrowserDir = (Join-Path $GameDir 'r6/scripts/BrowserExtension'),
   [string]$NcseDir = (Join-Path $GameDir 'r6/scripts/NCSE'),
+  # Arasaka Office Job's r6\scripts folder (ArasakaOfficeJob, AOJAVTransit), for its configuration; none by default.
+  [string]$OfficeJobDir = '',
   [switch]$WithBrowser,
   [switch]$WithNcse,
   [switch]$NoCyberbane,
@@ -85,13 +89,14 @@ foreach ($check in @('check_rules.py', 'check_loc.py', 'audit_settings.py')) {
 # One compile. Returns $true when scc wrote a cache and reported no error.
 function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$ModSettingsOn, [bool]$Older,
                         [bool]$Browser = $false, [bool]$Ncse = $false, [int]$Top = 0, [int]$Retries = 0,
-                        [string]$CbSource = '') {
+                        [string]$CbSource = '', [bool]$OfficeJob = $false) {
   if ($Older) { $Top = 1 }
   # A released Cyberbane's scripts (Invoke-Release) in place of the working tree's.
   $cbFrom = if ($CbSource) { $CbSource } else { $cb }
   if ($Cyberbane -and -not (Test-Path $cbFrom)) { throw "Cyberbane not found at $cbFrom" }
   if ($Browser -and -not (Test-Path $BrowserDir)) { throw "The browser framework's scripts not found at $BrowserDir" }
   if ($Ncse -and -not (Test-Path $NcseDir)) { throw "NCSE's scripts not found at $NcseDir" }
+  if ($OfficeJob -and -not (Test-Path $OfficeJobDir)) { throw "Arasaka Office Job's scripts not found at $OfficeJobDir" }
   if ($Madmax -and -not (Test-Path $mm)) { throw "MADMAX not found at $mm" }
   if ($ModSettingsOn -and -not (Test-Path $modSettings)) { throw "Mod Settings not found at $modSettings" }
   $sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("corpo-validate-" + [Guid]::NewGuid().ToString('N'))
@@ -117,6 +122,9 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
     if ($Madmax) { Copy-Item $mm (Join-Path $scripts 'CyberbaneMadmax') -Recurse }
     if ($Browser) { Copy-Item $BrowserDir (Join-Path $scripts 'BrowserExtension') -Recurse }
     if ($Ncse) { Copy-Item $NcseDir (Join-Path $scripts 'NCSE') -Recurse }
+    if ($OfficeJob) {
+      Get-ChildItem -Path $OfficeJobDir -Directory | ForEach-Object { Copy-Item $_.FullName (Join-Path $scripts $_.Name) -Recurse }
+    }
     if ($WithInstalled) {
       Get-ChildItem -Path $installed -Directory | Where-Object {
         $_.Name -notin @('Cyberbane', 'CyberbaneMadmax', 'CyberbaneCorpo', 'BrowserExtension', 'NCSE', '__folder_managed_by_vortex')
@@ -173,7 +181,7 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
       # scc now and then stops without writing a cache or a word of why, sometimes twice in a row; that says nothing
       # about the scripts, so the same compile runs again, up to twice, before it counts.
       Write-Host "scc stopped without a cache or an error for $Name; compiling it once more." -ForegroundColor Yellow
-      return Invoke-Compile $Name $Cyberbane $Madmax $ModSettingsOn $Older $Browser $Ncse $Top ($Retries + 1) $CbSource
+      return Invoke-Compile $Name $Cyberbane $Madmax $ModSettingsOn $Older $Browser $Ncse $Top ($Retries + 1) $CbSource $OfficeJob
     } else {
       Write-Host "FAILED: $Name (see scc's output above)." -ForegroundColor Red
     }
@@ -204,7 +212,8 @@ function Invoke-Release([string]$Version, [string]$Commit) {
 }
 
 # Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
-$releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169', '2.9.6:fd25ee7', '2.9.7:a51985e')
+$releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169', '2.9.6:fd25ee7', '2.9.7:a51985e', '2.9.8:03edd0b', '2.9.9:eddef4e',
+             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb')
 
 if ($Matrix) {
   foreach ($release in $releases) {
@@ -224,6 +233,11 @@ if ($Matrix) {
     $results += Invoke-Compile 'Everything' $true $true $true $false $true $true
   } else {
     Write-Host "`nSKIPPED the browser and NCSE configurations: no scripts at $BrowserDir or $NcseDir." -ForegroundColor Yellow
+  }
+  if ($OfficeJobDir -and (Test-Path $BrowserDir)) {
+    $results += Invoke-Compile 'Arasaka Office Job' $true $true $true $false $true (Test-Path $NcseDir) 0 0 '' $true
+  } elseif ($OfficeJobDir) {
+    Write-Host "`nSKIPPED Arasaka Office Job: it needs the browser framework, and there are no scripts at $BrowserDir." -ForegroundColor Yellow
   }
 } else {
   $results += Invoke-Compile 'Requested' (-not $NoCyberbane) ([bool]$WithMadmax) (-not $NoModSettings) ([bool]$OlderApi) ([bool]$WithBrowser) ([bool]$WithNcse)

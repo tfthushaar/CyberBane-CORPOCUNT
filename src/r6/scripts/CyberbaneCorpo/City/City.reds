@@ -343,7 +343,7 @@ public class CCCity {
     let targets: array<Int32>;
     let rivals = CCCorpRivals(offerer);
     for r in rivals {
-      if c.CorpOn(game, r) && CyberbaneAPI.FactionOn(CCSecurityFaction(r)) && !c.OnBoard(r) {
+      if c.CorpOn(game, r) && CyberbaneAPI.FactionOn(CCSecurityFaction(r)) && !c.Inside(r) {
         ArrayPush(targets, r);
       }
     }
@@ -435,7 +435,7 @@ public class CCCity {
     let districts = CCAuditDistricts();
     for d in districts {
       let corp = CCAuditCorp(d);
-      if Equals(c.l3.TurfHolder(game, d), CCCrewTurf()) && c.CorpOn(game, corp) && !c.OnBoard(corp) {
+      if Equals(c.l3.TurfHolder(game, d), CCCrewTurf()) && c.CorpOn(game, corp) && !c.Inside(corp) {
         let at: Vector4;
         let name: String;
         if this.PickPlace(game, d, 0.0, CCConfig.AuditPlaceFar(), at, name)
@@ -494,7 +494,7 @@ public class CCCity {
       if IsDefined(desk) && desk.HasCode(i) && c.WillWork(game, i) {
         let rivals = CCCorpRivals(i);
         for r in rivals {
-          if c.CorpOn(game, r) && !c.OnBoard(r) && (!needsPeople || CCCorpHasPeople(r)) && c.Tier(game, r) >= minRivalTier {
+          if c.CorpOn(game, r) && !c.Inside(r) && (!needsPeople || CCCorpHasPeople(r)) && c.Tier(game, r) >= minRivalTier {
             ArrayPush(pairs, i * 10 + r);
           }
         }
@@ -539,7 +539,7 @@ public class CCCity {
     let targets: array<Int32>;
     let rivals = CCCorpRivals(offerer);
     for r in rivals {
-      if c.CorpOn(game, r) && CyberbaneAPI.FactionOn(CCSecurityFaction(r)) && !c.OnBoard(r) {
+      if c.CorpOn(game, r) && CyberbaneAPI.FactionOn(CCSecurityFaction(r)) && !c.Inside(r) {
         ArrayPush(targets, r);
       }
     }
@@ -980,7 +980,7 @@ public class CCCity {
     }
     let rivals = CCCorpRivals(buyer);
     for r in rivals {
-      if c.CorpOn(game, r) && !c.OnBoard(r) && !deals.HasFiles(r) {
+      if c.CorpOn(game, r) && !c.Inside(r) && !deals.HasFiles(r) {
         return this.OfferWhistleFor(game, book, buyer, r);
       }
     }

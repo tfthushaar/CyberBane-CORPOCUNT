@@ -7,6 +7,8 @@ public class CCLaunch extends ScriptableService {
   public let titlesRegistered: Bool;
   // NCSE, looked up once a launch (Market/Shares.reds).
   public let shares: ref<CCSharesProbe>;
+  // Arasaka Office Job, the same way (Programs/OfficeJob.reds).
+  public let officeJob: ref<CCOfficeJobProbe>;
 
   // The service container is gone during world transitions (sleep, fast travel, skipping time): nothing then.
   public static func Get() -> ref<CCLaunch> {

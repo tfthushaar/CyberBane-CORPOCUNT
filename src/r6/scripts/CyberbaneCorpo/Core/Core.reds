@@ -129,6 +129,7 @@ public class CCCore extends CCCoreBase {
   public let response: ref<CCResponse>;
   public let programs: ref<CCPrograms>;
   public let board: ref<CCBoard>;
+  public let office: ref<CCOfficeJob>;
   public let desks: ref<CCDesks>;
   public let city: ref<CCCity>;
   public let hub: ref<CCHub>;
@@ -166,6 +167,8 @@ public class CCCore extends CCCoreBase {
       this.programs.core = this;
       this.board = new CCBoard();
       this.board.core = this;
+      this.office = new CCOfficeJob();
+      this.office.core = this;
       this.desks = new CCDesks();
       this.desks.core = this;
       this.city = new CCCity();
@@ -193,19 +196,10 @@ public class CCCore extends CCCoreBase {
              + (this.l3.Present() ? "" : " Without level 3 (Cyberbane 2.8.1) the corporations send nobody of their own, put no price on V and run no programs."));
   }
 
+  // The session is ending (the system's detach, on a load or a quit to the menu): only forget. Nothing is taken out of
+  // the world or ordered anywhere while the game tears it down, as Cyberbane's own detach does; what was out was never
+  // saved, and Cyberbane clears its people at the next session's start.
   public func Stop(game: GameInstance) -> Void {
-    if IsDefined(this.city) {
-      this.city.ReleaseWorld(game);
-    }
-    if IsDefined(this.response) {
-      this.response.ReleaseWorld(game);
-    }
-    if IsDefined(this.posts) {
-      this.posts.ReleaseWorld(game);
-    }
-    if IsDefined(this.asset) {
-      this.asset.ReleaseWorld(game);
-    }
     if IsDefined(this.m_listener) {
       CyberbaneAPI.UnregisterListener(game, this.m_listener);
     }
@@ -239,6 +233,7 @@ public class CCCore extends CCCoreBase {
       this.ledger.ApplyHeadStart(game, CCLifePath(game));
     }
     this.board.Tick(game, this.m_ticks);
+    this.office.Tick(game, this.m_ticks);
     this.ledger.Tick(game, this.m_ticks);
     this.response.Tick(game, this.m_ticks);
     this.programs.Tick(game, this.m_ticks);
@@ -360,6 +355,8 @@ public class CCCore extends CCCoreBase {
     if IsDefined(asset) { asset.Clear(); }
     let ground = CCGroundBook.Get(game);
     if IsDefined(ground) { ground.Clear(); }
+    let office = CCOfficeBook.Get(game);
+    if IsDefined(office) { office.Clear(); }
     if IsDefined(book) { book.ResetFor(epoch); }
     if IsDefined(ledger) { ledger.Clear(); }
     if IsDefined(desks) { desks.Clear(); }
@@ -438,6 +435,12 @@ public class CCCore extends CCCoreBase {
   // A seat on its board: the corporation handles V's file inside the building, and sends nobody (NCSE).
   public func OnBoard(corp: Int32) -> Bool {
     return this.board.Tier(corp) >= CCShareBoard();
+  }
+
+  // V is on the inside: a seat on its board, or on its payroll (Arasaka Office Job). Nothing of its is sent against V,
+  // and V is offered no work against it.
+  public func Inside(corp: Int32) -> Bool {
+    return this.OnBoard(corp) || (corp == CCCorpArasaka() && this.office.Held());
   }
 
   // V stands on the corporation's own ground: City Center, or one of its places (corpo.md 4.2).

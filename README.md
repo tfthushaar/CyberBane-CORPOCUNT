@@ -133,6 +133,14 @@ as a button, Careers, Investor Relations, and your contract and ledger as an Ass
 
 ---
 
+## ◢ On Arasaka's payroll (with Arasaka Office Job)
+
+With [Arasaka Office Job](https://www.nexusmods.com/cyberpunk2077/mods/29054), working at Arasaka counts. While you're employed or on probation, Arasaka's Careers page
+says so, Arasaka treats you as one of its own, offers you no contracts and sends nobody after you, and no other
+corporation hires you to work against it. Get fired or quit and that ends.
+
+---
+
 ## ◢ Titles
 
 Twelve titles of Corpo's own on Cyberbane's Titles page, from Company Rat to The Quiet Professional.
@@ -160,7 +168,8 @@ while an executive meets you out there, and an internship or a nation taking you
 
 Optional: [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) to change Corpo's settings, the
 [Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038) for Partner Net, and
-[NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174) for stock and the board.
+[NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174) for stock and the board, and
+[Arasaka Office Job](https://www.nexusmods.com/cyberpunk2077/mods/29054) to work at Arasaka.
 
 ---
 
@@ -229,7 +238,8 @@ Framework versions, your mod list, and what you were doing. With Cyber Engine Tw
 
 Built on [Cyberbane](https://github.com/tfthushaar/CyberBane), RED4ext (WopsS), redscript (jac3km4), Codeware (psiberx)
 and Mod Settings (jackhumbert). Partner Net is built on the Browser Extension Framework by r457 and gh057; stock and the
-board read NCSE by its author on Nexus Mods. Neither is bundled. Bianca V is Cyberbane's corporate middleman, named after
+board read NCSE by its author on Nexus Mods, and employment at Arasaka reads Arasaka Office Job by its author. None is
+bundled. Bianca V is Cyberbane's corporate middleman, named after
 the supporter ModAcctV2. The ideas for the departments, customer service, the partner code, whistleblowers, the
 Internship, the board and the Asset came from Cyberbane's players.
 

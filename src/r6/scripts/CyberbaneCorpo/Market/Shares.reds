@@ -123,6 +123,12 @@ func CCSharesResolve() -> ref<CCSharesProbe> {
   return probe;
 }
 
+// NCSE is installed, in the shape read here. Its market can still be loading: CCReadStakes is false until it is up.
+public func CCNcseFound() -> Bool {
+  let probe = CCSharesResolve();
+  return IsDefined(probe) && probe.state == 1;
+}
+
 // What NCSE says V holds this moment, per corporation: the stake as a fraction, and the shares. False with no NCSE, or
 // before its market is ready.
 public func CCReadStakes(game: GameInstance, out stakes: array<Float>, out shares: array<Int32>) -> Bool {

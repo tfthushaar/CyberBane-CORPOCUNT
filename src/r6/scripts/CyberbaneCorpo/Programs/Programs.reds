@@ -104,7 +104,7 @@ public class CCPrograms {
 
   private func MayOffer(game: GameInstance, book: ref<CCProgramBook>, corp: Int32) -> Bool {
     let c = this.core;
-    if !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) || book.Barred(corp) || c.OnBoard(corp) {
+    if !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) || book.Barred(corp) || c.Inside(corp) {
       return false;
     }
     return corp != CCCorpArasaka() || CCLifePath(game) != EnumInt(gamedataLifePath.Corporate);

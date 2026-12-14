@@ -349,7 +349,7 @@ public class CCPosts {
     }
     let rivals = CCCorpRivals(corp);
     for r in rivals {
-      if c.CorpOn(game, r) && !c.OnBoard(r) && !deals.HasFiles(r) {
+      if c.CorpOn(game, r) && !c.Inside(r) && !deals.HasFiles(r) {
         return r;
       }
     }

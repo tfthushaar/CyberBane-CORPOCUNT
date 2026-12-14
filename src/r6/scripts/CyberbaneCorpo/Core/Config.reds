@@ -235,8 +235,12 @@ public abstract class CCConfig {
   public static func ShareSettleDiscount() -> Float = 0.8
   // A board member's standing with the corporation, as a layer kept on while the seat is held, and how rivals take it.
   public static func BoardLayer() -> Float = 40.0
+  // Arasaka's standing with V while V works there (Arasaka Office Job).
+  public static func OfficeJobLayer() -> Float = 25.0
   public static func BoardRivalLiability() -> Float = 10.0
   public static func SharesLookEveryTicks() -> Int32 = 10
+  // Looks to wait for NCSE's market after a load before its stakes count as none (a look is about 20 s).
+  public static func SharesWaitLooks() -> Int32 = 9
 
   // ---- Corp ground: posts (corpo.md 8; API level 5) ----
   public static func PostPeople() -> Int32 = 3

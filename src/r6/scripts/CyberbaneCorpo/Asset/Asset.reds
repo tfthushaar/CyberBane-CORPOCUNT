@@ -328,7 +328,7 @@ public class CCAsset {
     let targets: array<Int32>;
     let rivals = CCCorpRivals(client);
     for r in rivals {
-      if CCCorpHasPeople(r) && c.CorpOn(game, r) && !c.OnBoard(r) {
+      if CCCorpHasPeople(r) && c.CorpOn(game, r) && !c.Inside(r) {
         ArrayPush(targets, r);
       }
     }
@@ -584,7 +584,7 @@ public class CCAsset {
     let c = this.core;
     let i = 0;
     while i < CCCorpCount() {
-      if CCCorpHasPeople(i) && i != book.Client() && i != book.Target() && c.CorpOn(game, i) && !c.OnBoard(i) {
+      if CCCorpHasPeople(i) && i != book.Client() && i != book.Target() && c.CorpOn(game, i) && !c.Inside(i) {
         let id = c.l3.MakeRival(game, CCCorpFaction(i), CCElite(i), CCConfig.OtherAssetRank());
         if id > 0 {
           book.AddAsset(id, i);
@@ -974,7 +974,7 @@ public class CCAsset {
   private func Burn(game: GameInstance, book: ref<CCAssetBook>, corp: Int32) -> Void {
     let c = this.core;
     let now = CCGameSeconds(game);
-    if corp < 0 || book.Burned(now) || c.OnBoard(corp) {
+    if corp < 0 || book.Burned(now) || c.Inside(corp) {
       return;
     }
     let asset = c.l3.MakeRival(game, CCCorpFaction(corp), CCElite(corp), CCConfig.OtherAssetRank());
