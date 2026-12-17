@@ -437,10 +437,16 @@ public class CCCore extends CCCoreBase {
     return this.board.Tier(corp) >= CCShareBoard();
   }
 
-  // V is on the inside: a seat on its board, or on its payroll (Arasaka Office Job). Nothing of its is sent against V,
-  // and V is offered no work against it.
+  // V is on the inside: a seat on its board, on its payroll (Arasaka Office Job), or on one of its programs (an
+  // internship, a retainer). Nothing of its is sent against V, and V is offered no work against it. The programs were
+  // only kept out of the response teams: "Kang Tao sent crews after me after I accepted their internship."
   public func Inside(corp: Int32) -> Bool {
-    return this.OnBoard(corp) || (corp == CCCorpArasaka() && this.office.Held());
+    return this.OnBoard(corp) || this.Staff(corp) || CCOnProgramWith(GetGameInstance(), corp);
+  }
+
+  // On its payroll through Arasaka Office Job.
+  public func Staff(corp: Int32) -> Bool {
+    return corp == CCCorpArasaka() && this.office.Held();
   }
 
   // V stands on the corporation's own ground: City Center, or one of its places (corpo.md 4.2).

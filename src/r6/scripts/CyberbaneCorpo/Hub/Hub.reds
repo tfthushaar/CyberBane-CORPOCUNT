@@ -461,7 +461,7 @@ public class CCHub {
     if c.OnBoard(corp) {
       return CCT(n"CyberbaneCorpo-Site-CareersBoard");
     }
-    if c.Inside(corp) {
+    if c.Staff(corp) {
       return CCT(n"CyberbaneCorpo-Site-CareersStaffNoOffers");
     }
     if corp == CCCorpArasaka() && CCLifePath(game) == EnumInt(gamedataLifePath.Corporate) {

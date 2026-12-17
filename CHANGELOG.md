@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.9 (17 December 2026)
+
+**Fixes**
+- A corporation no longer sends teams after you while you are on its internship or another of its programs (Kang Tao
+  did, as soon as you accepted).
+- A courier that never showed up while you waited at its marker: fixed in Cyberbane 3.0.5, so update both.
+
 ## 1.0.8 (14 December 2026)
 
 **New**

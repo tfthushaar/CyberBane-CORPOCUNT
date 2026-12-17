@@ -129,7 +129,9 @@ public class CCResponse {
     let i = 0;
     while i < CCCorpCount() {
       if CCCorpHasPeople(i) {
-        if s.teams && this.ResponseTier(game, i) >= CCTierLiability() {
+        // A corporation V is inside of (board, staff, a program) sends nobody, Cyberbane's crews included: released, it
+        // was Cyberbane's to hunt V for again.
+        if (c.CorpOn(game, i) && c.Inside(i)) || (s.teams && this.ResponseTier(game, i) >= CCTierLiability()) {
           c.l3.Claim(game, CCCorpFaction(i));
         } else {
           c.l3.Release(game, CCCorpFaction(i));
@@ -265,10 +267,9 @@ public class CCResponse {
     }
   }
 
-  // An intern is the corporation's own while the program runs: it sends nobody after them.
+  // An intern is the corporation's own while the program runs: it sends nobody after them (CCCore.Inside, the same test).
   private func InternFor(game: GameInstance, corp: Int32) -> Bool {
-    let programs = CCProgramBook.Get(game);
-    return IsDefined(programs) && programs.Kind() != CCProgramNone() && programs.Corp() == corp;
+    return CCOnProgramWith(game, corp);
   }
 
   private func SendTeam(game: GameInstance, corp: Int32, tier: Int32, why: Int32) -> Bool {

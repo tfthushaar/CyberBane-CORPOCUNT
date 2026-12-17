@@ -7,6 +7,12 @@ public func CCProgramNone() -> Int32 = 0
 public func CCProgramInternship() -> Int32 = 1
 public func CCProgramRetainer() -> Int32 = 2
 
+// V is on a program with this corporation now.
+public func CCOnProgramWith(game: GameInstance, corp: Int32) -> Bool {
+  let book = CCProgramBook.Get(game);
+  return corp >= 0 && IsDefined(book) && book.Kind() != CCProgramNone() && book.Corp() == corp;
+}
+
 public class CCProgramBook extends ScriptableSystem {
   private persistent let m_kind: Int32;
   // The corporation plus one (0 for none).
