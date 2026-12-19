@@ -28,6 +28,12 @@ $text = Get-Content $versionFile -Raw
 $text = [regex]::Replace($text, 'public func CCVersion\(\) -> String = "[^"]*"', "public func CCVersion() -> String = `"$Version`"")
 [System.IO.File]::WriteAllText($versionFile, $text, (New-Object System.Text.UTF8Encoding($false)))
 
+# The README's version badge follows it, so it never falls behind a release.
+$readme = Join-Path $root 'README.md'
+$readmeText = [System.IO.File]::ReadAllText($readme)
+$readmeText = [regex]::Replace($readmeText, 'badge/version-\d+\.\d+\.\d+-', "badge/version-$Version-")
+[System.IO.File]::WriteAllText($readme, $readmeText, (New-Object System.Text.UTF8Encoding($false)))
+
 & (Join-Path $PSScriptRoot 'check_removed.ps1')
 foreach ($check in @('check_rules.py', 'check_loc.py', 'audit_settings.py')) {
   & python -I (Join-Path $PSScriptRoot $check) | Out-Host

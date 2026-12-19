@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.7-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.10-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -143,7 +143,8 @@ corporation hires you to work against it. Get fired or quit and that ends.
 
 ## ◢ Titles
 
-Twelve titles of Corpo's own on Cyberbane's Titles page, from Company Rat to The Quiet Professional.
+Twelve titles of Corpo's own on Cyberbane's Titles page, from Company Rat to The Quiet Professional. Each has its own
+effect while you wear it, and the Titles page says what it is.
 
 ---
 
@@ -208,19 +209,32 @@ much you hear, Before you're known, its Factions page and Freeze reputation.
 <details>
 <summary><b>Translating</b></summary>
 
-Every line Corpo shows is in `r6\scripts\CyberbaneCorpo\Localization\en-us\English.reds`. To translate it:
+Every line the Corpo Expansion shows is in one file, `r6\scripts\CyberbaneCorpo\Localization\en-us\English.reds`, and a translation is a download of its own, so updating
+Corpo never touches it.
 
-1. Copy that file into a folder of your own beside Corpo's, for example `r6\scripts\CyberbaneCorpo_de\German.reds`, so
-   updating Corpo never overwrites your work.
-2. In your copy, rename `CCLocalizationEnUs` to `CyberbaneCorpoText_` and your game language with its dash as an
-   underscore: `CyberbaneCorpoText_de_de`, `CyberbaneCorpoText_fr_fr`, `CyberbaneCorpoText_pt_br` and so on. Change the
-   `module` line to one of your own.
-3. Translate the second text in each line and leave the first, the key, as it is. `{0}` and `{1}` are filled in by the
-   game and can go wherever your language needs them. `DefineFormats` sets how your language writes numbers and lists.
+**The easy way.** It needs [Python](https://www.python.org/downloads/) 3.8 or newer and nothing else. Download
+[`translate.py`](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/tools/translate.py) into the game folder (the one with `bin` and `r6`), open a
+terminal there, and run:
 
-The top of the file explains the rest. Lines you have not translated yet show in English. The log says whether your
-translation loaded, and once a launch whether translations can load at all. Share your translation as a mod of its own,
-with Corpo as a requirement.
+| Command | What it does |
+|---|---|
+| `python translate.py new de-de corpo` | Makes `CyberbaneCorpo_de_de\German.reds`, ready to translate: every line in English, the class and module already named for your language, and the English kept at the end of each line. |
+| `python translate.py check CyberbaneCorpo_de_de\German.reds` | Lists what the game would show wrong (a `{0}` slot lost, a talk tag dropped, a misspelt key) and how much is left. |
+| `python translate.py update CyberbaneCorpo_de_de\German.reds` | After Corpo updates: keeps everything you translated, adds the new lines marked `// NEW`, marks lines whose English changed `// CHANGED`, and sets aside lines Corpo dropped. Your old file is kept as `.bak`. |
+
+Translate the second text in each line and leave the first, the key, as it is. `{0}` and `{1}` are filled in by the
+game: put them wherever your language needs them. Copy your folder into `r6\scripts`, set the game's text language to
+yours, and play. `DefineFormats` sets how your language writes numbers and lists.
+
+**In the game, no Python needed:** when your translation loads, the log (CET's `gamelog.log`) says how many lines it
+covers, the first lines still in English, keys Corpo does not have, and lines whose slots differ from the English.
+Once a launch it also says whether translations can load at all ("Translations can load here").
+
+**By hand:** copy `English.reds` into a folder of your own, rename `CCLocalizationEnUs` to `CyberbaneCorpoText_de_de` (your language with its
+dash as an underscore), change the `module` line to one of your own, and translate. The top of the file explains the
+rest.
+
+Share your translation as a mod of its own on Nexus, with Corpo as a requirement.
 
 </details>
 

@@ -241,6 +241,7 @@ public class CCCore extends CCCoreBase {
     this.posts.Tick(game, this.m_ticks);
     this.asset.Tick(game, this.m_ticks);
     if this.m_ticks % CCConfig.WatchEveryTicks() == 0 {
+      this.l3.RegisterTitles(game);   // once a launch; again only while the game's text was not there yet
       this.hub.Refresh(game);
     }
   }

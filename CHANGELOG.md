@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.10 (19 December 2026)
+
+**New**
+- **Titles that do something.** All twelve of the corporate titles now have their own effect while you wear them, shown on
+  the Titles page. The Quiet Professional, for one, makes you harder for hunters to find and pays a little more on every job.
+
+**Fixes**
+- On setups where mod texts don't load, texts and the Hub now show real words instead of codes. The Mod Settings page itself
+  can still show codes there (like CyberbaneCorpo-Settings-Enabled): that needs Codeware working.
+
+**Translators:** `translate.py` now makes a file ready to translate, brings an old translation up to date and lists mistakes;
+see "Translating" in the README. New lines: `CyberbaneCorpo-Title-Rat-Effect`, `Board-Effect`, `Owner-Effect`,
+`NonGrata-Effect`, `Couriers-Effect`, `Whistle-Effect`, `Quiet-Effect`, `WetWork-Effect`, `CompanyMan-Effect`,
+`Freelance-Effect`, `OtherAsset-Effect` and `BadBusiness-Effect`. `CyberbaneCorpo-Probe` stays as it is.
+
 ## 1.0.9 (17 December 2026)
 
 **Fixes**

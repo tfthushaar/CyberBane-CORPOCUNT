@@ -48,6 +48,150 @@ public class CCLocalizationProvider extends ModLocalizationProvider {
   }
 }
 
+// A line without asking the game (CCT, when the game hands back nothing at all: on a setup whose mod texts never
+// load the player read keys instead of words). Codeware's own table first, which holds the player's language and is
+// filled by script even when the game's lookup is not (GetText answers the key itself for a key it lacks), then this
+// mod's English, read from its own package, built once a launch and kept. "" for a key the English does not have.
+public func CCOwnText(key: CName) -> String {
+  let k = NameToString(key);
+  let ls = LocalizationSystem.GetInstance(GetGameInstance());
+  if IsDefined(ls) {
+    let own = ls.GetText(k);
+    if StrLen(own) > 0 && NotEquals(own, k) {
+      return own;
+    }
+  }
+  let pack = CCEnglishPack();
+  if !IsDefined(pack) {
+    return "";
+  }
+  let entries = pack.GetEntries(EntryType.Interface);
+  let entry = IsDefined(entries) ? entries.Get(LocalizationEntry.Hash(k)) as LocalizationEntry : null;
+  return IsDefined(entry) ? entry.GetVariant(PlayerGender.Default) : "";
+}
+
+// This mod's English package, built once a launch when first needed and kept (null during a world transition).
+func CCEnglishPack() -> ref<ModLocalizationPackage> {
+  let launch = CCLaunch.Get();
+  if !IsDefined(launch) {
+    return null;
+  }
+  let pack = launch.englishPack as ModLocalizationPackage;
+  if !IsDefined(pack) {
+    pack = new CCLocalizationEnUs();
+    launch.englishPack = pack;
+  }
+  return pack;
+}
+
+// What a translator needs after an update, in the log as their package loads: how much of the English it covers, the
+// lines still in English, keys the English does not have (misspelt, or lines Corpo dropped), and lines that lost
+// or gained a numbered slot, where a name or a number would go missing or {1} show as it is. The full lists:
+// tools/translate.py check.
+func CCTranslationReport(language: CName, pkg: ref<ModLocalizationPackage>) -> Void {
+  let english = CCEnglishPack();
+  if !IsDefined(english) || !IsDefined(pkg) {
+    return;
+  }
+  let ours = english.GetEntries(EntryType.Interface);
+  let theirs = pkg.GetEntries(EntryType.Interface);
+  if !IsDefined(ours) || !IsDefined(theirs) {
+    return;
+  }
+  let lang = NameToString(language);
+  let total = 0;
+  let missing = 0;
+  let missingList = "";
+  let slots = 0;
+  let slotList = "";
+  let englishLines = english.GetEntriesList(EntryType.Interface);   // a local, never a temporary (crash rules)
+  for value in englishLines {
+    let e = value as LocalizationEntry;
+    if IsDefined(e) {
+      total += 1;
+      let hash = LocalizationEntry.Hash(e.GetKey());
+      if !theirs.KeyExist(hash) {
+        missing += 1;
+        if missing <= 25 {
+          missingList += (missing > 1 ? ", " : "") + e.GetKey();
+        }
+      } else {
+        let t = theirs.Get(hash) as LocalizationEntry;
+        let gap = "";
+        if IsDefined(t) {
+          gap = CCSlotGap(e.GetVariant(PlayerGender.Default), t.GetVariant(PlayerGender.Female));
+          if StrLen(gap) == 0 {
+            gap = CCSlotGap(e.GetVariant(PlayerGender.Default), t.GetVariant(PlayerGender.Male));
+          }
+        }
+        if StrLen(gap) > 0 {
+          slots += 1;
+          if slots <= 25 {
+            slotList += (slots > 1 ? ", " : "") + e.GetKey() + " (" + gap + ")";
+          }
+        }
+      }
+    }
+  }
+  let extra = 0;
+  let extraList = "";
+  let theirLines = pkg.GetEntriesList(EntryType.Interface);
+  for value in theirLines {
+    let t = value as LocalizationEntry;
+    if IsDefined(t) && !ours.KeyExist(LocalizationEntry.Hash(t.GetKey())) {
+      extra += 1;
+      if extra <= 25 {
+        extraList += (extra > 1 ? ", " : "") + t.GetKey();
+      }
+    }
+  }
+  CCLog.Info(s"\(lang): \(total - missing) of \(total) lines translated, \(missing) still in English.");
+  if missing > 0 {
+    CCLog.Info(s"\(lang), still in English\(missing > 25 ? " (the first 25)" : ""): \(missingList)");
+  }
+  if extra > 0 {
+    CCLog.Info(s"\(lang), \(extra) keys Corpo does not have (misspelt, or lines it dropped)\(extra > 25 ? ", the first 25" : ""): \(extraList)");
+  }
+  if slots > 0 {
+    CCLog.Info(s"\(lang), \(slots) lines whose numbered slots differ from the English\(slots > 25 ? ", the first 25" : ""): \(slotList)");
+  }
+}
+
+// The numbered slots ({0} to {9}) one line has and the other does not, as "{1} {2}"; "" when they match.
+func CCSlotGap(english: String, theirs: String) -> String {
+  let out = "";
+  let i = 0;
+  while i < 10 {
+    let mark = "{" + IntToString(i) + "}";
+    if NotEquals(StrContains(english, mark), StrContains(theirs, mark)) {
+      out += (StrLen(out) > 0 ? " " : "") + mark;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// Is the game not handing mods their texts at all? Asked of a line every language has, once V is in the world (before
+// the game's localization has loaded the answer is empty everywhere). Settled once a launch either way.
+public func CCTextsDown() -> Bool {
+  let launch = CCLaunch.Get();
+  if !IsDefined(launch) {
+    return false;
+  }
+  if launch.locState == 0 {
+    if StrLen(GetLocalizedTextByKey(n"CyberbaneCorpo-Probe")) > 0 {
+      launch.locState = 1;
+    } else {
+      let player = GetPlayer(GetGameInstance());
+      if IsDefined(player) && player.IsAttached() {
+        launch.locState = 2;
+        FTLog("[CORPO] The game is not handing mods their texts: lines are read from Codeware's table, or the English.");
+      }
+    }
+  }
+  return launch.locState == 2;
+}
+
 // The class name a translation for this language ends in: CyberbaneCorpoText_de_de for de-de.
 public func CCTranslationName(language: CName) -> String {
   return "CyberbaneCorpoText_" + StrReplaceAll(NameToString(language), "-", "_");
@@ -70,6 +214,9 @@ func CCTranslationFor(language: CName, quiet: Bool) -> ref<ModLocalizationPackag
                                    : s"Translation \(NameToString(cls.GetName())) was found for \(NameToString(language)) but could not be made, so English stays.");
       }
       if IsDefined(made) {
+        if !quiet {
+          CCTranslationReport(language, made);
+        }
         return made;
       }
     }

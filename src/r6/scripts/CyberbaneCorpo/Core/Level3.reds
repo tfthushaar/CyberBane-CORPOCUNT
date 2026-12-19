@@ -235,7 +235,10 @@ public class CCLevel3 extends CCLevel3Base {
   // refuses the second copy itself, so on it the flag only saves the asking).
   public func RegisterTitles(game: GameInstance) -> Void {
     let launch = CCLaunch.Get();
-    if !IsDefined(launch) || launch.titlesRegistered {
+    // Their names go over as text: before the game's text has loaded a key reads back as itself, so nothing is registered
+    // yet and the tick asks again.
+    let probe = CCTitleNameKey(0);
+    if !IsDefined(launch) || launch.titlesRegistered || Equals(CCT(probe), NameToString(probe)) {
       return;
     }
     launch.titlesRegistered = true;
@@ -245,6 +248,8 @@ public class CCLevel3 extends CCLevel3Base {
       def.id = CCTitleId(i);
       def.display = CCT(CCTitleNameKey(i));
       def.conditionKey = CCTitleConditionKey(i);
+      def.effect = CCT(CCTitleEffectKey(i));
+      this.Perks(i, def);
       def.priority = 40;
       // The Asset's titles can only be won on level 6: hidden on an older Cyberbane.
       def.hidden = i >= CCTitleQuiet() && !this.Level6();
@@ -252,6 +257,26 @@ public class CCLevel3 extends CCLevel3Base {
       i += 1;
     }
     CCLog.Info(s"Registered \(CCTitleCount()) titles with Cyberbane.");
+  }
+
+  // What a title does while V goes by it, as Cyberbane's own do. The words are CCTitleEffectKey's: a number changed here is
+  // changed there too. Only numbers every Cyberbane since 2.7.5 reads.
+  private func Perks(i: Int32, def: ref<CBTitleDef>) -> Void {
+    switch i {
+      case 0: def.gigBonus = 0.03; def.priceMod = -0.02; break;
+      case 1: def.priceMod = -0.05; def.recognitionAdd = 0.05; break;
+      case 2: def.priceMod = -0.08; def.tributeMult = 1.25; def.recognitionAdd = 0.1; break;
+      case 3: def.breakMult = 1.15; def.bountyMult = 1.1; def.priceMod = 0.03; break;
+      case 4: def.lootMult = 1.15; def.giveUpMult = 0.9; break;
+      case 5: def.mercyMult = 1.4; def.recognitionAdd = -0.05; break;
+      case 6: def.breakMult = 1.15; def.crowdMult = 1.1; break;
+      case 7: def.senseMult = 0.8; def.gigBonus = 0.05; break;
+      case 8: def.bountyMult = 1.15; def.crowdMult = 1.1; break;
+      case 9: def.gigBonus = 0.08; def.renownMult = 0.95; break;
+      case 10: def.gigBonus = 0.05; def.peaceMult = 0.85; break;
+      case 11: def.breakMult = 1.2; def.giveUpMult = 0.85; break;
+      default: break;
+    }
   }
 
   public func UnlockTitle(game: GameInstance, id: CName) -> Bool {

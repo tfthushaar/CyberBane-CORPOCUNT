@@ -33,7 +33,16 @@ public abstract class CCLog {
 // A line the player reads, by its key (Localization/en-us/English.reds), through the game's own lookup.
 public func CCT(key: CName) -> String {
   let s = GetLocalizedTextByKey(key);
-  return StrLen(s) > 0 ? s : NameToString(key);
+  if StrLen(s) > 0 {
+    return s;
+  }
+  if CCTextsDown() {
+    let own = CCOwnText(key);
+    if StrLen(own) > 0 {
+      return own;
+    }
+  }
+  return NameToString(key);
 }
 
 public func CCTf(key: CName, slots: array<String>) -> String {

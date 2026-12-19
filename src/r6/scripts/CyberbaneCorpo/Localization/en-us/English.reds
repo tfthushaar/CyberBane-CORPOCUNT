@@ -8,6 +8,12 @@ import Codeware.Localization.*
 // part of the mod. The code asks for a line by its key (CCT and CCTf, in Core/Base.reds). Log lines are not here: they
 // are for bug reports.
 //
+// The easy way: tools/translate.py (github.com/tfthushaar/CyberBane-CORPOCUNT), run from the game folder with Python 3.8+.
+//   python translate.py new de-de corpo     makes your file, every line ready to translate, steps 1 to 3 below done
+//   python translate.py check <your file>   lists what the game would show wrong
+//   python translate.py update <your file>  after an update: keeps your work, marks the new and changed lines
+// When your translation loads, the game's log says how much of it is translated and what is still in English.
+//
 // To translate Corpo:
 //   1. Copy this file into a folder of your own beside Corpo's, for example r6/scripts/CyberbaneCorpo_de/German.reds.
 //      A folder of your own, so updating Corpo never overwrites your work.
@@ -38,6 +44,9 @@ import Codeware.Localization.*
 
 public class CCLocalizationEnUs extends ModLocalizationPackage {
   protected func DefineTexts() -> Void {
+    // Keep this line in every language, translated or not: Corpo asks the game for it to learn whether mod texts load
+    // on this setup at all.
+    this.Text("CyberbaneCorpo-Probe", "ok");
     this.DefineFormats();
     this.DefineCorps();
     this.DefineLedger();
@@ -524,28 +533,40 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
   // Corpo's titles on Cyberbane's Titles page.
   private func DefineTitles() -> Void {
     this.Text("CyberbaneCorpo-Title-Rat", "Company Rat");
+    this.Text("CyberbaneCorpo-Title-Rat-Effect", "You earn an extra 3% on every job, and vendors charge 2% less.");
     this.Text("CyberbaneCorpo-Title-Rat-How", "Finish an internship with a corporation.");
     this.Text("CyberbaneCorpo-Title-Board", "On the Board");
+    this.Text("CyberbaneCorpo-Title-Board-Effect", "Vendors charge 5% less, and 5% more people recognise you.");
     this.Text("CyberbaneCorpo-Title-Board-How", "Hold a fifth of a corporation's stock, for a seat on its board.");
     this.Text("CyberbaneCorpo-Title-Owner", "The Owner");
+    this.Text("CyberbaneCorpo-Title-Owner-Effect", "Vendors charge 8% less and tribute pays 25% more. 10% more people recognise you.");
     this.Text("CyberbaneCorpo-Title-Owner-How", "Hold a controlling stake in a corporation.");
     this.Text("CyberbaneCorpo-Title-NonGrata", "Persona Non Grata");
+    this.Text("CyberbaneCorpo-Title-NonGrata-Effect", "Enemies are 15% more likely to break, and rewards for kills pay 10% more. Vendors charge 3% more.");
     this.Text("CyberbaneCorpo-Title-NonGrata-How", "Have a corporation's file on you reach Termination.");
     this.Text("CyberbaneCorpo-Title-Couriers", "Courier Hunter");
+    this.Text("CyberbaneCorpo-Title-Couriers-Effect", "Crews, Rivals and apex squads leave 15% more loot, and hunters give up on you 10% sooner.");
     this.Text("CyberbaneCorpo-Title-Couriers-How", "Stop five corporate couriers.");
     this.Text("CyberbaneCorpo-Title-Whistle", "Friend of Whistleblowers");
+    this.Text("CyberbaneCorpo-Title-Whistle-Effect", "Sparing people earns 40% more goodwill with their gang, and 5% fewer people recognise you.");
     this.Text("CyberbaneCorpo-Title-Whistle-How", "Let three whistleblowers walk away with their lives.");
     this.Text("CyberbaneCorpo-Title-BadBusiness", "Bad for Business");
     this.Text("CyberbaneCorpo-Title-Quiet", "The Quiet Professional");
+    this.Text("CyberbaneCorpo-Title-Quiet-Effect", "Hunters find you 20% less easily, and you earn an extra 5% on every job.");
     this.Text("CyberbaneCorpo-Title-Quiet-How", "Finish ten contracts clean in a row.");
     this.Text("CyberbaneCorpo-Title-WetWork", "Wet Work");
+    this.Text("CyberbaneCorpo-Title-WetWork-Effect", "Rewards for kills pay 15% more, and people read you as 10% more frightening.");
     this.Text("CyberbaneCorpo-Title-WetWork-How", "Finish ten contracts messy.");
     this.Text("CyberbaneCorpo-Title-CompanyMan", "Company Man");
+    this.Text("CyberbaneCorpo-Title-CompanyMan-Effect", "You earn an extra 8% on every job, but kills earn you 5% less Renown.");
     this.Text("CyberbaneCorpo-Title-CompanyMan-How", "Take twenty contracts from one corporation.");
     this.Text("CyberbaneCorpo-Title-Freelance", "Freelance");
+    this.Text("CyberbaneCorpo-Title-Freelance-Effect", "You earn an extra 5% on every job, and paying a gang off costs 15% less.");
     this.Text("CyberbaneCorpo-Title-Freelance-How", "Take contracts from Arasaka, Militech and Kang Tao.");
     this.Text("CyberbaneCorpo-Title-OtherAsset", "The Other Asset");
+    this.Text("CyberbaneCorpo-Title-OtherAsset-Effect", "Enemies are 20% more likely to break, and hunters give up on you 15% sooner.");
     this.Text("CyberbaneCorpo-Title-OtherAsset-How", "Kill a rival corporation's Asset.");
+    this.Text("CyberbaneCorpo-Title-BadBusiness-Effect", "Enemies are 15% more likely to break, and people read you as 10% more frightening.");
     this.Text("CyberbaneCorpo-Title-BadBusiness-How", "Refuse an executive's settlement, and live through what comes after.");
   }
 

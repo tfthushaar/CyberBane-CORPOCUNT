@@ -39,8 +39,9 @@
 param(
   [Parameter(Mandatory = $true)] [string]$GameDir,
   [string]$Toolchain = '',
-  [string]$CyberbaneDir = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'CyberBane'),
-  [string]$MadmaxDir = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'CyberBane - Nomad Expansion'),
+  # Beside this repo when not given. Set below: Windows PowerShell has no $PSScriptRoot yet here under -File.
+  [string]$CyberbaneDir = '',
+  [string]$MadmaxDir = '',
   # The folders holding the Browser Extension Framework's and NCSE's scripts (their r6\scripts\<name> folders).
   [string]$BrowserDir = (Join-Path $GameDir 'r6/scripts/BrowserExtension'),
   [string]$NcseDir = (Join-Path $GameDir 'r6/scripts/NCSE'),
@@ -59,6 +60,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (-not $CyberbaneDir) { $CyberbaneDir = Join-Path (Split-Path -Parent $root) 'CyberBane' }
+if (-not $MadmaxDir) { $MadmaxDir = Join-Path (Split-Path -Parent $root) 'CyberBane - Nomad Expansion' }
 $corpo = Join-Path $root 'src/r6/scripts/CyberbaneCorpo'
 $cb = Join-Path $CyberbaneDir 'src/r6/scripts/Cyberbane'
 $mm = Join-Path $MadmaxDir 'src/r6/scripts/CyberbaneMadmax'
@@ -213,7 +216,7 @@ function Invoke-Release([string]$Version, [string]$Commit) {
 
 # Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
 $releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169', '2.9.6:fd25ee7', '2.9.7:a51985e', '2.9.8:03edd0b', '2.9.9:eddef4e',
-             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42')
+             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42', '3.0.5:b263b73')
 
 if ($Matrix) {
   foreach ($release in $releases) {

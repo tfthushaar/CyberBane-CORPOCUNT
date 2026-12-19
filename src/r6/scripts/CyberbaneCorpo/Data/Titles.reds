@@ -71,6 +71,24 @@ public func CCTitleConditionKey(i: Int32) -> CName {
   }
 }
 
+// What it does while V goes by it, in words; the numbers are beside its registration (Core/Level3.reds, Perks).
+public func CCTitleEffectKey(i: Int32) -> CName {
+  switch i {
+    case 0: return n"CyberbaneCorpo-Title-Rat-Effect";
+    case 1: return n"CyberbaneCorpo-Title-Board-Effect";
+    case 2: return n"CyberbaneCorpo-Title-Owner-Effect";
+    case 3: return n"CyberbaneCorpo-Title-NonGrata-Effect";
+    case 4: return n"CyberbaneCorpo-Title-Couriers-Effect";
+    case 5: return n"CyberbaneCorpo-Title-Whistle-Effect";
+    case 7: return n"CyberbaneCorpo-Title-Quiet-Effect";
+    case 8: return n"CyberbaneCorpo-Title-WetWork-Effect";
+    case 9: return n"CyberbaneCorpo-Title-CompanyMan-Effect";
+    case 10: return n"CyberbaneCorpo-Title-Freelance-Effect";
+    case 11: return n"CyberbaneCorpo-Title-OtherAsset-Effect";
+    default: return n"CyberbaneCorpo-Title-BadBusiness-Effect";
+  }
+}
+
 // Couriers stopped, and whistleblowers let walk, for the titles that count them.
 public func CCCouriersForTitle() -> Int32 = 5
 public func CCSparedForTitle() -> Int32 = 3
