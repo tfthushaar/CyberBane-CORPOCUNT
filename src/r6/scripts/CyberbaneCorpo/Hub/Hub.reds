@@ -269,6 +269,10 @@ public class CCHub {
       ArrayPush(lines, CCTf(n"CyberbaneCorpo-File-Stake", [IntToString(c.board.Shares(corp)), CCPercent(stake),
                                                           CCT(CCShareTierKey(c.board.Tier(corp)))]));
     }
+    let worth = c.board.Value(corp);
+    if worth > 0.0 {
+      ArrayPush(lines, CCHoldingLine(c.board, corp, stake > 0.0));
+    }
     if c.OnBoard(corp) {
       ArrayPush(lines, CCT(c.board.DirectiveDue(game, corp) ? n"CyberbaneCorpo-File-BoardDue" : n"CyberbaneCorpo-File-BoardSpent"));
     }
@@ -328,7 +332,8 @@ public class CCHub {
 
   private func BuildSite(game: GameInstance) -> ref<CCSiteData> {
     let site = new CCSiteData();
-    site.ncse = this.core.board.Readable() || this.core.board.Waiting();
+    site.ncse = CCNcseFound();
+    site.ncx = CCNcxFound();
     site.program = this.ProgramLine(game);
     let asset: array<String>;
     this.core.asset.Lines(game, asset);
@@ -479,9 +484,14 @@ public class CCHub {
     let share = c.board.Tier(corp);
     s.shareTier = share;
     let stake = c.board.Stake(corp);
+    let worth = c.board.Value(corp);
     s.stake = stake > 0.0 ? CCTf(n"CyberbaneCorpo-File-Stake", [IntToString(c.board.Shares(corp)), CCPercent(stake), CCT(CCShareTierKey(share))])
-                          : (c.board.Waiting() ? CCT(n"CyberbaneCorpo-Site-StakeReading")
-                                               : CCTf(n"CyberbaneCorpo-Site-NoStake", [CCCorpName(corp)]));
+                          : (worth > 0.0 ? CCHoldingLine(c.board, corp, false)
+                                         : (c.board.Waiting() ? CCT(n"CyberbaneCorpo-Site-StakeReading")
+                                                              : CCTf(n"CyberbaneCorpo-Site-NoStake", [CCCorpName(corp)])));
+    if stake > 0.0 && worth > 0.0 {
+      s.stake += " " + CCHoldingLine(c.board, corp, true);
+    }
     let perks: array<String>;
     let tier = CCShareRetail();
     while tier <= CCShareControl() {
@@ -489,17 +499,39 @@ public class CCHub {
       tier += 1;
     }
     s.perks = perks;
+    if CCNcxFound() {
+      s.ladderNote = CCTf(n"CyberbaneCorpo-Site-LadderNcx", [CCMoney(RoundF(CCShareValueFloor(CCShareMinor()))),
+                          CCMoney(RoundF(CCShareValueFloor(CCShareSignificant()))), CCMoney(RoundF(CCShareValueFloor(CCShareBoard()))),
+                          CCMoney(RoundF(CCShareValueFloor(CCShareControl())))]);
+    }
     if share == CCShareNone() {
       s.next = CCT(n"CyberbaneCorpo-Site-NextAny");
     } else {
+      // The next rung on each exchange installed.
       if share < CCShareControl() {
-        s.next = CCTf(n"CyberbaneCorpo-Site-Next", [CCPercent(CCShareFloor(share + 1)), CCT(CCShareTierKey(share + 1))]);
+        let nextKey = CCShareTierKey(share + 1);
+        if CCNcseFound() || !CCNcxFound() {
+          s.next = CCTf(n"CyberbaneCorpo-Site-Next", [CCPercent(CCShareFloor(share + 1)), CCT(nextKey)]);
+        }
+        if CCNcxFound() {
+          let byValue = CCTf(n"CyberbaneCorpo-Site-NextValue", [CCMoney(RoundF(CCShareValueFloor(share + 1))), CCT(nextKey)]);
+          s.next = StrLen(s.next) > 0 ? s.next + " " + byValue : byValue;
+        }
       }
     }
     if c.OnBoard(corp) {
       s.directive = CCT(c.board.DirectiveDue(game, corp) ? n"CyberbaneCorpo-File-BoardDue" : n"CyberbaneCorpo-File-BoardSpent");
     }
   }
+}
+
+// A holding on Night City Exchange in words; `also` under a Stake line, which already says what it makes V.
+@if(ModuleExists("Cyberbane.Api2"))
+public func CCHoldingLine(board: ref<CCBoard>, corp: Int32, also: Bool) -> String {
+  let shares = IntToString(board.NcxShares(corp));
+  let worth = CCMoney(RoundF(MinF(board.Value(corp), 2000000000.0)));
+  return also ? CCTf(n"CyberbaneCorpo-File-HoldingAlso", [shares, worth])
+              : CCTf(n"CyberbaneCorpo-File-Holding", [shares, worth, CCT(CCShareTierKey(board.Tier(corp)))]);
 }
 
 // Where Corpo's cards sit among the Hub's rows: after Cyberbane's own and MADMAX's (100 and 101), from 200

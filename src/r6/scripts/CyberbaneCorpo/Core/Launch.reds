@@ -9,8 +9,9 @@ public class CCLaunch extends ScriptableService {
   // package, built when first needed (CCOwnText).
   public let locState: Int32;
   public let englishPack: ref<IScriptable>;
-  // NCSE, looked up once a launch (Market/Shares.reds).
+  // NCSE and Night City Exchange, each looked up once a launch (Market/Shares.reds).
   public let shares: ref<CCSharesProbe>;
+  public let ncx: ref<CCNcxProbe>;
   // Arasaka Office Job, the same way (Programs/OfficeJob.reds).
   public let officeJob: ref<CCOfficeJobProbe>;
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.11 (21 December 2026)
+
+**New**
+- **(Experimental)** Works with **Night City Exchange**, on its own or alongside NCSE. Shares you hold there in
+  Arasaka, Militech, Kang Tao, Biotechnica or Petrochem count with the corporation by what they're worth: any holding
+  makes you a retail investor, then 100,000 eddies minor, 500,000 significant, 2,500,000 a seat on the board and
+  10,000,000 control. With both exchanges, the higher rung counts. Your file and the Investor Relations page show the
+  holding and what the next rung takes, with a button to trade on Night City Exchange.
+
+**Translators:** new lines `CyberbaneCorpo-File-Holding`, `File-HoldingAlso`, `Site-TradeNcx`, `Site-NextValue` and
+`Site-LadderNcx`. Changed: `CyberbaneCorpo-Site-NoExchange` and `CyberbaneCorpo-Settings-Shares-Desc` now name both
+exchanges.
+
 ## 1.0.10 (19 December 2026)
 
 **New**

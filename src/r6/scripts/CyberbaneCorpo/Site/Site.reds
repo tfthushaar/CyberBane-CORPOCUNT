@@ -407,9 +407,14 @@ public class CCSiteListener extends BrowserEventsListener {
       y = this.Para(root, s.directive, x, y, w, 38, n"Medium", CCSiteWarn()) + 10.0;
     }
     y += 20.0;
+    // A link to each exchange installed, side by side.
     if data.ncse {
       this.Link(root, CCT(n"CyberbaneCorpo-Site-Trade"), x, y, 640.0, 84.0, CCNcseAddress(), colour);
-    } else {
+    }
+    if data.ncx {
+      this.Link(root, CCT(n"CyberbaneCorpo-Site-TradeNcx"), data.ncse ? x + 680.0 : x, y, 640.0, 84.0, CCNcxAddress(), colour);
+    }
+    if !data.ncse && !data.ncx {
       this.Para(root, CCT(n"CyberbaneCorpo-Site-NoExchange"), x, y, w, 34, n"Medium", CCSiteDim());
     }
     let rx = 1640.0;
@@ -421,6 +426,9 @@ public class CCSiteListener extends BrowserEventsListener {
       this.Box(root, rx, ry + 14.0, 22.0, 22.0, reached ? colour : CCSiteRule());
       ry = this.Para(root, s.perks[i], rx + 50.0, ry, 1380.0, 36, reached ? n"Semi-Bold" : n"Medium", reached ? CCSiteInk() : CCSiteDim()) + 14.0;
       i += 1;
+    }
+    if StrLen(s.ladderNote) > 0 {
+      this.Para(root, s.ladderNote, rx + 50.0, ry + 10.0, 1380.0, 32, n"Medium", CCSiteDim());
     }
   }
 

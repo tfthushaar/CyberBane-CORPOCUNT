@@ -26,6 +26,8 @@ public class CCSiteCorp {
   public let careers: array<String>;
   // What each rung of stock brings, from a retail holding (index 0) to control (index 4).
   public let perks: array<String>;
+  // Under them, with Night City Exchange installed: its rungs by worth.
+  public let ladderNote: String;
   public let next: String;
   public let directive: String;
 }
@@ -38,6 +40,7 @@ public class CCSiteData {
   // The Asset's lines: the contract, Bianca's trust and the ledger, targets still wanted, a burn, a poaching offer.
   public let asset: array<String>;
   public let ncse: Bool;
+  public let ncx: Bool;
 }
 
 // Every service a page lists: the site has room for them all (the Hub's card takes three).
@@ -105,6 +108,8 @@ public func CCSiteTabOf(address: String, corp: Int32) -> Int32 {
 
 // NCSE's exchange on the same browser (its README's address), for Investor Relations' link.
 public func CCNcseAddress() -> String = "NETdir://ncse.exchange"
+// Night City Exchange's, the same way (its site's address).
+public func CCNcxAddress() -> String = "NETdir://ncx.exchange"
 
 // A text split into lines of at most `width` characters at spaces: the page's text is placed by hand, so it is wrapped
 // by hand too.

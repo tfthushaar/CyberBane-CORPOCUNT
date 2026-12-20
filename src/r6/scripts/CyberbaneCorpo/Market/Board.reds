@@ -1,6 +1,7 @@
 module CyberbaneCorpo
 
-// Owning a piece of the corporation (NCSE's stakes, read in Market/Shares.reds).
+// Owning a piece of the corporation (NCSE's stakes and Night City Exchange's holdings, read in Market/Shares.reds; with
+// both installed, the higher rung counts).
 //
 // A corporation treats its shareholders as money, the way it treats everything else. Any holder hears from Investor
 // Relations. From 1% V's file grows a little slower and settling costs less; from 5% the corporation issues V its
@@ -15,13 +16,17 @@ module CyberbaneCorpo
 @if(ModuleExists("Cyberbane.Api2"))
 public class CCBoard {
   public let core: wref<CCCore>;
-  // This session, as last read from NCSE.
+  // This session, as last read: NCSE's stakes and shares, Night City Exchange's shares and their worth, and the rung
+  // they make, the higher of the two.
   private let m_stakes: array<Float>;
   private let m_shares: array<Int32>;
+  private let m_ncxShares: array<Int32>;
+  private let m_values: array<Float>;
+  private let m_tiers: array<Int32>;
   private let m_readable: Bool;
   // The rung each corporation was last signalled at (Corpo/Board), this session; -1 not yet.
   private let m_sentTier: array<Int32>;
-  // NCSE installed and its market not up yet, before the first read this session: the rungs the save has (CCDealBook),
+  // An exchange installed and its market not up yet, before the first read this session: the rungs the save has (CCDealBook),
   // so a seat on the board doesn't drop for the minute after every load. Empty once read, or when not waiting.
   private let m_held: array<Int32>;
   private let m_waitLooks: Int32;
@@ -29,6 +34,9 @@ public class CCBoard {
   public func Reset() -> Void {
     ArrayClear(this.m_stakes);
     ArrayClear(this.m_shares);
+    ArrayClear(this.m_ncxShares);
+    ArrayClear(this.m_values);
+    ArrayClear(this.m_tiers);
     ArrayClear(this.m_held);
     this.m_readable = false;
     this.m_waitLooks = 0;
@@ -36,7 +44,7 @@ public class CCBoard {
 
   public func Readable() -> Bool { return this.m_readable; }
 
-  // Waiting on NCSE's first read, the saved rungs standing in for it.
+  // Waiting on the exchanges' first read, the saved rungs standing in for it.
   public func Waiting() -> Bool { return !this.m_readable && ArraySize(this.m_held) > 0; }
 
   public func Stake(corp: Int32) -> Float {
@@ -47,12 +55,22 @@ public class CCBoard {
     return corp >= 0 && corp < ArraySize(this.m_shares) ? this.m_shares[corp] : 0;
   }
 
-  // NCSE's tier of V's stake now, the saved one while NCSE is still loading; none with stock switched off or NCSE missing.
+  // On Night City Exchange: the shares, and what they are worth.
+  public func NcxShares(corp: Int32) -> Int32 {
+    return corp >= 0 && corp < ArraySize(this.m_ncxShares) ? this.m_ncxShares[corp] : 0;
+  }
+
+  public func Value(corp: Int32) -> Float {
+    return corp >= 0 && corp < ArraySize(this.m_values) ? this.m_values[corp] : 0.0;
+  }
+
+  // V's rung at the corporation now: the higher of NCSE's stake and Night City Exchange's holding, the saved one while an
+  // exchange is still loading; none with stock switched off or no exchange installed.
   public func Tier(corp: Int32) -> Int32 {
     if !this.m_readable && corp >= 0 && corp < ArraySize(this.m_held) {
       return this.m_held[corp];
     }
-    return CCShareTierOf(this.Stake(corp));
+    return corp >= 0 && corp < ArraySize(this.m_tiers) ? this.m_tiers[corp] : CCShareNone();
   }
 
   private func HoldSaved(game: GameInstance) -> Void {
@@ -94,10 +112,17 @@ public class CCBoard {
     }
     let stakes: array<Float>;
     let shares: array<Int32>;
-    let read = CCReadStakes(game, stakes, shares);
-    // NCSE there and its market not up yet: what was last read stands, or before that what the save says. Nothing
+    let ncxShares: array<Int32>;
+    let values: array<Float>;
+    let ncse = CCNcseFound();
+    let ncx = CCNcxFound();
+    let readNcse = CCReadStakes(game, stakes, shares);
+    let readNcx = CCReadNcx(game, ncxShares, values);
+    // Every exchange installed has answered. One there and its market not up yet: what was last read stands, or before
+    // that what the save says, so a holding on the one still loading doesn't drop for a moment and come back. Nothing
     // changes and nothing is said until a real read. "My holdings disappeared after loading."
-    if !read && CCNcseFound() && this.m_waitLooks < CCConfig.SharesWaitLooks() {
+    let read = (ncse || ncx) && (readNcse || !ncse) && (readNcx || !ncx);
+    if !read && (ncse || ncx) && this.m_waitLooks < CCConfig.SharesWaitLooks() {
       this.m_waitLooks += 1;
       if !this.m_readable && ArraySize(this.m_held) == 0 {
         this.HoldSaved(game);
@@ -108,10 +133,21 @@ public class CCBoard {
     if read {
       this.m_waitLooks = 0;
     }
+    // Waited out: whichever answered counts.
+    read = readNcse || readNcx;
+    let tiers: array<Int32>;
+    let k = 0;
+    while k < CCCorpCount() {
+      ArrayPush(tiers, Max(readNcse ? CCShareTierOf(stakes[k]) : CCShareNone(), readNcx ? CCShareTierOfValue(values[k]) : CCShareNone()));
+      k += 1;
+    }
     ArrayClear(this.m_held);
     this.m_readable = read;
     this.m_stakes = stakes;
     this.m_shares = shares;
+    this.m_ncxShares = ncxShares;
+    this.m_values = values;
+    this.m_tiers = tiers;
     this.SignalTiers(game);
     let deals = CCDealBook.Get(game);
     if !IsDefined(deals) || !this.m_readable {

@@ -19,6 +19,9 @@ Exits 1 on any break, so build.ps1 and validate.ps1 stop on it.
   8. A global function is declared once, apart from an @if pair.
   9. No negative literal as a field's default.
  10. Event kinds never start with "Cyberbane", which Cyberbane keeps for its own and refuses.
+ 11. Mod Settings is called only from Core/Bridge.reds, and only to register or unregister Corpo's own listener. Its
+     other calls take a mod's name, and Mod Settings 0.2.24 and older crash when asked about a mod they have no page
+     for (CyberBane 3.0.6 crashed every 2.31 player that way); a compile cannot catch it.
 """
 import pathlib
 import re
@@ -47,6 +50,11 @@ PERSISTENT_BAD = re.compile(r"persistent\s+let\s+\w+\s*:\s*(?:array<\s*)?(String
 ARRAY_FROM_CALL = re.compile(r"\b(ArrayContains|ArraySize)\(\s*[A-Za-z_][\w.]*\s*\(")
 NEGATIVE_DEFAULT = re.compile(r"^\s*(?:public |private |protected )?(?:persistent )?let\s+\w+\s*:\s*\w+\s*=\s*-")
 EVENT_KIND = re.compile(r"func CCEvent\w*\(\)\s*->\s*CName\s*=\s*n\"(\w+)\"")
+# Rule 11: where Mod Settings may be called, and which of its calls.
+MOD_SETTINGS_CALL = re.compile(r"\bModSettings\.(\w+)\s*\(")
+MOD_SETTINGS_FILE = "Core/Bridge.reds"
+MOD_SETTINGS_ALLOWED = {"RegisterListenerToClass", "RegisterListenerToModifications",
+                        "UnregisterListenerToClass", "UnregisterListenerToModifications"}
 
 
 def without_comments(text: str) -> str:
@@ -169,6 +177,11 @@ def main() -> int:
                 problems.append(f"{where}:{no}: an array straight from a call into {ARRAY_FROM_CALL.search(code).group(1)}")
             if NEGATIVE_DEFAULT.search(code):
                 problems.append(f"{where}:{no}: a negative literal as a field's default")
+            for call in MOD_SETTINGS_CALL.findall(code):
+                if where.replace("\\", "/") != MOD_SETTINGS_FILE:
+                    problems.append(f"{where}:{no}: calls Mod Settings ({call}) outside {MOD_SETTINGS_FILE}")
+                elif call not in MOD_SETTINGS_ALLOWED:
+                    problems.append(f"{where}:{no}: calls Mod Settings' {call}, which can crash it for a mod it lacks")
         problems += wrapped_events(where, lines)
         for kind_name in EVENT_KIND.findall(text):
             if kind_name.startswith("Cyberbane"):

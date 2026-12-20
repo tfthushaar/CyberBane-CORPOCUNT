@@ -468,6 +468,10 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     // A corporation's card in Your File.
     // {0} shares, {1} the stake, {2} what that makes V
     this.Text("CyberbaneCorpo-File-Stake", "Your stake: {0} shares, {1}. You are {2}.");
+    // Night City Exchange, where a holding counts by what it is worth: {0} shares, {1} eddies, {2} what that makes V.
+    // HoldingAlso is the same under a Stake line, which already says what V is.
+    this.Text("CyberbaneCorpo-File-Holding", "Your holding on Night City Exchange: {0} shares, worth {1} eddies. You are {2}.");
+    this.Text("CyberbaneCorpo-File-HoldingAlso", "Your holding on Night City Exchange: {0} shares, worth {1} eddies.");
     this.Text("CyberbaneCorpo-File-BoardDue", "Board directive: available. The board can close your file this week.");
     this.Text("CyberbaneCorpo-File-BoardSpent", "Board directive: used this week.");
     this.Text("CyberbaneCorpo-File-OnInternship", "Program: you are interning here. Harming staff is a breach of contract.");
@@ -595,7 +599,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-NoBrief", "No briefing on file. Order one from the services on this page.");
     this.Text("CyberbaneCorpo-Site-CareersTitle", "HUMAN RESOURCES");
     this.Text("CyberbaneCorpo-Site-Trade", "TRADE ON NCSE");
-    this.Text("CyberbaneCorpo-Site-NoExchange", "No exchange on your NET lists our stock. (Holdings need NCSE, Night City Stock Exchange and Wire.)");
+    this.Text("CyberbaneCorpo-Site-TradeNcx", "TRADE ON NIGHT CITY EXCHANGE");
+    this.Text("CyberbaneCorpo-Site-NoExchange", "No exchange on your NET lists our stock. (Holdings need NCSE, Night City Stock Exchange and Wire, or Night City Exchange.)");
     this.Text("CyberbaneCorpo-Site-LadderTitle", "SHAREHOLDER BENEFITS");
     // The directory's flags. {0} eddies
     this.Text("CyberbaneCorpo-Site-AlertBounty", "A price of {0} eddies on your head");
@@ -632,6 +637,10 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-StakeReading", "Reading your holdings from the exchange...");
     this.Text("CyberbaneCorpo-Site-NextAny", "Any holding makes you a shareholder of record.");
     this.Text("CyberbaneCorpo-Site-Next", "At {0} you would be {1}.");
+    // {0} eddies, {1} what a holding worth that much makes you
+    this.Text("CyberbaneCorpo-Site-NextValue", "With {0} eddies of our stock on Night City Exchange you would be {1}.");
+    // Under the benefits, with Night City Exchange installed: {0} to {3} eddies, the least for each rung from minor up
+    this.Text("CyberbaneCorpo-Site-LadderNcx", "On Night City Exchange the rungs go by what your holding is worth: {0} eddies for minor, {1} significant, {2} a board seat, {3} control.");
     this.Text("CyberbaneCorpo-Site-Perk-Retail", "Any holding, shareholder of record: Investor Relations keeps you informed.");
     this.Text("CyberbaneCorpo-Site-Perk-Minor", "1%, minor shareholder: your file grows a tenth slower, and settling it costs a fifth less.");
     this.Text("CyberbaneCorpo-Site-Perk-Significant", "5%, significant shareholder: a partner code, no price on your head from Legal, and your file fades twice as fast.");
@@ -853,7 +862,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Settings-CustomerService", "Customer service");
     this.Text("CyberbaneCorpo-Settings-CustomerService-Desc", "Answer a corporation's texts to settle your account, and with a partner code, to ask for work or a risk briefing. The same services are buttons on each corporation's card under Your File on the Hub, or on Partner Net with the Browser Extension Framework.");
     this.Text("CyberbaneCorpo-Settings-Shares", "Stock in the corporations");
-    this.Text("CyberbaneCorpo-Settings-Shares-Desc", "With NCSE (Night City Stock Exchange and Wire) installed, the stock you hold in Arasaka, Militech, Kang Tao, Biotechnica and Petrochem changes how they treat you, up to a seat on the board and control of the company. Without NCSE this does nothing.");
+    this.Text("CyberbaneCorpo-Settings-Shares-Desc", "With NCSE (Night City Stock Exchange and Wire) or Night City Exchange installed, the stock you hold in Arasaka, Militech, Kang Tao, Biotechnica and Petrochem changes how they treat you, up to a seat on the board and control of the company. On NCSE it goes by your stake, on Night City Exchange by what your holding is worth; with both, the higher counts. Without either this does nothing.");
     this.Text("CyberbaneCorpo-Settings-Category-Response", "What they send");
     this.Text("CyberbaneCorpo-Settings-Teams", "Corporations send their own people");
     this.Text("CyberbaneCorpo-Settings-Teams-Desc", "Once a file reaches Liability, the corporation sends its own security after you, and from Termination its Special Projects people. Cyberbane's own crews for that corporation stand down meanwhile. Needs Cyberbane 2.8.1 or later.");

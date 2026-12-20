@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.10-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.11-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -117,11 +117,14 @@ Bianca V, the corporations' middleman, offers you contracts: a target, their gua
 
 ---
 
-## ◢ Stock and the board (with NCSE)
+## ◢ Stock and the board (with NCSE or Night City Exchange)
 
 With [NCSE, Night City Stock Exchange and Wire](https://www.nexusmods.com/cyberpunk2077/mods/34174), the stock you hold
 changes how a corporation treats you: from a slower-growing file at 1%, to a partner code and no price on your head at
 5%, a seat on the board at 20%, and control at 50%.
+
+With [Night City Exchange](https://www.nexusmods.com/cyberpunk2077/mods/36898), it goes by what your holding is worth: any amount, then 100,000, 500,000,
+2,500,000 and 10,000,000 eddies for the same rungs. With both installed, the higher rung counts.
 
 ---
 
@@ -169,7 +172,7 @@ while an executive meets you out there, and an internship or a nation taking you
 
 Optional: [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) to change Corpo's settings, the
 [Browser Extension Framework](https://www.nexusmods.com/cyberpunk2077/mods/10038) for Partner Net, and
-[NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174) for stock and the board, and
+[NCSE](https://www.nexusmods.com/cyberpunk2077/mods/34174) or [Night City Exchange](https://www.nexusmods.com/cyberpunk2077/mods/36898) for stock and the board, and
 [Arasaka Office Job](https://www.nexusmods.com/cyberpunk2077/mods/29054) to work at Arasaka.
 
 ---
@@ -242,8 +245,8 @@ Share your translation as a mod of its own on Nexus, with Corpo as a requirement
 
 ## ◢ Found a bug?
 
-Open an issue with your game version, your Cyberbane, Corpo and (if installed) MADMAX, NCSE and Browser Extension
-Framework versions, your mod list, and what you were doing. With Cyber Engine Tweaks installed, send
+Open an issue with your game version, your Cyberbane, Corpo and (if installed) MADMAX, NCSE, Night City Exchange and Browser
+Extension Framework versions, your mod list, and what you were doing. With Cyber Engine Tweaks installed, send
 `bin\x64\plugins\cyber_engine_tweaks\gamelog.log`: Corpo's lines start with `[CORPO]`.
 
 ---
@@ -252,7 +255,7 @@ Framework versions, your mod list, and what you were doing. With Cyber Engine Tw
 
 Built on [Cyberbane](https://github.com/tfthushaar/CyberBane), RED4ext (WopsS), redscript (jac3km4), Codeware (psiberx)
 and Mod Settings (jackhumbert). Partner Net is built on the Browser Extension Framework by r457 and gh057; stock and the
-board read NCSE by its author on Nexus Mods, and employment at Arasaka reads Arasaka Office Job by its author. None is
+board read NCSE and Night City Exchange, each by its author on Nexus Mods, and employment at Arasaka reads Arasaka Office Job by its author. None is
 bundled. Bianca V is Cyberbane's corporate middleman, named after
 the supporter ModAcctV2. The ideas for the departments, customer service, the partner code, whistleblowers, the
 Internship, the board and the Asset came from Cyberbane's players.
