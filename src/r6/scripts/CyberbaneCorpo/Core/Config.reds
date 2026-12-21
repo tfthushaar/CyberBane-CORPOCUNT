@@ -98,10 +98,21 @@ public abstract class CCConfig {
   public static func CourierLeadSeconds() -> Float = 1200.0
   public static func CourierWindowSeconds() -> Float = 5400.0
   public static func CourierSpeed() -> Float = 12.0
-  // A convoy not put down at its start within this long of setting off is let go (game seconds: about 90 m on paper),
-  // so its cars only ever appear on the ground CCConvoyGround checked.
-  public static func ConvoyStartGrace() -> Float = 360.0
-  public static func ConvoyStartSlack() -> Float = 25.0   // on paper this far past its start: it has left without V
+  // It waits at its start through the window, and Cyberbane is asked for it once V is this near (Cyberbane puts a convoy
+  // on the road within 300 m). Past its window with V there, it is held this much longer, this many times. Once on the
+  // road V has at least this long to stop it (game seconds; a real minute is 480).
+  public static func CourierAskReach() -> Float = 280.0
+  public static func CourierLateSeconds() -> Float = 3600.0
+  public static func CourierLateWaits() -> Int32 = 2
+  public static func CourierChaseSeconds() -> Float = 3600.0
+  // On paper this far past its start it is off the ground CCConvoyGround checked: it goes back and is asked for again
+  // this many ticks on.
+  public static func ConvoyStartSlack() -> Float = 90.0
+  public static func CourierAskAgainTicks() -> Int32 = 10
+  // An event job lost to a load, while Cyberbane has another event on: asked for again this many ticks on, with at least
+  // this much of its hours left (game seconds).
+  public static func EventAskAgainTicks() -> Int32 = 20
+  public static func EventWindowLeast() -> Float = 1800.0
   // How far round a start the ground is checked, as Cyberbane places a convoy's cars, how far along the route the second
   // look is taken, how many points it asks for, and how far up or down one may be.
   public static func ConvoyGroundNear() -> Float = 4.0
@@ -285,7 +296,16 @@ public abstract class CCConfig {
   public static func ContractEscapeDistance() -> Float = 450.0
   public static func ContractEscapeTicks() -> Int32 = 10
   public static func ContractSeenTicks() -> Int32 = 40
-  public static func ContractPlaceTries() -> Int32 = 30
+  public static func ContractPlaceEveryTicks() -> Int32 = 3
+  // V at the place before they come: told after the first, and on a blind contract they come after the second. Trying to
+  // put them there this long, V is told they are kept off the street.
+  public static func ContractEarlyTicks() -> Int32 = 3
+  public static func ContractHereTicks() -> Int32 = 60
+  public static func ContractStallTicks() -> Int32 = 25
+  // Once they are there V has at least this long (game seconds), and V at the place when the hours run out is given it
+  // again, this many times.
+  public static func ContractStaySeconds() -> Float = 3600.0
+  public static func ContractLateWaits() -> Int32 = 2
   public static func ContractGuards() -> Int32 = 2
   public static func PayQuiet() -> Int32 = 6000
   public static func PayMessage() -> Int32 = 9000
@@ -358,4 +378,25 @@ public abstract class CCConfig {
   public static func ReportPrice() -> Int32 = 3000
   public static func ReportDays() -> Float = 3.0
   public static func ReportLayer() -> Float = 15.0
+
+  // ---- Money put into a corporation: once a game day each, up to the best standing there is ----
+  public static func InvestPrice() -> Int32 = 10000
+  public static func InvestStanding() -> Float = 5.0
+  public static func StandingMax() -> Float = 100.0
+
+  // ---- Security contracts: a corporation's own people for hire (level 8) ----
+  public static func HirePeople() -> Int32 = 3
+  // For each one V takes. An Allied corporation asks less and sends better people.
+  public static func HirePrice(allied: Bool) -> Int32 { return allied ? 8000 : 10000; }
+  public static func HireLoyalty(allied: Bool) -> Int32 { return allied ? 70 : 55; }
+  // The fights behind them, by Cyberbane's crew ranks: 3 a Soldier, 7 a Veteran.
+  public static func HireWins(allied: Bool) -> Int32 { return allied ? 7 : 3; }
+  public static func HirePlaceMin() -> Float = 150.0
+  public static func HirePlaceMax() -> Float = 1200.0
+  public static func HireWindow() -> Float = 10800.0
+  // Out of its hours with V this near, the contract stays open.
+  public static func HireHereDistance() -> Float = 60.0
+  // Before the next contract, after one V hired from and one V didn't (game seconds).
+  public static func HireGap() -> Float = 86400.0
+  public static func HireGapNone() -> Float = 10800.0
 }

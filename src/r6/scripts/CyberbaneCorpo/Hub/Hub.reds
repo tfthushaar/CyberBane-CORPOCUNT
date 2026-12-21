@@ -236,7 +236,7 @@ public class CCHub {
                                           : CCT(n"CyberbaneCorpo-File-NoFile");
     this.FileLines(game, corp, true, lines);
     this.Incidents(book, corp, lines);
-    c.desks.HubActions(game, corp, 3, labels, acts);
+    c.desks.CardActs(game, corp, labels, acts);
     card.lines = lines;
     card.actions = labels;
     card.colour = CCTierColour(tier);
@@ -272,6 +272,14 @@ public class CCHub {
     let worth = c.board.Value(corp);
     if worth > 0.0 {
       ArrayPush(lines, CCHoldingLine(c.board, corp, stake > 0.0));
+    }
+    let service = CCServiceBook.Get(game);
+    if IsDefined(service) && service.Invested(corp) > 0 {
+      ArrayPush(lines, CCTf(n"CyberbaneCorpo-File-Invested", [CCMoney(service.Invested(corp)), CCCorpName(corp)]));
+    }
+    let hire = c.hire.FileLine(game, corp);
+    if StrLen(hire) > 0 {
+      ArrayPush(lines, hire);
     }
     if c.OnBoard(corp) {
       ArrayPush(lines, CCT(c.board.DirectiveDue(game, corp) ? n"CyberbaneCorpo-File-BoardDue" : n"CyberbaneCorpo-File-BoardSpent"));
@@ -519,6 +527,7 @@ public class CCHub {
         }
       }
     }
+    s.investNote = CCTf(n"CyberbaneCorpo-Site-InvestNote", [CCMoney(CCConfig.InvestPrice()), CCCorpName(corp)]);
     if c.OnBoard(corp) {
       s.directive = CCT(c.board.DirectiveDue(game, corp) ? n"CyberbaneCorpo-File-BoardDue" : n"CyberbaneCorpo-File-BoardSpent");
     }

@@ -1,6 +1,6 @@
 module CyberbaneCorpo
 
-// What Corpo asks of Cyberbane's extension API level 6 (Cyberbane 2.9.0, the last level), on the same object as levels 3
+// What Corpo asks of Cyberbane's extension API level 6 (Cyberbane 2.9.0), on the same object as levels 3
 // and 5. CCLevel3Base (Core/Level3.reds) answers as an older Cyberbane would; this class makes the real calls when module
 // Cyberbane.Api6 is in the build, and Core/Bridge.reds hands the core the deepest one that exists.
 

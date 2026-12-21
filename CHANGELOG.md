@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.12 (22 December 2026)
+
+**New**
+- **Invest in a corporation.** One that's neutral with you or better takes 10,000 eddies from you once a day and thinks
+  better of you for it. The button is on its file in the Hub and on Partner Net.
+- **(Experimental)** **Hire their security.** Arasaka, Militech and Kang Tao, when Friendly or Allied with you, send three
+  of their own guards to a place near you, marked on your map. Talk to them and hire the ones you want into your crew, for
+  10,000 eddies each, or 8,000 from an ally, who also sends better people. Needs Cyberbane 3.0.9.
+- **More services on a file.** The Hub only ever showed three of them. Now the last button shows the rest.
+- A chapter of its own in Cyberbane's new guide (Cyberbane 3.0.9).
+
+**Fixes**
+- **(Experimental)** **Jobs start when you get there.** Couriers and freight wait where they leave from until you come,
+  as long as the job is open, instead of leaving on the hour without you. Contracts tell you when you're early, a target
+  whose hour you don't know comes once you've waited a while, and skipping time to the hour no longer loses the job. A job
+  interrupted by loading a save starts again.
+- Partner Net breaks lines properly in Chinese, Japanese and Korean.
+
+**Translators:** new lines: everything starting `CyberbaneCorpo-Guide-` (the guide: lines ending `-How`, `-Do`, `-Tips` and
+`-Settings` are lists with one point a line, so keep every `\n`), `CyberbaneCorpo-Hire-`, `CyberbaneCorpo-Talk-Hire`,
+`CyberbaneCorpo-Invest-`, `CyberbaneCorpo-History-Invested-` and `CyberbaneCorpo-History-Hired-`, and
+`CyberbaneCorpo-Hub-ActInvest`, `Hub-ActHire`, `Hub-ActMore`, `Site-InvestNote`, `File-Invested`, `File-Hire`, `Pin-Hire`,
+`Pin-HireLine`, `Contract-EarlyIntel`, `Contract-EarlyBlind` and `Contract-Stalled`.
+
 ## 1.0.11 (21 December 2026)
 
 **New**

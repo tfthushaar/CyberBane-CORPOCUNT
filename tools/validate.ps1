@@ -17,14 +17,16 @@
     No Mod Settings       Cyberbane + Corpo, without Mod Settings
     Level 5 (2.8.3)       Cyberbane without its level 6 marker + Corpo
     Level 3 (2.8.1)       Cyberbane without its level 4 to 6 markers + Corpo
-  and, when the Browser Extension Framework's and NCSE's scripts are found (-BrowserDir, -NcseDir; by default the game's
-  own r6\scripts\BrowserExtension and r6\scripts\NCSE), the configurations the Partner Net site and the stock read
+  and, when the Browser Extension Framework's scripts are found (-BrowserDir; by default the game's own
+  r6\scripts\BrowserExtension, and with them NCSE's from -NcseDir or r6\scripts\NCSE), the configurations the Partner Net site and the stock read
   depend on:
     Browser               Cyberbane + Corpo + the browser framework
     Browser, no Cyberbane The browser framework + Corpo: the site compiles and serves nothing
-    Everything            Cyberbane + MADMAX + Corpo + the browser framework + NCSE
+    Everything            Cyberbane + MADMAX + Corpo + the browser framework (+ NCSE when found)
   and, with -OfficeJobDir (Arasaka Office Job's r6\scripts folder) and the browser framework it needs:
     Arasaka Office Job    Cyberbane + MADMAX + Corpo + the browser framework (+ NCSE when found) + Arasaka Office Job
+  -Part and -Parts share the matrix out between runs side by side: -Part 2 -Parts 4 compiles every fourth
+  configuration, from the second.
   -WithBrowser and -WithNcse add them to a single compile.
   -WithInstalled adds every other script mod installed in the game's r6\scripts to each configuration.
 
@@ -55,6 +57,8 @@ param(
   [switch]$OlderApi,
   [switch]$WithInstalled,
   [switch]$Matrix,
+  [int]$Part = 1,
+  [int]$Parts = 1,
   [int]$TimeoutSeconds = 300
 )
 
@@ -116,10 +120,10 @@ function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$M
       if ($Top -gt 0) {
         # Cyberbane as it was at an older API level: no marker module above it (level 1: Corpo must switch itself off;
         # level 3 or 5: Corpo must compile without what the levels above it add).
-        foreach ($level in ($Top + 1)..6) {
-          $marker = Join-Path $scripts "Cyberbane/API/Api$($level)Module.reds"
-          if (Test-Path $marker) { Remove-Item $marker -Force }
-        }
+        # Every marker there is, by its own number: a fixed last level left the next one's marker in.
+        Get-ChildItem -Path (Join-Path $scripts 'Cyberbane/API') -Filter 'Api*Module.reds' | Where-Object {
+          $_.Name -match '^Api(\d+)Module\.reds$' -and [int]$Matches[1] -gt $Top
+        } | Remove-Item -Force
       }
     }
     if ($Madmax) { Copy-Item $mm (Join-Path $scripts 'CyberbaneMadmax') -Recurse }
@@ -216,29 +220,35 @@ function Invoke-Release([string]$Version, [string]$Commit) {
 
 # Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
 $releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169', '2.9.6:fd25ee7', '2.9.7:a51985e', '2.9.8:03edd0b', '2.9.9:eddef4e',
-             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42', '3.0.5:b263b73', '3.0.6:ea2d3fe', '3.0.7:8d09442', '3.0.8:dea2253')
+             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42', '3.0.5:b263b73', '3.0.6:ea2d3fe', '3.0.7:8d09442', '3.0.8:dea2253', '3.0.9:723a23a')
+
+$script:turn = 0
+function Test-Turn {
+  $script:turn++
+  return ($Parts -le 1) -or ((($script:turn - 1) % $Parts) -eq ($Part - 1))
+}
 
 if ($Matrix) {
   foreach ($release in $releases) {
-    $parts = $release.Split(':')
-    $results += Invoke-Release $parts[0] $parts[1]
+    $version, $commit = $release.Split(':')
+    if (Test-Turn) { $results += Invoke-Release $version $commit }
   }
-  $results += Invoke-Compile 'Corpo full' $true $false $true $false
-  $results += Invoke-Compile 'Both' $true $true $true $false
-  $results += Invoke-Compile 'No Cyberbane' $false $true $true $false
-  $results += Invoke-Compile 'Older API' $true $false $true $true
-  $results += Invoke-Compile 'No Mod Settings' $true $false $false $false
-  $results += Invoke-Compile 'Level 5 (2.8.3)' $true $false $true $false $false $false 5
-  $results += Invoke-Compile 'Level 3 (2.8.1)' $true $false $true $false $false $false 3
-  if ((Test-Path $BrowserDir) -and (Test-Path $NcseDir)) {
-    $results += Invoke-Compile 'Browser' $true $false $true $false $true $false
-    $results += Invoke-Compile 'Browser, no Cyberbane' $false $false $true $false $true $false
-    $results += Invoke-Compile 'Everything' $true $true $true $false $true $true
+  if (Test-Turn) { $results += Invoke-Compile 'Corpo full' $true $false $true $false }
+  if (Test-Turn) { $results += Invoke-Compile 'Both' $true $true $true $false }
+  if (Test-Turn) { $results += Invoke-Compile 'No Cyberbane' $false $true $true $false }
+  if (Test-Turn) { $results += Invoke-Compile 'Older API' $true $false $true $true }
+  if (Test-Turn) { $results += Invoke-Compile 'No Mod Settings' $true $false $false $false }
+  if (Test-Turn) { $results += Invoke-Compile 'Level 5 (2.8.3)' $true $false $true $false $false $false 5 }
+  if (Test-Turn) { $results += Invoke-Compile 'Level 3 (2.8.1)' $true $false $true $false $false $false 3 }
+  if (Test-Path $BrowserDir) {
+    if (Test-Turn) { $results += Invoke-Compile 'Browser' $true $false $true $false $true $false }
+    if (Test-Turn) { $results += Invoke-Compile 'Browser, no Cyberbane' $false $false $true $false $true $false }
+    if (Test-Turn) { $results += Invoke-Compile 'Everything' $true $true $true $false $true (Test-Path $NcseDir) }
   } else {
-    Write-Host "`nSKIPPED the browser and NCSE configurations: no scripts at $BrowserDir or $NcseDir." -ForegroundColor Yellow
+    Write-Host "`nSKIPPED the browser configurations: no scripts at $BrowserDir." -ForegroundColor Yellow
   }
   if ($OfficeJobDir -and (Test-Path $BrowserDir)) {
-    $results += Invoke-Compile 'Arasaka Office Job' $true $true $true $false $true (Test-Path $NcseDir) 0 0 '' $true
+    if (Test-Turn) { $results += Invoke-Compile 'Arasaka Office Job' $true $true $true $false $true (Test-Path $NcseDir) 0 0 '' $true }
   } elseif ($OfficeJobDir) {
     Write-Host "`nSKIPPED Arasaka Office Job: it needs the browser framework, and there are no scripts at $BrowserDir." -ForegroundColor Yellow
   }

@@ -146,7 +146,10 @@ public class CCAsset {
   private let m_sweep: Int32;            // how many a Sweep's post was given
   private let m_slain: array<Int32>;     // Rivals dead since the last tick, V's kill or not
   private let m_away: Int32;
-  private let m_placeTries: Int32;
+  private let m_placeTries: Int32;       // ticks spent trying to put them there
+  private let m_hereTicks: Int32;        // ticks V has waited at the place before they came
+  private let m_toldEarly: Bool;
+  private let m_lateWaits: Int32;        // how often the contract was held open for V
   private let m_placedAge: Int32;
   private let m_pin: Int32;
   private let m_carPin: Int32;
@@ -207,6 +210,9 @@ public class CCAsset {
     this.m_sweep = 0;
     this.m_away = 0;
     this.m_placeTries = 0;
+    this.m_hereTicks = 0;
+    this.m_toldEarly = false;
+    this.m_lateWaits = 0;
     this.m_placedAge = 0;
     this.m_pinned = false;
   }
@@ -616,7 +622,7 @@ public class CCAsset {
   private func Pins(game: GameInstance, book: ref<CCAssetBook>) -> Void {
     let c = this.core;
     if this.m_pin <= 0 {
-      this.m_pin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-Contract", CCContractLineKey(book.Kind()), book.Place(), book.Until());
+      this.m_pin = c.l3.PinWith(game, n"CyberbaneCorpo-Pin-Contract", CCContractLineKey(book.Kind()), book.Place(), 0.0);   // it goes with the contract
     }
     let car = this.m_walking && book.HasCar();
     if car && this.m_carPin <= 0 {
@@ -631,14 +637,7 @@ public class CCAsset {
       this.Pins(game, book);
     }
     if !this.m_placed {
-      if now > book.Until() {
-        this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-Lapsed");
-        return;
-      }
-      let near = Vector4.Distance(CCVPos(game), book.Place()) <= CCConfig.ContractPlaceDistance();
-      if now >= book.Arrive() && near && !c.l3.ClockHeld(game) {
-        this.Place(game, book);
-      }
+      this.Await(game, book, now);
       return;
     }
     this.m_placedAge += 1;
@@ -649,14 +648,69 @@ public class CCAsset {
     }
   }
 
+  // Nobody there yet. V at the place is told so, and on a blind contract they come once V has waited a while: the hour is
+  // anywhere in the window, and V stood at the pin for most of it with nothing to say why (1.0.12). V there when the
+  // hours run out is not turned away either: skipping the time to the hour could skip the whole window.
+  private func Await(game: GameInstance, book: ref<CCAssetBook>, now: Float) -> Void {
+    let c = this.core;
+    let here = this.VHere(game, book);
+    if this.Overdue(book, now, here) {
+      if here && this.m_placeTries > 0 {
+        this.Close(game, book, 0, 0, n"CyberbaneCorpo-Contract-Gone");   // V was there and they could not be: nobody's fault
+      } else {
+        this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-Lapsed");
+      }
+      return;
+    }
+    if !here || c.l3.ClockHeld(game) {
+      return;
+    }
+    if now < book.Arrive() {
+      this.m_hereTicks += 1;
+      if !this.m_toldEarly && this.m_hereTicks >= CCConfig.ContractEarlyTicks() {
+        this.m_toldEarly = true;
+        c.l3.FromHandler(game, book.Intel() ? CCTf(n"CyberbaneCorpo-Contract-EarlyIntel", [CyberbaneAPI.ClockWord(book.Arrive())])
+                                            : CCT(n"CyberbaneCorpo-Contract-EarlyBlind"));
+      }
+      if !book.Intel() && this.m_hereTicks >= CCConfig.ContractHereTicks() {
+        book.SetArrive(now);
+        CCLog.Info(s"V waited at contract \(book.Serial())'s place, so its target comes now.");
+      }
+      return;
+    }
+    this.m_placeTries += 1;
+    if this.m_placeTries == CCConfig.ContractStallTicks() {
+      c.l3.FromHandler(game, CCT(n"CyberbaneCorpo-Contract-Stalled"));
+    }
+    if this.m_placeTries % CCConfig.ContractPlaceEveryTicks() == 1 {
+      this.Place(game, book);
+      if this.m_placed {
+        // However late V came, there is time to do it the way the client asked.
+        book.HoldOpen(MaxF(book.Until(), now + CCConfig.ContractStaySeconds()));
+      }
+    }
+  }
+
+  private func VHere(game: GameInstance, book: ref<CCAssetBook>) -> Bool {
+    return Vector4.Distance(CCVPos(game), book.Place()) <= CCConfig.ContractPlaceDistance();
+  }
+
+  // The contract's hours are out at `now`. With V at the place they are held open a little longer, a few times at most.
+  private func Overdue(book: ref<CCAssetBook>, now: Float, here: Bool) -> Bool {
+    if now <= book.Until() {
+      return false;
+    }
+    if here && this.m_lateWaits < CCConfig.ContractLateWaits() {
+      this.m_lateWaits += 1;
+      book.HoldOpen(now + CCConfig.ContractStaySeconds());
+      return false;
+    }
+    return true;
+  }
+
   private func Place(game: GameInstance, book: ref<CCAssetBook>) -> Void {
     let c = this.core;
     let target = book.Target();
-    this.m_placeTries += 1;
-    if this.m_placeTries > CCConfig.ContractPlaceTries() {
-      this.Close(game, book, 0, 0, n"CyberbaneCorpo-Contract-Gone");
-      return;
-    }
     if book.Kind() == CCContractSweep() {
       this.m_post = c.l3.Post(game, CCCorpFaction(target), book.Place(), CCConfig.SweepPeople(), CCSecurity(target));
       this.m_placed = this.m_post > 0;
@@ -729,7 +783,7 @@ public class CCAsset {
       return;
     }
     this.m_away = this.m_engaged && dist > CCConfig.ContractEscapeDistance() ? this.m_away + 1 : 0;
-    if this.m_away >= CCConfig.ContractEscapeTicks() || now > book.Until() + CCConfig.ContractGrace() {
+    if this.m_away >= CCConfig.ContractEscapeTicks() || this.Overdue(book, now - CCConfig.ContractGrace(), this.VHere(game, book)) {
       if this.m_engaged {
         this.Escaped(game, book);
       } else {
@@ -842,7 +896,7 @@ public class CCAsset {
     let people = this.m_sweep > 0 ? Min(this.m_sweep, CCConfig.SweepPeople()) : CCConfig.SweepPeople();
     let away = Vector4.Distance(CCVPos(game), book.Place()) > CCConfig.ContractEscapeDistance();
     this.m_away = this.m_seen && away ? this.m_away + 1 : 0;
-    let over = this.m_away >= CCConfig.ContractEscapeTicks() || now > book.Until() + CCConfig.ContractGrace();
+    let over = this.m_away >= CCConfig.ContractEscapeTicks() || this.Overdue(book, now - CCConfig.ContractGrace(), this.VHere(game, book));
     if this.m_seen && (alive == 0 || over) {
       let down = Clamp(people - alive, 0, people);
       if down > 0 {
@@ -852,7 +906,7 @@ public class CCAsset {
       this.Close(game, book, outcome, down * CCConfig.SweepPerHead(), down > 0 ? n"CyberbaneCorpo-Contract-SweepPaid" : n"CyberbaneCorpo-Contract-Lapsed");
       return;
     }
-    if !this.m_seen && now > book.Until() {
+    if !this.m_seen && over {
       this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-Lapsed");
     }
   }

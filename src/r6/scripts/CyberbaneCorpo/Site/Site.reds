@@ -362,15 +362,7 @@ public class CCSiteListener extends BrowserEventsListener {
     }
     let i = 0;
     while i < ArraySize(s.labels) && i < ArraySize(s.acts) && y < CCSiteBottom() - 200.0 {
-      let sent = this.Queued(s.corp, s.acts[i]);
-      this.Box(root, x, y, w, 84.0, CCSitePanel());
-      this.Box(root, x, y, 8.0, 84.0, sent ? CCSiteRule() : colour);
-      this.Label(root, s.labels[i], x + 36.0, y + 20.0, 38, n"Semi-Bold", sent ? CCSiteDim() : CCSiteInk(), false);
-      if sent {
-        this.Label(root, CCT(n"CyberbaneCorpo-Site-Sent"), x + w - 260.0, y + 20.0, 38, n"Bold", CCSiteWarn(), false);
-      } else {
-        this.Hit(root, x, y, w, 84.0, "", s.corp, s.acts[i]);
-      }
+      this.Service(root, s, i, x, y, w, colour);
       y += 104.0;
       i += 1;
     }
@@ -378,6 +370,19 @@ public class CCSiteListener extends BrowserEventsListener {
     let rx = 1700.0;
     this.Label(root, CCT(n"CyberbaneCorpo-Site-BriefTitle"), rx, top, 34, n"Bold", CCSiteDim(), true);
     this.Para(root, StrLen(s.brief) > 0 ? s.brief : CCT(n"CyberbaneCorpo-Site-NoBrief"), rx, top + 60.0, 1370.0, 38, n"Medium", CCSiteInk());
+  }
+
+  // One service's button, or word that it was sent.
+  private func Service(root: ref<inkCanvas>, s: ref<CCSiteCorp>, i: Int32, x: Float, y: Float, w: Float, colour: HDRColor) -> Void {
+    let sent = this.Queued(s.corp, s.acts[i]);
+    this.Box(root, x, y, w, 84.0, CCSitePanel());
+    this.Box(root, x, y, 8.0, 84.0, sent ? CCSiteRule() : colour);
+    this.Label(root, s.labels[i], x + 36.0, y + 20.0, 38, n"Semi-Bold", sent ? CCSiteDim() : CCSiteInk(), false);
+    if sent {
+      this.Label(root, CCT(n"CyberbaneCorpo-Site-Sent"), x + w - 260.0, y + 20.0, 38, n"Bold", CCSiteWarn(), false);
+    } else {
+      this.Hit(root, x, y, w, 84.0, "", s.corp, s.acts[i]);
+    }
   }
 
   // Careers: what Human Resources makes of V, and what it offers.
@@ -415,8 +420,17 @@ public class CCSiteListener extends BrowserEventsListener {
       this.Link(root, CCT(n"CyberbaneCorpo-Site-TradeNcx"), data.ncse ? x + 680.0 : x, y, 640.0, 84.0, CCNcxAddress(), colour);
     }
     if !data.ncse && !data.ncx {
-      this.Para(root, CCT(n"CyberbaneCorpo-Site-NoExchange"), x, y, w, 34, n"Medium", CCSiteDim());
+      y = this.Para(root, CCT(n"CyberbaneCorpo-Site-NoExchange"), x, y, w, 34, n"Medium", CCSiteDim()) + 20.0;
+    } else {
+      y += 104.0;
     }
+    // Money straight into it, stock or not: the button while it is on offer, and how it works either way.
+    let invest = ArrayFindFirst(s.acts, CCActInvest());
+    if invest >= 0 && invest < ArraySize(s.labels) {
+      this.Service(root, s, invest, x, y, w, colour);
+      y += 104.0;
+    }
+    this.Para(root, s.investNote, x, y, w, 34, n"Medium", CCSiteDim());
     let rx = 1640.0;
     this.Label(root, CCT(n"CyberbaneCorpo-Site-LadderTitle"), rx, top, 34, n"Bold", CCSiteDim(), true);
     let ry = top + 64.0;

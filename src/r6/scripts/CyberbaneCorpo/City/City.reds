@@ -107,6 +107,10 @@ public class CCCity {
   private let m_started: Bool;
   private let m_convoy: Int32;
   private let m_pin: Int32;
+  // A courier's: seen on the road, how often its window was held open for V, and the tick it may be asked for again.
+  private let m_onRoad: Bool;
+  private let m_lateWaits: Int32;
+  private let m_askTick: Int32;
   // Loot waiting for V to be near enough for Cyberbane to lay it.
   private let m_lootAt: Vector4;
   private let m_lootTier: Int32;
@@ -650,13 +654,27 @@ public class CCCity {
     return found;
   }
 
+  // A courier waits where it leaves from through the job's window, and Cyberbane is asked for its convoy once V is near
+  // (RunCourier): it sets off with V there to see it. Asked for with V's yes, it left on the hour with V still on the
+  // way, and within a minute of that the job was over (1.0.12). The pin has no end of its own: it goes with the job.
   private func StartCourier(game: GameInstance, book: ref<CCEventBook>) -> Bool {
-    if book.PointCount() < 2 {
+    if book.PointCount() < 2 || !CyberbaneAPI.FactionOn(CCSecurityFaction(book.Target())) {
       this.Finish(game, book, CCEndLost());
       return false;
     }
+    this.m_started = true;
+    this.m_convoy = 0;
+    this.m_onRoad = false;
+    this.m_lateWaits = 0;
+    this.m_askTick = 0;
+    this.m_pin = CyberbaneAPI.PinPlace(game, book.Kind() == CCJobFreight() ? n"CyberbaneCorpo-Pin-Freight" : n"CyberbaneCorpo-Pin-Courier",
+                                       book.Point(0), 0.0);
+    return true;
+  }
+
+  // V is near its start: Cyberbane's convoy, to set off on the hour, or now when the hour has come.
+  private func SendCourier(game: GameInstance, book: ref<CCEventBook>, now: Float) -> Bool {
     let target = book.Target();
-    let now = CCGameSeconds(game);
     let route: array<Vector4>;
     ArrayPush(route, book.Point(0));
     ArrayPush(route, book.Point(1));
@@ -673,22 +691,52 @@ public class CCCity {
     spec.rams = freight;
     spec.leadFlees = !freight;
     this.m_convoy = CyberbaneAPI.RequestConvoy(game, spec);
-    if this.m_convoy <= 0 {
-      CCLog.Info(s"Cyberbane would not take the courier: \(CyberbaneAPI.ConvoyWhyNot(game)).");
-      this.Finish(game, book, CCEndLost());
+    return this.m_convoy > 0;
+  }
+
+  // The window has closed on a courier that has not set off. V at its start is given longer, so skipping time there, or
+  // the street being held, does not cost V the job.
+  private func CourierOverdue(book: ref<CCEventBook>, now: Float, near: Bool) -> Bool {
+    if now <= book.Until() {
       return false;
     }
-    this.m_started = true;
-    this.m_pin = CyberbaneAPI.PinPlace(game, freight ? n"CyberbaneCorpo-Pin-Freight" : n"CyberbaneCorpo-Pin-Courier", book.Point(0), book.Until());
+    if near && this.m_lateWaits < CCConfig.CourierLateWaits() {
+      this.m_lateWaits += 1;
+      book.SetUntil(now + CCConfig.CourierLateSeconds());
+      return false;
+    }
     return true;
+  }
+
+  // Cyberbane's convoy is no longer at its start, and V never met it: back to waiting for V there.
+  private func CourierWaits(game: GameInstance) -> Void {
+    if CyberbaneAPI.ConvoyOutcome(game, this.m_convoy) == CBConvoyOutcomeRunning() {
+      CyberbaneAPI.ReleaseConvoy(game, this.m_convoy);
+    }
+    this.m_convoy = 0;
+    this.m_askTick = this.m_ticks + CCConfig.CourierAskAgainTicks();
   }
 
   private func RunCourier(game: GameInstance, book: ref<CCEventBook>, now: Float) -> Void {
     if !this.m_started {
-      // After a load: Cyberbane's convoy is gone. Not yet set off, ask again; under way, it is let go.
-      if now < book.From() {
-        this.StartCourier(game, book);
+      // After a load: Cyberbane's convoy is gone. One V was already fighting is let go; any other waits at its start.
+      if book.Engaged() || now > book.Until() {
+        this.Finish(game, book, CCEndLost());
       } else {
+        this.StartCourier(game, book);
+      }
+      return;
+    }
+    let near = Vector4.Distance(CCVPos(game), book.Point(0)) <= CCConfig.CourierAskReach();
+    if this.m_convoy <= 0 {
+      if this.CourierOverdue(book, now, near) {
+        this.Finish(game, book, CCEndLapsed());
+        return;
+      }
+      if near && this.m_ticks >= this.m_askTick && !this.SendCourier(game, book, now) {
+        CCLog.Info(s"Cyberbane would not take the courier: \(CyberbaneAPI.ConvoyWhyNot(game)).");
+        let cancelled = CCT(book.Kind() == CCJobFreight() ? n"CyberbaneCorpo-Freight-Cancelled" : n"CyberbaneCorpo-Courier-Cancelled");
+        this.core.Say(game, book.Offerer(), CCDeskLine(CCDeskClientRelations(), cancelled));
         this.Finish(game, book, CCEndLost());
       }
       return;
@@ -696,25 +744,22 @@ public class CCCity {
     let h = this.m_convoy;
     let state = CyberbaneAPI.ConvoyState(game, h);
     let outcome = CyberbaneAPI.ConvoyOutcome(game, h);
+    let where = CyberbaneAPI.ConvoyWhere(game, h);
     if state == CBConvoyContact() {
       book.SetEngaged();
     }
-    let where = CyberbaneAPI.ConvoyWhere(game, h);
-    // Not put down at its start: by now it is on paper somewhere Corpo never checked, so it is let go rather than have its
-    // cars appear there (1.0.1). V is told to meet it where it leaves. It stays on Cyberbane 2.9.1: on paper a convoy's
-    // height runs straight from point to point, so a walkway at that height halfway along could still pass the car-spot
-    // test.
-    // Only once it has left its start on paper: a convoy V waits at is held there by Cyberbane (2.9.8) until its cars can
-    // be put down. Let go a minute after it was due, it was gone while V stood at the marker ("not met at its start").
-    if outcome == CBConvoyOutcomeRunning() && state == CBConvoyPaper() && now > book.From() + CCConfig.ConvoyStartGrace()
-       && (book.PointCount() == 0 || Vector4.Distance(where, book.Point(0)) > CCConfig.ConvoyStartSlack()) {
-      CyberbaneAPI.ReleaseConvoy(game, h);
-      CCLog.Info("The convoy was not met at its start, so it was let go before Cyberbane could put it down elsewhere.");
-      this.Finish(game, book, CCEndLapsed());
+    if outcome == CBConvoyOutcomeBroken() {
+      this.QueueLoot(where, book.Kind() == CCJobFreight() ? CCConfig.FreightLootTier() : CCConfig.CourierLootTier());
+      this.Finish(game, book, CCEndKept());
       return;
     }
-    if outcome == CBConvoyOutcomeRunning() {
-      if this.m_pin > 0 && state >= CBConvoyBoarding() {
+    if outcome == CBConvoyOutcomeRunning() && state >= CBConvoyBoarding() {
+      // On the road: V has a fair time to catch it, however late in the window it set off.
+      if !this.m_onRoad {
+        this.m_onRoad = true;
+        book.SetUntil(MaxF(book.Until(), now + CCConfig.CourierChaseSeconds()));
+      }
+      if this.m_pin > 0 {
         CyberbaneAPI.MovePin(game, this.m_pin, where);
       }
       if now > book.Until() {
@@ -723,9 +768,17 @@ public class CCCity {
       }
       return;
     }
-    if outcome == CBConvoyOutcomeBroken() {
-      this.QueueLoot(where, book.Kind() == CCJobFreight() ? CCConfig.FreightLootTier() : CCConfig.CourierLootTier());
-      this.Finish(game, book, CCEndKept());
+    if !this.m_onRoad {
+      // Still on paper. On paper its height runs straight from point to point, so its cars could be put on a walkway
+      // halfway along: past the ground Corpo checked at its start (CCConvoyGround) it goes back there, and is asked for
+      // again while V is near.
+      if outcome != CBConvoyOutcomeRunning() || Vector4.Distance(where, book.Point(0)) > CCConfig.ConvoyStartSlack() {
+        this.CourierWaits(game);
+        return;
+      }
+      if this.CourierOverdue(book, now, near) {
+        this.Finish(game, book, CCEndLapsed());   // ReleaseWorld lets its convoy go
+      }
       return;
     }
     if outcome == CBConvoyOutcomeArrived() || outcome == CBConvoyOutcomeGotAway() {
@@ -805,23 +858,34 @@ public class CCCity {
     this.RunEvent(game, book, now);
   }
 
-  // After a load Cyberbane's event is gone: still to come, it is asked for again; otherwise it is let go.
+  // After a load Cyberbane's event is gone: until its hours are over it is asked for again, and again a little later when
+  // Cyberbane has another event on just then. One already under way starts afresh where it was.
   private func RunEvent(game: GameInstance, book: ref<CCEventBook>, now: Float) -> Void {
     if this.m_started {
       return;   // its handler says how it ends
     }
-    if now < book.From() && book.PointCount() > 0 {
+    if now < book.Until() && book.PointCount() > 0 {
+      if this.m_ticks < this.m_askTick {
+        return;
+      }
       let kind = book.Kind();
       let side = book.Offerer();
       this.ArmHandler(book);
-      if this.StartEvent(game, this.EventKindOf(kind), side, book.Point(0), book.From() - now, this.WindowOf(kind)) {
-        this.m_started = true;
-        // MADMAX keeps the road clear for a meeting it was told of this session.
-        if kind == CCJobMeeting() {
-          this.core.l3.Emit(game, n"Corpo/Meeting", CCCorpFaction(side), 1);
-        }
+      this.eventFrom = 0.0;
+      let window = this.WindowOf(kind) > 0.0 ? MaxF(MinF(this.WindowOf(kind), book.Until() - now), CCConfig.EventWindowLeast()) : 0.0;
+      if !this.StartEvent(game, this.EventKindOf(kind), side, book.Point(0), MaxF(book.From() - now, 0.0), window) {
+        this.m_askTick = this.m_ticks + CCConfig.EventAskAgainTicks();
         return;
       }
+      this.m_started = true;
+      if this.eventFrom > 0.0 {
+        book.SetFrom(this.eventFrom);
+      }
+      // MADMAX keeps the road clear for a meeting it was told of this session.
+      if kind == CCJobMeeting() {
+        this.core.l3.Emit(game, n"Corpo/Meeting", CCCorpFaction(side), 1);
+      }
+      return;
     }
     this.Finish(game, book, CCEndLost());
   }
@@ -1422,6 +1486,9 @@ public class CCCity {
     this.m_convoy = 0;
     this.m_pin = 0;
     this.m_started = false;
+    this.m_onRoad = false;
+    this.m_lateWaits = 0;
+    this.m_askTick = 0;
   }
 
   // ---- Loot ------------------------------------------------------------------------------------------------------

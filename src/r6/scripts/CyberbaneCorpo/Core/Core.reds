@@ -135,6 +135,7 @@ public class CCCore extends CCCoreBase {
   public let hub: ref<CCHub>;
   public let posts: ref<CCPosts>;
   public let asset: ref<CCAsset>;
+  public let hire: ref<CCHire>;
   public let answers: ref<CCAnswers>;
   private let m_listener: ref<CCListener>;
   private let m_actions: ref<CCHubActions>;
@@ -179,6 +180,8 @@ public class CCCore extends CCCoreBase {
       this.posts.core = this;
       this.asset = new CCAsset();
       this.asset.core = this;
+      this.hire = new CCHire();
+      this.hire.core = this;
     }
     this.RegisterCorps();
     this.RegisterLines(game);
@@ -191,6 +194,8 @@ public class CCCore extends CCCoreBase {
     this.hub.Start(game, this.m_actions);
     this.posts.Start(game);
     this.asset.Start(game);
+    this.hire.Start(game);
+    CCGuide(game, this.l3);
     this.m_wasOn = true;
     CCLog.Info(s"Corpo \(CCVersion()) started on Cyberbane's extension API level \(CyberbaneAPI.ApiLevel()) (built for \(CCApiLevelBuiltFor()))."
              + (this.l3.Present() ? "" : " Without level 3 (Cyberbane 2.8.1) the corporations send nobody of their own, put no price on V and run no programs."));
@@ -216,6 +221,7 @@ public class CCCore extends CCCoreBase {
         this.response.CallOff(game);
         this.posts.ReleaseWorld(game);
         this.asset.CallOff(game);
+        this.hire.CallOff(game);
         this.desks.DropQueue();
         CCLog.Info("Corpo is switched off: it keeps its books and does nothing until switched on again.");
       }
@@ -240,6 +246,7 @@ public class CCCore extends CCCoreBase {
     this.city.Tick(game, s, this.m_ticks);
     this.posts.Tick(game, this.m_ticks);
     this.asset.Tick(game, this.m_ticks);
+    this.hire.Tick(game, this.m_ticks);
     if this.m_ticks % CCConfig.WatchEveryTicks() == 0 {
       this.l3.RegisterTitles(game);   // once a launch; again only while the game's text was not there yet
       this.hub.Refresh(game);
@@ -352,6 +359,9 @@ public class CCCore extends CCCoreBase {
     this.response.ReleaseWorld(game);
     this.posts.ReleaseWorld(game);
     this.asset.ReleaseWorld(game);
+    this.hire.ReleaseWorld(game);
+    let service = CCServiceBook.Get(game);
+    if IsDefined(service) { service.Clear(); }
     let asset = CCAssetBook.Get(game);
     if IsDefined(asset) { asset.Clear(); }
     let ground = CCGroundBook.Get(game);

@@ -30,6 +30,8 @@ public class CCSiteCorp {
   public let ladderNote: String;
   public let next: String;
   public let directive: String;
+  // Under the button to put money into it: how often, and what it does.
+  public let investNote: String;
 }
 
 public class CCSiteData {
@@ -43,7 +45,7 @@ public class CCSiteData {
   public let ncx: Bool;
 }
 
-// Every service a page lists: the site has room for them all (the Hub's card takes three).
+// Every service a page lists: the site has room for them all (the Hub's card shows a few at a time).
 public func CCSiteMostActs() -> Int32 = 16
 
 // The site's addresses, in the game's own style.
@@ -111,24 +113,77 @@ public func CCNcseAddress() -> String = "NETdir://ncse.exchange"
 // Night City Exchange's, the same way (its site's address).
 public func CCNcxAddress() -> String = "NETdir://ncx.exchange"
 
-// A text split into lines of at most `width` characters at spaces: the page's text is placed by hand, so it is wrapped
-// by hand too.
+// How wide a text is drawn, in Latin letters: a Chinese, Japanese or Korean letter (three bytes or more in the game's
+// text) takes two, any other one. The game's own string length counts bytes.
+public func CCTextWidth(text: String) -> Int32 {
+  let letters = UTF8StrLen(text);
+  if letters == StrLen(text) {
+    return letters;
+  }
+  let wide = 0;
+  let i = 0;
+  while i < letters {
+    if StrLen(UTF8StrMid(text, i, 1)) > 2 {
+      wide += 1;
+    }
+    i += 1;
+  }
+  return letters + wide;
+}
+
+// A text split into lines at most `width` Latin letters wide: the page's text is placed by hand, so it is wrapped by hand
+// too. At spaces, and a word too long for a line of its own (Chinese is written without spaces) at a letter.
 public func CCWrap(text: String, width: Int32) -> array<String> {
   let out: array<String>;
   let words = StrSplit(text, " ");
   let line = "";
   for w in words {
-    if StrLen(line) > 0 && StrLen(line) + 1 + StrLen(w) > width {
-      ArrayPush(out, line);
-      line = w;
+    let gap = StrLen(line) > 0 ? 1 : 0;
+    if CCTextWidth(line) + gap + CCTextWidth(w) <= width {
+      line = gap > 0 ? line + " " + w : w;
     } else {
-      line = StrLen(line) > 0 ? line + " " + w : w;
+      if CCTextWidth(w) <= width {
+        if gap > 0 {
+          ArrayPush(out, line);
+        }
+        line = w;
+      } else {
+        line = CCWrapLetters(out, gap > 0 ? line + " " : "", w, width);
+      }
     }
   }
   if StrLen(line) > 0 {
     ArrayPush(out, line);
   }
   return out;
+}
+
+// One long word laid on from `line`, letter by letter; full lines go to `lines`, what is left is handed back. A line never
+// starts with a full stop, a comma or a closing bracket.
+public func CCWrapLetters(out lines: array<String>, line: String, word: String, width: Int32) -> String {
+  let at = line;
+  let wide = CCTextWidth(line);
+  let n = UTF8StrLen(word);
+  let i = 0;
+  while i < n {
+    let letter = UTF8StrMid(word, i, 1);
+    let w = StrLen(letter) > 2 ? 2 : 1;
+    if wide + w > width && !CCClosingMark(letter) {
+      ArrayPush(lines, at);
+      at = "";
+      wide = 0;
+    }
+    at += letter;
+    wide += w;
+    i += 1;
+  }
+  return at;
+}
+
+public func CCClosingMark(letter: String) -> Bool {
+  let marks = [",", ".", "!", "?", ";", ":", ")", "\u{ff0c}", "\u{3002}", "\u{ff01}", "\u{ff1f}", "\u{ff1b}", "\u{ff1a}", "\u{ff09}",
+               "\u{3001}", "\u{300d}", "\u{300f}", "\u{201d}"];
+  return ArrayContains(marks, letter);
 }
 
 // Each corporation's colour on its portal: Arasaka's red, Militech's olive, Kang Tao's gold, Biotechnica's green and

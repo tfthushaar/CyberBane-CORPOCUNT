@@ -63,6 +63,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.DefineAsset();
     this.DefinePosts();
     this.DefineGround();
+    this.DefineHire();
+    this.DefineGuide();
     this.DefineSettings();
   }
 
@@ -680,6 +682,11 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     // {0} the hour; {0} and {1} the window
     this.Text("CyberbaneCorpo-Contract-OnIntel", "Contract's yours. The package says they arrive at {0}. It's pinned.");
     this.Text("CyberbaneCorpo-Contract-OnBlind", "Contract's yours. Some time between {0} and {1}. Lean on their people if you want the hour. It's pinned.");
+    // V is at the contract's place before the target. {0} the hour they arrive.
+    this.Text("CyberbaneCorpo-Contract-EarlyIntel", "You're early. The package says {0}. Nobody's there until then.");
+    this.Text("CyberbaneCorpo-Contract-EarlyBlind", "You're early. Nobody's there yet. Stay close, they won't be long.");
+    // The target is due, V is there, and the street is too busy or too open to bring them in.
+    this.Text("CyberbaneCorpo-Contract-Stalled", "They're close, and something is keeping them off that street. Step back out of the way and give it a minute.");
     this.Text("CyberbaneCorpo-Contract-ProxyOn", "Done. The contract will reach you the usual way.");
     this.Text("CyberbaneCorpo-Contract-ProxyNone", "The usual channels are busy. Another time.");
     // Endings. {0} eddies paid, {1} the client
@@ -832,6 +839,56 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Meeting-Spared", "The {0} executive you let walk has a new name on the street: {1}. They remember you.");
   }
 
+  // Money put into a corporation, and security contracts: a corporation's own people for hire into V's crew.
+  private func DefineHire() -> Void {
+    // The buttons on a corporation's card and on Partner Net. {0} eddies
+    this.Text("CyberbaneCorpo-Hub-ActInvest", "Invest in us ({0} eddies)");
+    // {0} eddies, for each person V hires
+    this.Text("CyberbaneCorpo-Hub-ActHire", "Hire from our security ({0} eddies each)");
+    // The last button when there are more services than the card has room for. {0} which few, {1} of how many
+    this.Text("CyberbaneCorpo-Hub-ActMore", "More services ({0} of {1})");
+    // {0} eddies, {1} the corporation
+    this.Text("CyberbaneCorpo-Invest-Done", "We have received your investment of {0} eddies. {1} remembers who believes in it.");
+    this.Text("CyberbaneCorpo-Invest-Refunded", "We are unable to accept investments at this time. Your payment has been returned.");
+    // On Partner Net, under the button. {0} eddies, {1} the corporation
+    this.Text("CyberbaneCorpo-Site-InvestNote", "Private investments of {0} eddies are accepted once a day from anyone {1} is not in dispute with. Each one improves how we see you.");
+    // {0} eddies, {1} the corporation
+    this.Text("CyberbaneCorpo-File-Invested", "You have invested {0} eddies in {1}.");
+    // {0} until when
+    this.Text("CyberbaneCorpo-File-Hire", "Security contract open: their people are waiting for you at the pin until {0}.");
+    // {0} how many people, {1} the place, {2} until when, {3} eddies for each one
+    this.Text("CyberbaneCorpo-Hire-Ordered", "Your security contract is approved. {0} of our people will be waiting at {1} until {2}. Speak to the one you want: {3} eddies each, paid on the spot.");
+    // {0} why nobody can join, as a sentence of its own ("Your crew's full.")
+    this.Text("CyberbaneCorpo-Hire-NoRoom", "We could not place anyone with you. {0}");
+    this.Text("CyberbaneCorpo-Hire-NoPlace", "We have no suitable meeting point near you. Please ask again from another part of the city.");
+    this.Text("CyberbaneCorpo-Hire-Lapsed", "Our people have returned to their posts. Please contact us again if you still require staff.");
+    this.Text("CyberbaneCorpo-Hire-Done", "Your security contract is complete. The staff you hired are off our payroll as of today.");
+    this.Text("CyberbaneCorpo-Hire-Cancelled", "Your security contract has been cancelled.");
+    this.Text("CyberbaneCorpo-Hire-Broken", "You were sent our people in good faith. Your security contract is void, and this has been noted.");
+    this.Text("CyberbaneCorpo-Hire-Refunded", "The transfer could not be completed. Your payment has been returned.");
+    this.Text("CyberbaneCorpo-Pin-Hire", "Security contract");
+    this.Text("CyberbaneCorpo-Pin-HireLine", "Talk to the one you want on your crew.");
+    // Street talk with one of them: V's lines, and what they answer.
+    this.Text("CyberbaneCorpo-Talk-Hire", "What would it take to get you on my crew?");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Talk-HirePrice", "{0} eddies, up front. I know what I'm worth.");
+    this.Text("CyberbaneCorpo-Talk-HireDeal", "Deal. You work for me now.");
+    this.Text("CyberbaneCorpo-Talk-HireTaken", "Then I'm done here. Let me hand in my badge. Call when you need me.");
+    // {0} eddies
+    this.Text("CyberbaneCorpo-Talk-HireShort", "You don't have it. Come back with {0} eddies.");
+    this.Text("CyberbaneCorpo-Talk-HireNoRoom", "Word is you've got no room on your crew. Sort that out first.");
+    this.Text("CyberbaneCorpo-History-Invested-Arasaka", "You put money into Arasaka.");
+    this.Text("CyberbaneCorpo-History-Invested-Militech", "You put money into Militech.");
+    this.Text("CyberbaneCorpo-History-Invested-KangTao", "You put money into Kang Tao.");
+    this.Text("CyberbaneCorpo-History-Invested-Biotechnica", "You put money into Biotechnica.");
+    this.Text("CyberbaneCorpo-History-Invested-Petrochem", "You put money into Petrochem.");
+    this.Text("CyberbaneCorpo-History-Hired-Arasaka", "You hired one of Arasaka's security staff into your crew.");
+    this.Text("CyberbaneCorpo-History-Hired-Militech", "You hired one of Militech's security staff into your crew.");
+    this.Text("CyberbaneCorpo-History-Hired-KangTao", "You hired one of Kang Tao's security staff into your crew.");
+    this.Text("CyberbaneCorpo-History-Hired-Biotechnica", "You hired one of Biotechnica's security staff into your crew.");
+    this.Text("CyberbaneCorpo-History-Hired-Petrochem", "You hired one of Petrochem's security staff into your crew.");
+  }
+
   private func DefineSettings() -> Void {
     this.Text("CyberbaneCorpo-Settings-Category-General", "General");
     this.Text("CyberbaneCorpo-Settings-Category-Ledger", "The files");
@@ -888,5 +945,50 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Settings-Couriers-Desc", "A corporation pays you to stop a rival's courier on its way across the city. Be where it leaves from when it leaves; stop it, and what it carried is on the ground.");
     this.Text("CyberbaneCorpo-Settings-Takeovers", "Hostile takeovers");
     this.Text("CyberbaneCorpo-Settings-Takeovers-Desc", "Two corporations' security fight over a site near you, whether you come or not. The side that texted you stands with you; help it hold the site and it thinks better of you.");
+  }
+
+  // The guide on Cyberbane's Hub (Cyberbane 3.0.9): this mod's chapter, then its pages. A page has a name for the list, a
+  // short opening text (-Text), and up to four parts (-How, -Do, -Tips, -Settings), which Cyberbane shows under its own
+  // headings in that order. A part is a list of points, one to a line: keep every \n between them. Words in quotes are a
+  // button, screen or setting, so give them the words you gave those. A page longer than the English is drawn a little
+  // smaller to fit.
+  private func DefineGuide() -> Void {
+    this.Text("CyberbaneCorpo-Guide-Chapter", "The corporations");
+    this.Text("CyberbaneCorpo-Guide-File", "The file they keep");
+    this.Text("CyberbaneCorpo-Guide-File-Text", "Five corporations keep a file on what you've cost them.");
+    this.Text("CyberbaneCorpo-Guide-File-How", "They are Arasaka, Militech, Kang Tao, Biotechnica and Petrochem.\nKill their staff, stop their couriers or take their sites, and it grows.\nStay out of their way and it fades, faster while you lie low at home.\nAs it grows it passes from Client Relations to Legal, Asset Recovery and Special Projects, and each desk writes to you itself.\nLegal puts a price on you, and City Center's shops charge you more.\nAt Liability they send their own security, at Termination Special Projects, and at Black budget something heavy.\nBeat enough of their teams and an executive offers a settlement.\nYour files are on the Gangs screen, or on Partner Net with the Browser Extension Framework.");
+    this.Text("CyberbaneCorpo-Guide-File-Settings", "\"How fast files fade\" sets how quickly a file shrinks.\n\"Biotechnica and Petrochem\" off leaves the smaller two out.");
+    this.Text("CyberbaneCorpo-Guide-Desks", "Calling their desks");
+    this.Text("CyberbaneCorpo-Guide-Desks-Text", "Every corporation has a line on your phone, answered by its own desk.");
+    this.Text("CyberbaneCorpo-Guide-Desks-How", "A corporation gives you its partner code once you're Friendly.\nLean hard on one of its guards and they give it up too.\nReport a competitor and the gang giving you the most trouble keeps its distance for a few days.");
+    this.Text("CyberbaneCorpo-Guide-Desks-Do", "Write to a corporation, or use the buttons on its file.\nPress \"Settle the account\" to bring your file down a step.\nWith a partner code you can press \"Request work\", buy a \"Risk briefing\" on who is after you, or \"Report a competitor\".\n\"More services\" shows the buttons that don't fit.");
+    this.Text("CyberbaneCorpo-Guide-Desks-Settings", "\"Texts from the corporations\" off keeps them quiet until you ask.");
+    this.Text("CyberbaneCorpo-Guide-Invest", "Investing and hired guards");
+    this.Text("CyberbaneCorpo-Guide-Invest-Text", "You can buy your way into a corporation's good books, and some of them hire out their security.");
+    this.Text("CyberbaneCorpo-Guide-Invest-How", "Each corporation takes one investment a day.\nA guard costs 10,000 eddies. An ally pays less and gets better people.\nYou need room in your crew. The ones you don't take go back to work, and you can order again a day later.");
+    this.Text("CyberbaneCorpo-Guide-Invest-Do", "Press \"Invest in us\" on the file of a corporation that is neutral with you or better. It costs 10,000 eddies and they think better of you for it.\nOnce Arasaka, Militech or Kang Tao counts you as a friend, press \"Hire from our security\" on its file.\nThree of their people then wait for you somewhere in the city for a few hours, and the place goes on your map.\nWalk up, talk to the one you want and pay them there. They join your crew already knowing how to fight.");
+    this.Text("CyberbaneCorpo-Guide-Ground", "Corporate ground");
+    this.Text("CyberbaneCorpo-Guide-Ground-Text", "City Center is theirs. No gang and no crew can take it.");
+    this.Text("CyberbaneCorpo-Guide-Ground-How", "Their guards stand at Corpo Plaza, Downtown, the Arasaka Waterfront, the Arroyo warehouse and the Charter Hill power plant.\nOnce you're a Liability to them, those guards are a checkpoint.\nKill people on their ground and a cleanup crew comes for you, whatever your file says.\nIf your crew holds Watson, Santo Domingo or Westbrook, expect an audit. Their security comes to sweep your corners.");
+    this.Text("CyberbaneCorpo-Guide-Ground-Do", "Talk to their guards like anybody else. If you intern for their company, take a Mandated Break with them and hear what they know.\nAt a checkpoint, go round, pay the inspection fee, walk through and be reported, or go through them.\nStop an audit, or your crew pays a fine.");
+    this.Text("CyberbaneCorpo-Guide-Ground-Settings", "\"Checkpoints\" and \"Audits of your crew\" each switch one off.");
+    this.Text("CyberbaneCorpo-Guide-Payroll", "On the payroll");
+    this.Text("CyberbaneCorpo-Guide-Payroll-Text", "The corporations hire people like you, and the offers come as texts.");
+    this.Text("CyberbaneCorpo-Guide-Payroll-How", "The Temporary Internship Program is seven days with one corporation, paid at the end, and an officer guards you.\nThe Retainer is a week on call for a corporation that counts you as an ally, paid up front. Answer when they call.\nQuit early and an exit interview team visits you the next day.\nOther work comes in between: a competitor's courier or freight to stop, a hostile takeover, a whistleblower's files or a black site.");
+    this.Text("CyberbaneCorpo-Guide-Payroll-Do", "Answer the text, or accept the offer on the corporation's file.\nEvery job has a place on your map and a time. If you're late, they wait a while.");
+    this.Text("CyberbaneCorpo-Guide-Payroll-Settings", "\"The Internship and the Retainer\" switches those off, and \"How often city events come\" sets the pace for the rest.");
+    this.Text("CyberbaneCorpo-Guide-Asset", "The Asset");
+    this.Text("CyberbaneCorpo-Guide-Asset-Text", "Bianca V also offers contracts of another kind: a target, their guards, a place, a time, and terms.");
+    this.Text("CyberbaneCorpo-Guide-Asset-How", "The terms are what you're paid for, so read them.\nA Quiet One wants nobody to see it. A Message wants everybody to. An Accident has to look like one.\nA Lift wants the target down but breathing, and walked to the client's car. A Sweep wants nobody left standing.\nClean work pays in full and Bianca remembers. Messy work pays half.");
+    this.Text("CyberbaneCorpo-Guide-Asset-Do", "Take the intel package and you know what hour the target shows up.\nWithout it, lean on their people, stand near them and listen, or scan them until somebody gives it away.\nThen wait out of sight, or skip the time.\nYour crew can also take a contract off your hands.");
+    this.Text("CyberbaneCorpo-Guide-Asset-Settings", "\"The Asset: contracts from Bianca V\" turns her contracts off.");
+    this.Text("CyberbaneCorpo-Guide-Burned", "When a contract goes bad");
+    this.Text("CyberbaneCorpo-Guide-Burned-Text", "Not every contract ends the way the client wanted.");
+    this.Text("CyberbaneCorpo-Guide-Burned-How", "A target who gets away becomes one of your Rivals. They're still wanted at half the fee, and may dig in at a black site.\nEvery contract kill costs you with the corporation that lost somebody, for a few days.\nA Message can bring that corporation's own Asset after you, somebody like you paid to stop you.\nGo messy too often, or kill your client's own people, and the client burns you. That means no work for a week, a price on your head and their Asset on your trail.\nThe corporations also try to hire your best people away. If Bianca trusts you enough, you hear about it a day early.");
+    this.Text("CyberbaneCorpo-Guide-Burned-Do", "Once you're burned, press \"Pay to be forgotten\", or put the Asset down.");
+    this.Text("CyberbaneCorpo-Guide-Mods", "Stock and Partner Net");
+    this.Text("CyberbaneCorpo-Guide-Mods-Text", "Corpo does more when a few other mods are installed.");
+    this.Text("CyberbaneCorpo-Guide-Mods-How", "With the Browser Extension Framework, every computer's browser has Partner Net, with your files, every service as a button, careers, investor relations and your contracts.\nWith NCSE or Night City Exchange, the stock you hold counts. A little makes your file grow slower, and more brings a partner code and no price on your head.\nHigher up there's a seat on the board, and at the top you can press \"Board directive: close my file\".\nWith Arasaka Office Job, while you work at Arasaka they treat you as one of their own and send nobody after you.");
+    this.Text("CyberbaneCorpo-Guide-Mods-Settings", "\"Your File on the Hub as well\" keeps your files on the Hub when Partner Net has them.\n\"Stock in the corporations\" turns the stock part off.");
   }
 }

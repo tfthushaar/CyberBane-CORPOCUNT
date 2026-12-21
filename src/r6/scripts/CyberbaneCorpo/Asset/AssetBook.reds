@@ -176,6 +176,9 @@ public class CCAssetBook extends ScriptableSystem {
     this.m_until += by;
     this.m_arrive += by;
   }
+  // They come now, and the hours stay open until `t` (Asset.reds, Await).
+  public func SetArrive(t: Float) -> Void { this.m_arrive = t; }
+  public func HoldOpen(t: Float) -> Void { this.m_until = t; }
   public func Pay() -> Int32 { return this.m_pay; }
   public func NextAt() -> Float { return this.m_nextAt; }
   public func SetNextAt(t: Float) -> Void { this.m_nextAt = t; }

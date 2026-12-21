@@ -35,6 +35,10 @@ public func CCActMeetAccept() -> Int32 = 11
 public func CCActMeetRefuse() -> Int32 = 12
 // The Asset's buttons are 13 to 18 (Asset/Asset.reds).
 public func CCActReport() -> Int32 = 19
+public func CCActInvest() -> Int32 = 20
+public func CCActHire() -> Int32 = 21
+// The Hub card's last button when there are more services than it has room for: the next few.
+public func CCActMore() -> Int32 = 22
 
 @if(ModuleExists("Cyberbane.Api2"))
 public class CCDesks {
@@ -49,12 +53,15 @@ public class CCDesks {
   private let m_reportAsked: array<Bool>;
   // Buttons pressed on the site, waiting for the tick: corporation times 100 plus the service.
   private let m_queued: array<Int32>;
+  // Per corporation: which few of its services its card on the Hub shows.
+  private let m_cardPage: array<Int32>;
 
   public func Reset() -> Void {
     ArrayClear(this.m_menus);
     ArrayClear(this.m_briefs);
     ArrayClear(this.m_briefAsked);
     ArrayClear(this.m_reportAsked);
+    ArrayClear(this.m_cardPage);
   }
 
   private func Ensure() -> Void {
@@ -69,6 +76,9 @@ public class CCDesks {
     }
     while ArraySize(this.m_reportAsked) < CCCorpCount() {
       ArrayPush(this.m_reportAsked, false);
+    }
+    while ArraySize(this.m_cardPage) < CCCorpCount() {
+      ArrayPush(this.m_cardPage, 0);
     }
   }
 
@@ -359,6 +369,38 @@ public class CCDesks {
     CCLog.Info(s"\(NameToString(CCCorpFaction(corp))) leaned on \(NameToString(gang)) for V.");
   }
 
+  // ---- Money put into the corporation ---------------------------------------------------------------------------
+
+  // Anybody the corporation isn't against may put money into it, once a day: it thinks a little better of them for it. Not
+  // while standing is frozen or set by hand, which would take the money and change nothing.
+  public func InvestAllowed(game: GameInstance, corp: Int32) -> Bool {
+    let c = this.core;
+    let book = CCServiceBook.Get(game);
+    return IsDefined(book) && c.CorpOn(game, corp) && c.Posture(game, corp) <= 2 && !c.l3.Frozen() && !CCStanceByHand(CCCorpFaction(corp))
+        && c.Earned(game, corp) < CCConfig.StandingMax() && !book.InvestedOn(corp, CCGameDay(CCGameSeconds(game)));
+  }
+
+  private func Invest(game: GameInstance, corp: Int32) -> Void {
+    let c = this.core;
+    let book = CCServiceBook.Get(game);
+    let price = CCConfig.InvestPrice();
+    if !this.InvestAllowed(game, corp) {
+      return;
+    }
+    if !c.l3.ChargeV(game, price) {
+      c.Say(game, corp, CCDeskLine(CCDeskAccounting(), CCTf(n"CyberbaneCorpo-Settle-Short", [CCMoney(price)])));
+      return;
+    }
+    if !CyberbaneAPI.AdjustStanding(game, CCCorpFaction(corp), CCConfig.InvestStanding(), CCKeyFor("CyberbaneCorpo-History-Invested", corp)) {
+      this.Refund(game, corp, price, CCDeskInvestorRelations(), n"CyberbaneCorpo-Invest-Refunded");
+      return;
+    }
+    book.Invest(corp, CCGameDay(CCGameSeconds(game)), price);
+    c.Say(game, corp, CCDeskLine(CCDeskInvestorRelations(), CCTf(n"CyberbaneCorpo-Invest-Done", [CCMoney(price), CCCorpName(corp)])));
+    c.hub.Refresh(game);
+    CCLog.Info(s"V put \(price) into \(NameToString(CCCorpFaction(corp))).");
+  }
+
   // A price Cyberbane took for something already done some other way, paid back with the desk's word for it.
   private func Refund(game: GameInstance, corp: Int32, price: Int32, desk: Int32, key: CName) -> Void {
     CCPay(game, price);
@@ -469,8 +511,8 @@ public class CCDesks {
   // ---- The same services from the Hub ------------------------------------------------------------------------------
 
   // The services a corporation offers V now, labelled with what they do and cost, and what each one does, in step, the
-  // most pressing first: a meeting's offer, a program's, the files, the board, then the desk. `cap`: the Hub's card takes
-  // three at most (its rule); the Partner Net site takes them all.
+  // most pressing first: a meeting's offer, a program's, the files, the board, then the desk. The Partner Net site shows
+  // them all, the Hub's card a few at a time (CardActs).
   public func HubActions(game: GameInstance, corp: Int32, cap: Int32, out labels: array<String>, out acts: array<Int32>) -> Void {
     let c = this.core;
     ArrayClear(labels);
@@ -520,16 +562,53 @@ public class CCDesks {
     if this.SettleAllowed(game, corp) {
       this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActSettle", [CCMoney(this.SettlePrice(game, corp))]), CCActSettle());
     }
+    if this.HasCode(game, corp) && c.WillWork(game, corp) {
+      this.AddAct(cap, labels, acts, CCT(n"CyberbaneCorpo-Hub-ActWork"), CCActWork());
+    }
+    if c.hire.Offered(game, corp) {
+      this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActHire", [CCMoney(CCConfig.HirePrice(c.hire.Allied(game, corp)))]), CCActHire());
+    }
+    if this.InvestAllowed(game, corp) {
+      this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActInvest", [CCMoney(CCConfig.InvestPrice())]), CCActInvest());
+    }
     if this.HasCode(game, corp) {
-      if c.WillWork(game, corp) {
-        this.AddAct(cap, labels, acts, CCT(n"CyberbaneCorpo-Hub-ActWork"), CCActWork());
-      }
       let competitor = this.Competitor(game, corp);
       if IsNameValid(competitor) {
         this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActReport", [CyberbaneAPI.FactionLabel(competitor), CCMoney(CCConfig.ReportPrice())]),
                     CCActReport());
       }
       this.AddAct(cap, labels, acts, CCTf(n"CyberbaneCorpo-Hub-ActBrief", [CCMoney(CCConfig.BriefingPrice())]), CCActBrief());
+    }
+  }
+
+  // What the corporation's card on the Hub shows of them: all, or a few at a time with the last button for the next few.
+  // Only the first three were ever on the card, and the rest were nowhere to be found without Partner Net.
+  public func CardActs(game: GameInstance, corp: Int32, out labels: array<String>, out acts: array<Int32>) -> Void {
+    let allLabels: array<String>;
+    let allActs: array<Int32>;
+    this.HubActions(game, corp, CCSiteMostActs(), allLabels, allActs);
+    ArrayClear(labels);
+    ArrayClear(acts);
+    this.Ensure();
+    if corp < 0 || corp >= ArraySize(this.m_cardPage) {
+      return;
+    }
+    let n = Min(ArraySize(allLabels), ArraySize(allActs));
+    let most = this.core.l3.CardActions();
+    let shown = n > most ? most - 1 : most;
+    let pages = Max((n + shown - 1) / shown, 1);
+    if this.m_cardPage[corp] >= pages {
+      this.m_cardPage[corp] = 0;
+    }
+    let i = this.m_cardPage[corp] * shown;
+    while i < n && ArraySize(acts) < shown {
+      ArrayPush(labels, allLabels[i]);
+      ArrayPush(acts, allActs[i]);
+      i += 1;
+    }
+    if pages > 1 {
+      ArrayPush(labels, CCTf(n"CyberbaneCorpo-Hub-ActMore", [IntToString(this.m_cardPage[corp] + 1), IntToString(pages)]));
+      ArrayPush(acts, CCActMore());
     }
   }
 
@@ -550,7 +629,7 @@ public class CCDesks {
     }
     let labels: array<String>;
     let acts: array<Int32>;
-    this.HubActions(game, corp, 3, labels, acts);
+    this.CardActs(game, corp, labels, acts);
     if action >= 0 && action < ArraySize(acts) {
       this.Do(game, corp, acts[action]);
     }
@@ -596,6 +675,21 @@ public class CCDesks {
   // What a service does, wherever it was asked for.
   public func Do(game: GameInstance, corp: Int32, act: Int32) -> Void {
     let c = this.core;
+    if act == CCActMore() {
+      this.Ensure();
+      this.m_cardPage[corp] += 1;   // CardActs goes back to the first few after the last
+      c.hub.Refresh(game);
+      return;
+    }
+    if act == CCActInvest() {
+      this.Invest(game, corp);
+      return;
+    }
+    if act == CCActHire() {
+      c.hire.Order(game, corp);
+      c.hub.Refresh(game);
+      return;
+    }
     if act >= CCActContractIntel() && act <= CCActCounter() {
       c.asset.Act(game, corp, act);
       c.hub.Refresh(game);

@@ -8,6 +8,9 @@ Exits 1 on any problem, so build.ps1 and validate.ps1 stop on it.
   - CCKeyFor("Prefix", corp) builds Prefix-<Corporation> at run time: every corporation's suffix (CCCorpSuffix in
     Data/Corps.reds) must have a line under that prefix.
   - CCTf(n"Key", [a, b]) fills two slots, so the English must use {0} and {1} and nothing higher.
+  - A guide page (Hub/Guide.reds) fits Cyberbane's Hub in English with room for longer languages: twenty lines of seventy
+    letters with its parts, which Cyberbane finds by the page's key with -How, -Do, -Tips or -Settings after it. A part
+    counts as named when its page is, and a part with no page is a problem.
 Lines no code names are listed at the end, for a look: a forgotten line is clutter, never an error.
 """
 import pathlib
@@ -24,6 +27,8 @@ LITERAL = re.compile(r'n?"(CyberbaneCorpo-[A-Za-z0-9-]+)"')
 KEYFOR = re.compile(r'CCKeyFor\(\s*"(CyberbaneCorpo-[A-Za-z0-9-]+)"')
 FILLED = re.compile(r'CCTf\(\s*n"(CyberbaneCorpo-[A-Za-z0-9-]+)"\s*,\s*\[')
 SLOT = re.compile(r"\{(\d+)\}")
+GUIDE_PART = re.compile(r"(CyberbaneCorpo-Guide-.+)-(?:How|Do|Tips|Settings)$")
+GUIDE_LINES, GUIDE_WIDTH = 20, 70   # Cyberbane's room for a page (its tools/check_loc.py)
 
 
 def without_comments(text: str) -> str:
@@ -87,6 +92,27 @@ def corp_suffixes() -> list:
     return [s for s in re.findall(r'case \d+: return "([A-Za-z]+)";', body.group(1))]
 
 
+def guide_lines(english: dict, page: str) -> int:
+    """Lines a guide page takes on Cyberbane's Hub: its opening text, then each part's heading and a line a point, wrapped
+    at words the way the Hub wraps them."""
+    lines = [english.get(page + "-Text", "")]
+    for part in ("How", "Do", "Tips", "Settings"):
+        points = [p for p in english.get(f"{page}-{part}", "").split("\\n") if p]
+        if points:
+            lines += ["", "HEADING"] + ["- " + p for p in points]
+    total = 0
+    for line in lines:
+        total += 1
+        run = 0
+        for word in line.replace('\\"', '"').split(" "):
+            need = len(word) if run == 0 else run + 1 + len(word)
+            if need > GUIDE_WIDTH:
+                total += 1
+                need = len(word)
+            run = need
+    return total
+
+
 def main() -> int:
     problems = 0
     english = {}
@@ -134,6 +160,19 @@ def main() -> int:
             wanted = max(used) + 1 if used else 0
             if wanted != filled:
                 print(f"SLOTS    {key}: the code fills {filled}, the English uses {wanted}  ({where})")
+                problems += 1
+
+    for key in english:
+        part = GUIDE_PART.match(key)
+        if part and part.group(1) in named:
+            named.add(key)
+        elif part:
+            print(f"NO PAGE  {key}: no page {part.group(1)} is added to the guide")
+            problems += 1
+        if key.startswith("CyberbaneCorpo-Guide-") and key.endswith("-Text"):
+            n = guide_lines(english, key[:-5])
+            if n > GUIDE_LINES:
+                print(f"LONG     {key[:-5]}: {n} lines on the Hub with its parts, over {GUIDE_LINES}")
                 problems += 1
 
     unused = sorted(k for k in english if k not in named)

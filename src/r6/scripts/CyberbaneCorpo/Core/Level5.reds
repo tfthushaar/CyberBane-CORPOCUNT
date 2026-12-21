@@ -43,32 +43,47 @@ public class CCLevel5 extends CCLevel3 {
     }
   }
 
-  // With anybody (n""): the listener knows a post's people by their bodies, counted on the tick.
-  public func Topic(game: GameInstance, lineKey: CName, token: Int32, posts: ref<IScriptable>) -> Bool {
-    let target = posts as CCPosts;
-    if !IsDefined(target) {
+  // With anybody (n""): the listener knows a post's or a security contract's people by their bodies, counted on the tick.
+  public func Topic(game: GameInstance, lineKey: CName, token: Int32, owner: ref<IScriptable>) -> Bool {
+    let posts = owner as CCPosts;
+    let hire = owner as CCHire;
+    if !IsDefined(posts) && !IsDefined(hire) {
       return false;
     }
     if !IsDefined(this.m_talk) {
       this.m_talk = new CCTalk();
     }
-    this.m_talk.posts = target;
+    if IsDefined(posts) {
+      this.m_talk.posts = posts;
+    } else {
+      this.m_talk.hire = hire;
+    }
     return CyberbaneAPI.AddTalkTopic(game, n"", lineKey, token, this.m_talk);
   }
 }
 
-// Corpo's lines in street talk. Both calls come while the talk is on screen: they read what the posts worked out on the
-// last tick and write down what was said, and the posts act on it on the next tick (Posts/Posts.reds).
+// Corpo's lines in street talk, a corporate post's (Posts/Posts.reds) and a security contract's (Hire/Hire.reds). Both
+// calls come while the talk is on screen: they read what the owner worked out on the last tick and write down what was said,
+// and the owner acts on it on the next tick.
 @if(ModuleExists("Cyberbane.Api5"))
 public class CCTalk extends CBTalkTopicListener {
   public let posts: wref<CCPosts>;
+  public let hire: wref<CCHire>;
 
   public func TopicShown(game: GameInstance, faction: CName, token: Int32, speaker: EntityID) -> Bool {
+    if CCTopicIsHire(token) {
+      let h = this.hire;
+      return IsDefined(h) && h.Shown(token, speaker);
+    }
     let p = this.posts;
     return IsDefined(p) && p.Shown(token, speaker);
   }
 
   public func OnTopic(game: GameInstance, faction: CName, token: Int32, speaker: EntityID) -> String {
+    if CCTopicIsHire(token) {
+      let h = this.hire;
+      return IsDefined(h) ? h.Said(token, speaker) : "";
+    }
     let p = this.posts;
     return IsDefined(p) ? p.Said(token, speaker) : "";
   }

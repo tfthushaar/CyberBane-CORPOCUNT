@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.11-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.12-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -61,6 +61,14 @@ Biotechnica Grower Services and Petrochem Partner Desk. Settle your account to b
 corporation's **partner code**, ask for work, buy a risk briefing on who is after you, or **report a competitor**: pay
 the corporation to have a word with the gang giving you the most trouble, and it keeps its distance for a few days. A corporation gives you its code
 once it counts you as a friend, or a guard gives it up if you squeeze hard enough.
+
+- **Invest in them:** a corporation that's neutral with you or better takes 10,000 eddies and thinks better of you for it,
+  once a day each.
+- **Hire their security:** Arasaka, Militech and Kang Tao, once they count you as a friend, stand three of their people
+  somewhere in the city for a few hours. Go there, talk to the one you want and pay on the spot (10,000 eddies each, 8,000
+  for an ally): they join your crew already trained. Needs Cyberbane 3.0.9.
+
+Both are buttons on the corporation's file, on the Hub or on Partner Net.
 
 ---
 
@@ -163,8 +171,9 @@ while an executive meets you out there, and an internship or a nation taking you
 
 ## ◢ Requirements
 
-- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **2.9.6** or later recommended, **2.9.0** or later for
-  everything, with what it needs (RED4ext, redscript, Codeware). 2.9.6 keeps a stance you set by hand under **How gangs
+- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **3.0.9** or later recommended, **2.9.0** or later for
+  nearly everything, with what it needs (RED4ext, redscript, Codeware). 3.0.9 adds security contracts and Corpo's chapter
+  in the Hub's guide; 2.9.6 keeps a stance you set by hand under **How gangs
   and corps see you** from being overridden, and quotes pay as you will get it; 2.9.1 announces a corporation's price on
   your head once rather than twice, and puts convoys' cars on the road. Corpo also runs on older Cyberbane from 2.7.5 and does as much as that version allows:
   the corporations' own teams, prices and programs need 2.8.1, the posts 2.8.3, and the Asset and City Center 2.9.0.

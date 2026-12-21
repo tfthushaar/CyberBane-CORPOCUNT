@@ -62,8 +62,9 @@ public class CCLevel3Base {
     return 0;
   }
   public func ReleasePost(game: GameInstance, handle: Int32) -> Void {}
-  // A line of Corpo's in street talk, with anybody; `posts` decides when it shows and what is said back.
-  public func Topic(game: GameInstance, lineKey: CName, token: Int32, posts: ref<IScriptable>) -> Bool { return false; }
+  // A line of Corpo's in street talk, with anybody; `owner` (the posts or a security contract) decides when it shows and
+  // what is said back.
+  public func Topic(game: GameInstance, lineKey: CName, token: Int32, owner: ref<IScriptable>) -> Bool { return false; }
 
   // ---- Level 6 (Cyberbane 2.9.0): the real calls are in Core/Level6.reds ----------------------------------------
 
@@ -125,6 +126,18 @@ public class CCLevel3Base {
   public func PinWith(game: GameInstance, captionKey: CName, lineKey: CName, pos: Vector4, until: Float) -> Int32 { return 0; }
   public func OnBar(game: GameInstance, body: EntityID, labelKey: CName) -> Bool { return false; }
   public func HomeGround(game: GameInstance) -> Bool { return false; }
+
+  // ---- Level 8 (Cyberbane 3.0.9): the real calls are in Core/Level8.reds ----------------------------------------
+
+  public func Level8() -> Bool { return false; }
+  // Why nobody can join V's crew now, "" when there is room.
+  public func CrewNoRoomWhy(game: GameInstance) -> String { return ""; }
+  // A page of the guide on Cyberbane's Hub, under Corpo's chapter, with a button to `card` (n"" for none).
+  public func GuidePage(game: GameInstance, nameKey: CName, textKey: CName, card: CName) -> Void {}
+  // One of a group of Corpo's joins V's crew as they stand there; the member's id, 0 when they can't.
+  public func Hire(game: GameInstance, group: Int32, body: EntityID, loyalty: Int32, wins: Int32) -> Int32 { return 0; }
+  // How many buttons one of Corpo's cards shows on the Hub.
+  public func CardActions() -> Int32 { return 3; }
 }
 
 @if(ModuleExists("Cyberbane.Api3"))
