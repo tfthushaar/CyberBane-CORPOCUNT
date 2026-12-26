@@ -92,6 +92,12 @@ foreach ($check in @('check_rules.py', 'check_loc.py', 'audit_settings.py')) {
   & python -I (Join-Path $PSScriptRoot $check) | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "$check failed." }
 }
+# No Codeware reflection value is asked a question every object can answer (CyberBane's tools/check_reflection.py).
+$reflection = Join-Path $CyberbaneDir 'tools/check_reflection.py'
+if (Test-Path $reflection) {
+  & python -I $reflection $corpo | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw "check_reflection.py failed." }
+}
 
 # One compile. Returns $true when scc wrote a cache and reported no error.
 function Invoke-Compile([string]$Name, [bool]$Cyberbane, [bool]$Madmax, [bool]$ModSettingsOn, [bool]$Older,
@@ -220,7 +226,7 @@ function Invoke-Release([string]$Version, [string]$Commit) {
 
 # Every Cyberbane release Corpo says it runs on (README: "from 2.7.5"), oldest first.
 $releases = @('2.7.5:48acbcc', '2.8.1:1d54cb4', '2.8.5:5b59b77', '2.8.9:bceb8f4', '2.9.0:b7a4989', '2.9.1:21b337d', '2.9.2:b001811', '2.9.3:e854a63', '2.9.4:5113944', '2.9.5:4fcd169', '2.9.6:fd25ee7', '2.9.7:a51985e', '2.9.8:03edd0b', '2.9.9:eddef4e',
-             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42', '3.0.5:b263b73', '3.0.6:ea2d3fe', '3.0.7:8d09442', '3.0.8:dea2253', '3.0.9:723a23a', '3.10.0:4ac0364')
+             '3.0.0:63676ce', '3.0.1:97d99b2', '3.0.2:70b89d1', '3.0.3:1aa87bb', '3.0.4:956af42', '3.0.5:b263b73', '3.0.6:ea2d3fe', '3.0.7:8d09442', '3.0.8:dea2253', '3.0.9:723a23a', '3.10.0:4ac0364', '3.10.1:1ca19cf')
 
 $script:turn = 0
 function Test-Turn {
