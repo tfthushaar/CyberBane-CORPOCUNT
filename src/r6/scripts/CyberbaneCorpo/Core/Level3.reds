@@ -130,6 +130,9 @@ public class CCLevel3Base {
   // ---- Level 8 (Cyberbane 3.0.9): the real calls are in Core/Level8.reds ----------------------------------------
 
   public func Level8() -> Bool { return false; }
+  // Level 9: V in a fight V took a side in, or just out of one (Cyberbane sends nobody else then, Response waits too).
+  public func Level9() -> Bool { return false; }
+  public func InSidedFight(game: GameInstance) -> Bool { return false; }
   // Why nobody can join V's crew now, "" when there is room.
   public func CrewNoRoomWhy(game: GameInstance) -> String { return ""; }
   // A page of the guide on Cyberbane's Hub, under Corpo's chapter, with a button to `card` (n"" for none).

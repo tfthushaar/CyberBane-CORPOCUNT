@@ -239,6 +239,11 @@ public class CCResponse {
     if !IsDefined(book) || this.m_team > 0 {
       return;
     }
+    // V is in a fight V took a side in (Cyberbane's API level 9): its kills are that fight's, and no team is sent on top of
+    // it. A sit-down's other side got team after team while V's side got nobody.
+    if c.l3.InSidedFight(game) {
+      return;
+    }
     let now = CCGameSeconds(game);
     // Severance's exit interview, owed by the day V resigned, comes first and whatever the file says.
     if IsDefined(programs) && programs.ExitCorp() >= 0 && now >= programs.ExitAt() {

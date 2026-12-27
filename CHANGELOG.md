@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.13 (28 December 2026)
+
+**Fixes**
+- **(Experimental)** **No response teams on top of a fight you took a side in.** While you fight beside a side you chose,
+  and for three minutes after, the corporations hold their teams back. A sit-down's other side kept getting team after
+  team. Needs Cyberbane 3.1.1; with an older Cyberbane nothing changes.
+
 ## 1.0.12 (22 December 2026)
 
 **New**

@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.12-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.13-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -171,9 +171,9 @@ while an executive meets you out there, and an internship or a nation taking you
 
 ## ◢ Requirements
 
-- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **3.0.9** or later recommended, **2.9.0** or later for
-  nearly everything, with what it needs (RED4ext, redscript, Codeware). 3.0.9 adds security contracts and Corpo's chapter
-  in the Hub's guide; 2.9.6 keeps a stance you set by hand under **How gangs
+- [Cyberbane](https://www.nexusmods.com/cyberpunk2077/mods/35847) **3.1.1** or later recommended, **2.9.0** or later for
+  nearly everything, with what it needs (RED4ext, redscript, Codeware). 3.1.1 holds response teams back from a fight you
+  took a side in; 3.0.9 adds security contracts and Corpo's chapter in the Hub's guide; 2.9.6 keeps a stance you set by hand under **How gangs
   and corps see you** from being overridden, and quotes pay as you will get it; 2.9.1 announces a corporation's price on
   your head once rather than twice, and puts convoys' cars on the road. Corpo also runs on older Cyberbane from 2.7.5 and does as much as that version allows:
   the corporations' own teams, prices and programs need 2.8.1, the posts 2.8.3, and the Asset and City Center 2.9.0.

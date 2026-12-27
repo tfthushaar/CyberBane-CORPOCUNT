@@ -31,8 +31,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src" / "r6" / "scripts" / "CyberbaneCorpo"
 
 GUARD = '@if(ModuleExists("Cyberbane.Api2"))'
-# A higher level implies the lower: code that names Cyberbane may sit under either.
-GUARDS = (GUARD, '@if(ModuleExists("Cyberbane.Api3"))', '@if(ModuleExists("Cyberbane.Api5"))', '@if(ModuleExists("Cyberbane.Api6"))', '@if(ModuleExists("Cyberbane.Api7"))', '@if(ModuleExists("Cyberbane.Api8"))')
+# A higher level implies the lower: code that names Cyberbane may sit under any level from 2 up, so a new level needs
+# no change here.
+GUARDS = re.compile(r'@if\(ModuleExists\("Cyberbane\.Api([2-9]|[1-9][0-9]+)"\)\)')
 DECL = re.compile(r"^(?:public |private |protected )?(?:abstract |final |static )*(class|func|enum|struct)\s+(\w+)")
 CYBERBANE_NAME = re.compile(r"\bCyberbaneAPI\b|\bCB[A-Z][A-Za-z0-9_]*\b")
 HOOKS = re.compile(r"@(wrapMethod|replaceMethod|addMethod|addField|replaceGlobal|wrapGlobal)\b")
@@ -188,7 +189,7 @@ def main() -> int:
                 problems.append(f"{where}: event kind {kind_name} starts with Cyberbane, which Cyberbane refuses")
         for name, kind, guard, start, end in declarations(lines):
             body = "\n".join(strip_strings(l) for l in lines[start:end + 1])
-            if guard not in GUARDS and CYBERBANE_NAME.search(body):
+            if not (guard and GUARDS.fullmatch(guard)) and CYBERBANE_NAME.search(body):
                 hit = CYBERBANE_NAME.search(body).group(0)
                 if guard:
                     problems.append(f"{where}:{start + 1}: {kind} {name} names {hit} under {guard}, not {GUARD}")

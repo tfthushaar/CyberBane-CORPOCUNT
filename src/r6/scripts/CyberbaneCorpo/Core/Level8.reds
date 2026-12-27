@@ -1,6 +1,6 @@
 module CyberbaneCorpo
 
-// What Corpo asks of Cyberbane's extension API level 8 (Cyberbane 3.0.9, the last level), on the same object as the levels
+// What Corpo asks of Cyberbane's extension API level 8 (Cyberbane 3.0.9), on the same object as the levels
 // before it. CCLevel3Base (Core/Level3.reds) answers as an older Cyberbane would: nobody for hire, three buttons on a card, no
 // guide.
 
