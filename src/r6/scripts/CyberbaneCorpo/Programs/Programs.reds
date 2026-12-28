@@ -61,37 +61,39 @@ public class CCPrograms {
 
   // ---- Offers -----------------------------------------------------------------------------------------------------
 
+  // Who may be offered what is Verdict's, the gates Careers and a guard asked for work go by too. What is left here is
+  // the clock: a look every few hours, the first offer within a game day of the gates being met, and the next ones a
+  // gap after the last ended or went unanswered. The gap carries the randomness a roll at every look used to: the first
+  // offer came two days and a 30% roll every six hours after V was known, "Allied with Arasaka and never hired".
   private func MaybeOffer(game: GameInstance, book: ref<CCProgramBook>, now: Float) -> Void {
     let c = this.core;
-    if !CCS(game).programs || !c.VKnown(game) || c.l3.ClockHeld(game) || CCStreetCred(game) < CCConfig.ProgramStreetCred()
-       || !c.MayOffer(game) {
-      return;
-    }
-    if book.NextOfferAt() <= 0.0 {
-      book.SetNextOfferAt(now + CCConfig.ProgramFirstDelay());
-      return;
-    }
-    if now < book.NextOfferAt() || now - this.m_lookAt < CCConfig.ProgramLookSeconds() {
+    if c.l3.ClockHeld(game) || !c.MayOffer(game) || now - this.m_lookAt < CCConfig.ProgramLookSeconds() {
       return;
     }
     this.m_lookAt = now;
-    if RandF() >= CCConfig.ProgramOfferChance() {
-      return;
-    }
     let retainers: array<Int32>;
     let internships: array<Int32>;
     let i = 0;
     while i < CCCorpCount() {
-      if this.MayOffer(game, book, i) {
-        if c.Posture(game, i) == 0 && c.Tier(game, i) == CCTierNobody() {
+      let kind = CCProgramNone();
+      if this.Verdict(game, i, kind) == CCWhyOpen() {
+        if kind == CCProgramRetainer() {
           ArrayPush(retainers, i);
         } else {
-          if c.Posture(game, i) <= 2 && c.Tier(game, i) <= CCTierNoticed() {
-            ArrayPush(internships, i);
-          }
+          ArrayPush(internships, i);
         }
       }
       i += 1;
+    }
+    if ArraySize(retainers) == 0 && ArraySize(internships) == 0 {
+      return;
+    }
+    if book.NextOfferAt() <= 0.0 {
+      book.SetNextOfferAt(now + CCConfig.ProgramFirstDelay() * RandRangeF(0.1, 0.4));
+      return;
+    }
+    if now < book.NextOfferAt() {
+      return;
     }
     if ArraySize(retainers) > 0 {
       this.Offer(game, book, retainers[RandRange(0, ArraySize(retainers))], CCProgramRetainer(), false);
@@ -133,7 +135,7 @@ public class CCPrograms {
     let c = this.core;
     let corp = book.OfferCorp();
     book.ClearOffer();
-    book.SetNextOfferAt(CCGameSeconds(game) + CCConfig.ProgramOfferGap());
+    book.SetNextOfferAt(CCGameSeconds(game) + CCProgramGap());
     if !c.Withdraw(game, corp, CCAskProgram()) {   // its answers go from the phone as well
       c.DoneAsking(corp, CCAskProgram());
     }
@@ -337,13 +339,123 @@ public class CCPrograms {
       c.Say(game, corp, CCDeskLine(CCDeskHumanResources(), CCT(n"CyberbaneCorpo-Program-RetainerDone")));
     }
     book.End();
-    book.SetNextOfferAt(CCGameSeconds(game) + CCConfig.ProgramOfferGap());
+    book.SetNextOfferAt(CCGameSeconds(game) + CCProgramGap());
     c.hub.Refresh(game);
     CCLog.Info(s"V's program with \(NameToString(CCCorpFaction(corp))) ended (served \(served), resigned \(quit)).");
     // A finished internship is offered again straight away, as the extension.
     if served && kind == CCProgramInternship() && this.MayOffer(game, book, corp) {
       this.Offer(game, book, corp, CCProgramInternship(), true);
     }
+  }
+
+  // ---- Why, or why not ----------------------------------------------------------------------------------------
+
+  // Would this corporation offer V a program now, and which: the gates, the first that holds first. MaybeOffer, Careers
+  // (on the Hub's card and on Partner Net) and a guard asked for work all read this, so what V is told and what happens
+  // never disagree. The clocks are not gates (MaybeOffer's): V asking skips them.
+  public func Verdict(game: GameInstance, corp: Int32, out kind: Int32) -> Int32 {
+    let c = this.core;
+    let book = CCProgramBook.Get(game);
+    kind = CCProgramNone();
+    if !c.l3.Present() || !CCS(game).programs || !IsDefined(book) {
+      return CCWhyClosed();
+    }
+    if !CCCorpHasPeople(corp) || !c.CorpOn(game, corp) {
+      return CCWhyNoPeople();
+    }
+    if book.Kind() != CCProgramNone() {
+      return book.Corp() == corp ? CCWhyRunning() : CCWhyElsewhere();
+    }
+    if book.OfferCorp() >= 0 {
+      return book.OfferCorp() == corp ? CCWhyOffer() : CCWhyOfferElsewhere();
+    }
+    if book.Barred(corp) {
+      return CCWhyBarred();
+    }
+    if c.OnBoard(corp) {
+      return CCWhyBoard();
+    }
+    if c.Staff(corp) {
+      return CCWhyStaff();
+    }
+    if corp == CCCorpArasaka() && CCLifePath(game) == EnumInt(gamedataLifePath.Corporate) {
+      return CCWhyNoRehire();
+    }
+    if !c.VKnown(game) {
+      return CCWhyUnknown();
+    }
+    if CCStreetCred(game) < CCConfig.ProgramStreetCred() {
+      return CCWhyCred();
+    }
+    let posture = c.Posture(game, corp);
+    let tier = c.Tier(game, corp);
+    if posture == 0 && tier == CCTierNobody() {
+      kind = CCProgramRetainer();
+      return CCWhyOpen();
+    }
+    if posture <= 2 && tier <= CCTierNoticed() {
+      kind = CCProgramInternship();
+      return CCWhyOpen();
+    }
+    return posture > 2 ? CCWhyStanding() : CCWhyFile();
+  }
+
+  // The verdict in Human Resources' words, a whole sentence.
+  public func WhyLine(game: GameInstance, corp: Int32, why: Int32, kind: Int32) -> String {
+    let c = this.core;
+    let book = CCProgramBook.Get(game);
+    if why == CCWhyOpen() {
+      return CCT(kind == CCProgramRetainer() ? n"CyberbaneCorpo-Careers-OpenRetainer" : n"CyberbaneCorpo-Careers-OpenInternship");
+    }
+    if why == CCWhyNoPeople() { return CCTf(n"CyberbaneCorpo-Site-CareersNone", [CCCorpName(corp)]); }
+    if why == CCWhyRunning() { return CCT(n"CyberbaneCorpo-Careers-Running"); }
+    if why == CCWhyElsewhere() && IsDefined(book) { return CCTf(n"CyberbaneCorpo-Site-CareersElsewhere", [CCCorpName(book.Corp())]); }
+    if why == CCWhyOffer() { return CCT(n"CyberbaneCorpo-Site-CareersOffer"); }
+    if why == CCWhyOfferElsewhere() && IsDefined(book) { return CCTf(n"CyberbaneCorpo-Careers-OfferElsewhere", [CCCorpName(book.OfferCorp())]); }
+    if why == CCWhyBarred() { return CCT(n"CyberbaneCorpo-Site-CareersBarred"); }
+    if why == CCWhyBoard() { return CCT(n"CyberbaneCorpo-Site-CareersBoard"); }
+    if why == CCWhyStaff() { return CCT(n"CyberbaneCorpo-Site-CareersStaffNoOffers"); }
+    if why == CCWhyNoRehire() { return CCT(n"CyberbaneCorpo-Site-CareersNoRehire"); }
+    if why == CCWhyUnknown() { return CCT(n"CyberbaneCorpo-Careers-Unknown"); }
+    if why == CCWhyCred() {
+      return CCTf(n"CyberbaneCorpo-Careers-Cred", [IntToString(RoundF(CCConfig.ProgramStreetCred())), IntToString(RoundF(CCStreetCred(game)))]);
+    }
+    if why == CCWhyStanding() { return CCTf(n"CyberbaneCorpo-Careers-Standing", [CCT(CCPostureKey(c.Posture(game, corp)))]); }
+    if why == CCWhyFile() {
+      return CCTf(n"CyberbaneCorpo-Careers-File", [CCT(CCTierNameKey(c.Tier(game, corp))), CCT(CCTierNameKey(CCTierNoticed()))]);
+    }
+    return CCT(n"CyberbaneCorpo-Site-CareersClosed");
+  }
+
+  // Every gate, met or not, for Partner Net's Careers.
+  public func GateLines(game: GameInstance, corp: Int32, out lines: array<String>) -> Void {
+    let c = this.core;
+    let posture = CCT(CCPostureKey(c.Posture(game, corp)));
+    let tier = CCT(CCTierNameKey(c.Tier(game, corp)));
+    let cred = CCStreetCred(game) >= CCConfig.ProgramStreetCred();
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Careers-GateKnown", [this.MetWord(c.VKnown(game))]));
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Careers-GateCred", [IntToString(RoundF(CCConfig.ProgramStreetCred())),
+                                                               IntToString(RoundF(CCStreetCred(game))), this.MetWord(cred)]));
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Careers-GateRetainer", [posture, tier,
+                          this.MetWord(c.Posture(game, corp) == 0 && c.Tier(game, corp) == CCTierNobody())]));
+    ArrayPush(lines, CCTf(n"CyberbaneCorpo-Careers-GateInternship", [posture, tier,
+                          this.MetWord(c.Posture(game, corp) <= 2 && c.Tier(game, corp) <= CCTierNoticed())]));
+  }
+
+  private func MetWord(met: Bool) -> String {
+    return CCT(met ? n"CyberbaneCorpo-Careers-Met" : n"CyberbaneCorpo-Careers-NotYet");
+  }
+
+  // V asked one of their people for work (Posts/Posts.reds): an offer at once if the gates are met. What V asks for is
+  // never held back by the clocks. True when one was made.
+  public func AskedForWork(game: GameInstance, corp: Int32) -> Bool {
+    let book = CCProgramBook.Get(game);
+    let kind = CCProgramNone();
+    if !IsDefined(book) || this.Verdict(game, corp, kind) != CCWhyOpen() {
+      return false;
+    }
+    this.Offer(game, book, corp, kind, false);
+    return true;
   }
 
   // Madmax/Adopted: a Nomad nation took V in, and the corporation it hates most stops offering programs.
@@ -359,6 +471,28 @@ public class CCPrograms {
     }
   }
 }
+
+// The wait before the next offer after one ended or went unanswered: four to five and a half days.
+public func CCProgramGap() -> Float {
+  return CCConfig.ProgramOfferGap() * RandRangeF(1.0, 1.4);
+}
+
+// Why a corporation would or wouldn't offer V a program now (CCPrograms.Verdict).
+public func CCWhyOpen() -> Int32 = 0
+public func CCWhyClosed() -> Int32 = 1
+public func CCWhyNoPeople() -> Int32 = 2
+public func CCWhyRunning() -> Int32 = 3
+public func CCWhyElsewhere() -> Int32 = 4
+public func CCWhyOffer() -> Int32 = 5
+public func CCWhyOfferElsewhere() -> Int32 = 6
+public func CCWhyBarred() -> Int32 = 7
+public func CCWhyBoard() -> Int32 = 8
+public func CCWhyStaff() -> Int32 = 9
+public func CCWhyNoRehire() -> Int32 = 10
+public func CCWhyUnknown() -> Int32 = 11
+public func CCWhyCred() -> Int32 = 12
+public func CCWhyStanding() -> Int32 = 13
+public func CCWhyFile() -> Int32 = 14
 
 // The corporation each Nomad nation hates most, as MADMAX sees it: the Snake Nation, the Jodes and the Aldecaldos,
 // Militech (the law and the checkpoints on their roads); MetaCorp, Arasaka (salvage it fights over); Thelas, Biotechnica.

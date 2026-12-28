@@ -245,6 +245,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     // {0} the corporation holding the site, {1} the one coming for it, {2} when
     this.Text("CyberbaneCorpo-Hub-JobTakeover", "Hostile takeover: {0} holds a site against {1} from {2}.");
     this.Text("CyberbaneCorpo-Hub-JobAsked", "Waiting for your answer.");
+    // After a courier's or freight's line once its hour has passed, until Cyberbane has its cars. {0} a time of day
+    this.Text("CyberbaneCorpo-Hub-JobDue", "It waits at its start for you until {0}.");
     // {0} couriers stopped, {1} sites held
     this.Text("CyberbaneCorpo-Hub-DoneLine", "Done for them so far: {0} couriers stopped, {1} sites held.");
     // {0} the site's address
@@ -478,6 +480,9 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-File-BoardSpent", "Board directive: used this week.");
     this.Text("CyberbaneCorpo-File-OnInternship", "Program: you are interning here. Harming staff is a breach of contract.");
     this.Text("CyberbaneCorpo-File-OnRetainer", "Program: you are on retainer here. Answer their calls.");
+    // {0} one of the Careers sentences below (CyberbaneCorpo-Careers-*, CyberbaneCorpo-Site-Careers*): why Human
+    // Resources is or isn't writing to V
+    this.Text("CyberbaneCorpo-File-Careers", "Careers: {0}");
     // {0} eddies
     this.Text("CyberbaneCorpo-File-Bounty", "Legal: a contract of {0} eddies on your head.");
     this.Text("CyberbaneCorpo-File-TeamOut", "A team of theirs is out after you.");
@@ -630,10 +635,34 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Site-CareersStaffFired", "Our records show your employment was terminated.");
     this.Text("CyberbaneCorpo-Site-CareersNoRehire", "Our records show a previous employment. We do not rehire.");
     this.Text("CyberbaneCorpo-Site-CareersElsewhere", "Our records show you are working for {0}.");
-    this.Text("CyberbaneCorpo-Site-CareersOpen", "Openings go out by message to contractors with Street Cred {0} or more: a retainer to those we count as allies with a clean file, an internship to anyone whose file is no worse than Noticed.");
     this.Text("CyberbaneCorpo-Site-CareersInternship", "Temporary Internship Program: seven days, {0} eddies on completion. Harming our staff while with us is a breach of contract.");
     this.Text("CyberbaneCorpo-Site-CareersRetainer", "Retainer: a week on call, {0} eddies up front. Two calls left unanswered end it.");
     this.Text("CyberbaneCorpo-Site-CareersServed", "Internships completed with any member: {0}.");
+    // Why Human Resources is or isn't writing to V, one whole sentence each, in Human Resources' voice. Shown on Careers,
+    // on the corporation's card in Your File, and after a guard's CyberbaneCorpo-Talk-WorkNo.
+    this.Text("CyberbaneCorpo-Careers-OpenRetainer", "You meet our requirements for a retainer. Expect a message from Human Resources soon.");
+    this.Text("CyberbaneCorpo-Careers-OpenInternship", "You meet our requirements for an internship. Expect a message from Human Resources soon.");
+    this.Text("CyberbaneCorpo-Careers-Running", "You are already on one of our programs.");
+    // {0} the corporation whose offer is waiting
+    this.Text("CyberbaneCorpo-Careers-OfferElsewhere", "Our records show an open offer to you from {0}. We wait until you have answered it.");
+    this.Text("CyberbaneCorpo-Careers-Unknown", "We do not keep files on unknowns. Make a name for yourself on the street first.");
+    // {0} the Street Cred needed, {1} V's
+    this.Text("CyberbaneCorpo-Careers-Cred", "We place contractors with Street Cred {0} or more. Yours is {1}.");
+    // {0} how the corporation counts V: Hostile or Vendetta (CyberbaneCorpo-Posture-*)
+    this.Text("CyberbaneCorpo-Careers-Standing", "We count you as {0}. We do not place contractors on those terms.");
+    // {0} the tier of V's file with them (CyberbaneCorpo-Tier-*), {1} the worst tier still placed (Noticed)
+    this.Text("CyberbaneCorpo-Careers-File", "Your file with us reads {0}. We only place contractors whose file is no worse than {1}.");
+    // Partner Net's Careers lists every requirement, then whether V meets it: {0}, {1}, {2} or {3} at the end is
+    // CyberbaneCorpo-Careers-Met or CyberbaneCorpo-Careers-NotYet.
+    // {0} met or not yet
+    this.Text("CyberbaneCorpo-Careers-GateKnown", "Known on the street: {0}");
+    // {0} the Street Cred needed, {1} V's, {2} met or not yet
+    this.Text("CyberbaneCorpo-Careers-GateCred", "Street Cred {0} or more (yours: {1}): {2}");
+    // {0} how they count V (CyberbaneCorpo-Posture-*), {1} the tier of V's file (CyberbaneCorpo-Tier-*), {2} met or not yet
+    this.Text("CyberbaneCorpo-Careers-GateRetainer", "Retainer: counted as Allied, with a file reading Nobody (now {0}, {1}): {2}");
+    this.Text("CyberbaneCorpo-Careers-GateInternship", "Internship: counted as Neutral or better, with a file no worse than Noticed (now {0}, {1}): {2}");
+    this.Text("CyberbaneCorpo-Careers-Met", "met");
+    this.Text("CyberbaneCorpo-Careers-NotYet", "not yet");
     // Investor Relations. {0} a corporation; in Next, {0} a stake and {1} what it makes you
     this.Text("CyberbaneCorpo-Site-NoStake", "You hold no {0} stock.");
     this.Text("CyberbaneCorpo-Site-StakeReading", "Reading your holdings from the exchange...");
@@ -684,6 +713,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Contract-OnBlind", "Contract's yours. Some time between {0} and {1}. Lean on their people if you want the hour. It's pinned.");
     // V is at the contract's place before the target. {0} the hour they arrive.
     this.Text("CyberbaneCorpo-Contract-EarlyIntel", "You're early. The package says {0}. Nobody's there until then.");
+    // Finishes Cyberbane's Skip Time note: "Your target arrives at 21:00. Press F7 to skip to it."
+    this.Text("CyberbaneCorpo-Contract-SkipWhy", "Your target arrives");
     this.Text("CyberbaneCorpo-Contract-EarlyBlind", "You're early. Nobody's there yet. Stay close, they won't be long.");
     // The target is due, V is there, and the street is too busy or too open to bring them in.
     this.Text("CyberbaneCorpo-Contract-Stalled", "They're close, and something is keeping them off that street. Step back out of the way and give it a minute.");
@@ -746,6 +777,9 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Asset-LineOn", "Contract: a {0} for {1}, on {2}, {3}.");
     this.Text("CyberbaneCorpo-Asset-At", "at {0}");
     this.Text("CyberbaneCorpo-Asset-Between", "between {0} and {1}");
+    // Under a contract's line on the Hub, while it runs.
+    this.Text("CyberbaneCorpo-Asset-LineThere", "Your target is there now.");
+    this.Text("CyberbaneCorpo-Asset-LineHeld", "Held up: something is keeping them off that street. Step back out of the way.");
     // {0} trust, {1} clean contracts, {2} of how many
     this.Text("CyberbaneCorpo-Asset-LineTrust", "Bianca V's trust: {0}. Clean: {1} of your last {2} contracts.");
     this.Text("CyberbaneCorpo-Asset-LineOpen", "Targets who got away and are still wanted: {0}.");
@@ -777,6 +811,11 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Talk-SqueezeGiven", "...Fine. Here. You didn't get it from me.");
     this.Text("CyberbaneCorpo-Talk-SqueezeRefused", "Move along, before this becomes a report.");
     this.Text("CyberbaneCorpo-Talk-Break", "Mandated break. Heard anything?");
+    // V asks a guard for work: an offer comes at once if V meets the requirements, or the guard says why not.
+    this.Text("CyberbaneCorpo-Talk-Work", "Got work for me?");
+    this.Text("CyberbaneCorpo-Talk-WorkYes", "Human Resources handles that. Check your messages.");
+    // {0} one of the Careers sentences (CyberbaneCorpo-Careers-*, CyberbaneCorpo-Site-Careers*), in Human Resources' voice
+    this.Text("CyberbaneCorpo-Talk-WorkNo", "Ran your name past Human Resources. {0}");
     // {0} a corporation
     this.Text("CyberbaneCorpo-Break-Whistle", "One of {0}'s people is about to walk out with files. Keep your phone on.");
     // {0} who has a price on V, {1} eddies
@@ -975,7 +1014,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Guide-Payroll", "On the payroll");
     this.Text("CyberbaneCorpo-Guide-Payroll-Text", "The corporations hire people like you, and the offers come as texts.");
     this.Text("CyberbaneCorpo-Guide-Payroll-How", "The Temporary Internship Program is seven days with one corporation, paid at the end, and an officer guards you.\nThe Retainer is a week on call for a corporation that counts you as an ally, paid up front. Answer when they call.\nQuit early and an exit interview team visits you the next day.\nOther work comes in between: a competitor's courier or freight to stop, a hostile takeover, a whistleblower's files or a black site.");
-    this.Text("CyberbaneCorpo-Guide-Payroll-Do", "Answer the text, or accept the offer on the corporation's file.\nEvery job has a place on your map and a time. If you're late, they wait a while.");
+    this.Text("CyberbaneCorpo-Guide-Payroll-Do", "Answer the text, or accept on their file. Ask one of their guards \"Got work for me?\": if you qualify, an offer comes at once.\nEvery job has a place on your map and a time. If you're late, they wait a while.");
     this.Text("CyberbaneCorpo-Guide-Payroll-Settings", "\"The Internship and the Retainer\" switches those off, and \"How often city events come\" sets the pace for the rest.");
     this.Text("CyberbaneCorpo-Guide-Asset", "The Asset");
     this.Text("CyberbaneCorpo-Guide-Asset-Text", "Bianca V also offers contracts of another kind: a target, their guards, a place, a time, and terms.");

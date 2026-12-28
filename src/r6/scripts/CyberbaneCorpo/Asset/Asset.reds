@@ -195,6 +195,7 @@ public class CCAsset {
     if this.m_escort > 0 { c.l3.ReleaseEscort(game, this.m_escort); }
     if this.m_pin > 0 { CyberbaneAPI.Unpin(game, this.m_pin); }
     if this.m_carPin > 0 { CyberbaneAPI.Unpin(game, this.m_carPin); }
+    c.l3.WithdrawSkipTime(game, n"Corpo/Contract");
     this.m_target = 0;
     this.m_guards = 0;
     this.m_post = 0;
@@ -671,6 +672,11 @@ public class CCAsset {
         this.m_toldEarly = true;
         c.l3.FromHandler(game, book.Intel() ? CCTf(n"CyberbaneCorpo-Contract-EarlyIntel", [CyberbaneAPI.ClockWord(book.Arrive())])
                                             : CCT(n"CyberbaneCorpo-Contract-EarlyBlind"));
+        // With the hour known V waits for it: Cyberbane's Skip Time is offered to it, while V stays at the place.
+        if book.Intel() {
+          c.l3.OfferSkipTime(game, n"Corpo/Contract", book.Arrive(), CCT(n"CyberbaneCorpo-Contract-SkipWhy"), book.Place(),
+                             CCConfig.ContractPlaceDistance());
+        }
       }
       if !book.Intel() && this.m_hereTicks >= CCConfig.ContractHereTicks() {
         book.SetArrive(now);
@@ -1391,6 +1397,14 @@ public class CCAsset {
       let when = book.Intel() ? CCTf(n"CyberbaneCorpo-Asset-At", [CyberbaneAPI.ClockWord(book.Arrive())])
                               : CCTf(n"CyberbaneCorpo-Asset-Between", [CyberbaneAPI.ClockWord(book.From()), CyberbaneAPI.ClockWord(book.Until())]);
       ArrayPush(lines, CCTf(n"CyberbaneCorpo-Asset-LineOn", [kind, CCCorpName(book.Client()), CCCorpName(book.Target()), when]));
+      // Where it stands: the target there, or held off the street (the handler's Stalled text, as a line).
+      if this.m_placed {
+        ArrayPush(lines, CCT(n"CyberbaneCorpo-Asset-LineThere"));
+      } else {
+        if this.m_placeTries >= CCConfig.ContractStallTicks() {
+          ArrayPush(lines, CCT(n"CyberbaneCorpo-Asset-LineHeld"));
+        }
+      }
     }
     let outcomes = book.Outcomes();
     let clean = 0;

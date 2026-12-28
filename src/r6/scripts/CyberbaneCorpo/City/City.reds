@@ -694,6 +694,19 @@ public class CCCity {
     return this.m_convoy > 0;
   }
 
+  // Where a courier or freight run stands, for the Hub's job line: waiting at its start for V until the window closes, or
+  // what Cyberbane says of its convoy once it has one. "" for other jobs, and before its hour.
+  public func CourierStateLine(game: GameInstance, book: ref<CCEventBook>) -> String {
+    if !IsDefined(book) || book.State() != CCJobOn() || !this.m_started
+       || (book.Kind() != CCJobCourier() && book.Kind() != CCJobFreight()) {
+      return "";
+    }
+    if this.m_convoy > 0 {
+      return this.core.l3.ConvoyStateLine(game, this.m_convoy);
+    }
+    return CCGameSeconds(game) >= book.From() ? CCTf(n"CyberbaneCorpo-Hub-JobDue", [CyberbaneAPI.ClockWord(book.Until())]) : "";
+  }
+
   // The window has closed on a courier that has not set off. V at its start is given longer, so skipping time there, or
   // the street being held, does not cost V the job.
   private func CourierOverdue(book: ref<CCEventBook>, now: Float, near: Bool) -> Bool {

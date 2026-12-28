@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.14 (in progress, not released yet)
+
+**New**
+- **Careers, gate by gate.** Partner Net's Careers lists everything a corporation asks before it offers you work, and
+  whether you meet it yet. Each corporation's file says in one line why no offer has come.
+- **"Got work for me?"** Ask one of a corporation's guards. If you qualify, Human Resources writes at once; if not, the
+  guard tells you why.
+- **(Experimental)** **Skip Time for a contract.** With the intel package, waiting at the place for the target's hour,
+  you're offered Skip Time to it. Needs Cyberbane 3.2.0.
+- **(Experimental)** **Where a job stands, on the Hub.** A courier or freight run says when it's waiting at its start
+  for you, held up and why, on the road, or in a fight. A contract says when the target is there, or held off the
+  street. The convoy part needs Cyberbane 3.2.0.
+
+**Changed**
+- **The first offer comes within a game day** of meeting a corporation's requirements, instead of two days and a 30%
+  chance every six hours after that.
+
+**Fixes**
+- Allied with a corporation, with a file worse than Noticed, you got no offer and no reason. Careers, the file and its
+  guards now say why.
+
+**For translators:** new lines: every `CyberbaneCorpo-Careers-` line, `CyberbaneCorpo-Talk-Work`, `-WorkYes`, `-WorkNo`,
+`CyberbaneCorpo-File-Careers`, `CyberbaneCorpo-Hub-JobDue`, `CyberbaneCorpo-Asset-LineThere`, `-LineHeld` and
+`CyberbaneCorpo-Contract-SkipWhy`. Changed in English: `CyberbaneCorpo-Guide-Payroll-Do`. Gone:
+`CyberbaneCorpo-Site-CareersOpen`. `python tools/translate.py update` marks them.
+
 ## 1.0.13 (28 December 2026)
 
 **Fixes**

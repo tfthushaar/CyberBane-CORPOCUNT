@@ -190,10 +190,12 @@ public abstract class CCConfig {
 
   // ---- Programs (corpo.md 11; API level 3) ----
   public static func ProgramStreetCred() -> Float = 35.0
-  public static func ProgramFirstDelay() -> Float = 172800.0
+  // The first offer 0.1 to 0.4 of a day after the gates are first met at a look, a look every 6 hours: within a day.
+  // The next, 4 days (to 1.4 times that) after one ended or went unanswered. The gap is the only roll: a 30% chance at
+  // every look made the first offer days late ("Allied with Arasaka and never hired").
+  public static func ProgramFirstDelay() -> Float = 86400.0
   public static func ProgramOfferGap() -> Float = 345600.0
   public static func ProgramLookSeconds() -> Float = 21600.0
-  public static func ProgramOfferChance() -> Float = 0.3
   public static func ProgramOfferWait() -> Float = 86400.0
   public static func InternshipDays() -> Float = 7.0
   public static func InternshipPay() -> Int32 = 25000

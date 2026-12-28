@@ -133,6 +133,12 @@ public class CCLevel3Base {
   // Level 9: V in a fight V took a side in, or just out of one (Cyberbane sends nobody else then, Response waits too).
   public func Level9() -> Bool { return false; }
   public func InSidedFight(game: GameInstance) -> Bool { return false; }
+  // Level 10 (Cyberbane 3.2.0, Core/Level10.reds): Skip Time for something V came early for, taken down by its source;
+  // a convoy of Corpo's in the player's words for the Hub ("" when it can't be asked).
+  public func Level10() -> Bool { return false; }
+  public func OfferSkipTime(game: GameInstance, source: CName, at: Float, why: String, where: Vector4, reach: Float) -> Void {}
+  public func WithdrawSkipTime(game: GameInstance, source: CName) -> Void {}
+  public func ConvoyStateLine(game: GameInstance, handle: Int32) -> String { return ""; }
   // Why nobody can join V's crew now, "" when there is room.
   public func CrewNoRoomWhy(game: GameInstance) -> String { return ""; }
   // A page of the guide on Cyberbane's Hub, under Corpo's chapter, with a button to `card` (n"" for none).

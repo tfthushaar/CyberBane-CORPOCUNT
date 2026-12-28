@@ -5,8 +5,9 @@ module CyberbaneCorpo
 // Each function comes as a pair: the real one when Cyberbane's API module is in the build, and one that does without
 // when it is not, so the code calling it compiles either way. Corpo needs API level 2 (Cyberbane 2.7.5) for everything it
 // does; level 3 (Cyberbane 2.8.1) adds what Core/Level3.reds lists, level 5 (Cyberbane 2.8.3) what Core/Level5.reds
-// lists, level 6 (Cyberbane 2.9.0) what Core/Level6.reds lists, level 8 (Cyberbane 3.0.9) what Core/Level8.reds lists and
-// level 9 (Cyberbane 3.1.1) what Core/Level9.reds lists, all on the same object. Mod Settings is optional the same way: without it Corpo runs on its defaults.
+// lists, level 6 (Cyberbane 2.9.0) what Core/Level6.reds lists, level 8 (Cyberbane 3.0.9) what Core/Level8.reds lists,
+// level 9 (Cyberbane 3.1.1) what Core/Level9.reds lists and level 10 (Cyberbane 3.2.0) what Core/Level10.reds lists, all
+// on the same object. Mod Settings is optional the same way: without it Corpo runs on its defaults.
 
 @if(ModuleExists("Cyberbane.Api2"))
 public func CCMakeCore() -> ref<CCCoreBase> {
@@ -28,7 +29,7 @@ public func CCMakeLevel3() -> ref<CCLevel3Base> {
 }
 
 // Level 5 builds on level 3's object, so it is asked for from inside level 3's maker, level 6 from inside level 5's,
-// level 8 from inside level 6's and level 9 from inside level 8's.
+// level 8 from inside level 6's, level 9 from inside level 8's and level 10 from inside level 9's.
 @if(ModuleExists("Cyberbane.Api5"))
 public func CCMakeLevel5() -> ref<CCLevel3Base> {
   let six = CCMakeLevel6();
@@ -58,7 +59,21 @@ public func CCMakeLevel8() -> ref<CCLevel3Base> {
 
 @if(ModuleExists("Cyberbane.Api9"))
 public func CCMakeLevel9() -> ref<CCLevel3Base> {
+  let ten = CCMakeLevel10();
+  if IsDefined(ten) {
+    return ten;
+  }
   return new CCLevel9();
+}
+
+@if(ModuleExists("Cyberbane.Api10"))
+public func CCMakeLevel10() -> ref<CCLevel3Base> {
+  return new CCLevel10();
+}
+
+@if(!ModuleExists("Cyberbane.Api10"))
+public func CCMakeLevel10() -> ref<CCLevel3Base> {
+  return null;
 }
 
 @if(!ModuleExists("Cyberbane.Api9"))

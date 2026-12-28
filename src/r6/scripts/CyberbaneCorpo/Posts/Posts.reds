@@ -62,6 +62,7 @@ public func CCTopicSqueeze() -> Int32 = 1
 public func CCTopicBreak() -> Int32 = 2
 public func CCTopicBoard() -> Int32 = 3
 public func CCTopicFee() -> Int32 = 4
+public func CCTopicWork() -> Int32 = 5
 
 // What a Mandated Break turned up.
 public func CCGossipNothing() -> Int32 = 1
@@ -90,6 +91,11 @@ public class CCPosts {
   private let m_gossip: String;
   private let m_gossipKind: Int32;
   private let m_board: Bool;
+  // "Got work for me?": shown once a post, the verdict Human Resources goes by (CCPrograms.Verdict) and its sentence.
+  private let m_canWork: Bool;
+  private let m_workAsked: Bool;
+  private let m_workOpen: Bool;
+  private let m_workLine: String;
   // A checkpoint: whether this post is one, whether V paid the fee or was reported walking through.
   private let m_checkpoint: Bool;
   private let m_paid: Bool;
@@ -101,6 +107,7 @@ public class CCPosts {
   // The fee asked for at the line, to take at the tick.
   private let m_noteFee: Bool;
   private let m_noteGossip: Int32;
+  private let m_noteWork: Bool;
   private let m_noteCorp: Int32;
   // A place that was emptied (or refused a post) and stays quiet until then.
   private let m_quietPlace: CName;
@@ -118,12 +125,14 @@ public class CCPosts {
     c.l3.Topic(game, n"CyberbaneCorpo-Talk-Break", CCTopicBreak(), this);
     c.l3.Topic(game, n"CyberbaneCorpo-Talk-Board", CCTopicBoard(), this);
     c.l3.Topic(game, n"CyberbaneCorpo-Talk-Fee", CCTopicFee(), this);
+    c.l3.Topic(game, n"CyberbaneCorpo-Talk-Work", CCTopicWork(), this);
   }
 
   public func Reset() -> Void {
     ArrayClear(this.m_breakDay);
     this.m_noteSqueeze = 0;
     this.m_noteGossip = 0;
+    this.m_noteWork = false;
     this.m_quietPlace = n"";
     this.m_quietUntil = 0.0;
   }
@@ -144,6 +153,10 @@ public class CCPosts {
     this.m_canSqueeze = false;
     this.m_canBreak = false;
     this.m_board = false;
+    this.m_canWork = false;
+    this.m_workAsked = false;
+    this.m_workOpen = false;
+    this.m_workLine = "";
     this.m_gossip = "";
     this.m_checkpoint = false;
     this.m_paid = false;
@@ -292,6 +305,18 @@ public class CCPosts {
     if this.m_canBreak && StrLen(this.m_gossip) == 0 {
       this.Gossip(game, corp);
     }
+    // Asked for work: not of the board (who reports to V), nor while on one of their programs (a break is had then).
+    this.m_canWork = false;
+    if !this.m_workAsked && CCS(game).programs {
+      let kind = CCProgramNone();
+      let why = c.programs.Verdict(game, corp, kind);
+      if why != CCWhyClosed() && why != CCWhyNoPeople() && why != CCWhyRunning() && why != CCWhyBoard() {
+        this.m_canWork = true;
+        this.m_workOpen = why == CCWhyOpen();
+        this.m_workLine = this.m_workOpen ? CCT(n"CyberbaneCorpo-Talk-WorkYes")
+                                          : CCTf(n"CyberbaneCorpo-Talk-WorkNo", [c.programs.WhyLine(game, corp, why, kind)]);
+      }
+    }
   }
 
   private func BreakDay(corp: Int32) -> Int32 {
@@ -387,6 +412,9 @@ public class CCPosts {
     if token == CCTopicFee() {
       return this.m_checkpoint && !this.m_paid;
     }
+    if token == CCTopicWork() {
+      return this.m_canWork && StrLen(this.m_workLine) > 0;
+    }
     return false;
   }
 
@@ -421,6 +449,14 @@ public class CCPosts {
       this.m_noteCorp = this.m_corp;
       this.m_paid = true;
       return CCTf(n"CyberbaneCorpo-Talk-FeeTaken", [CCMoney(CCConfig.CheckpointFee())]);
+    }
+    if token == CCTopicWork() {
+      // The offer is made at the tick; asked once a post.
+      this.m_canWork = false;
+      this.m_workAsked = true;
+      this.m_noteWork = this.m_workOpen;
+      this.m_noteCorp = this.m_corp;
+      return this.m_workLine;
     }
     return CCPick([n"CyberbaneCorpo-Talk-Board1", n"CyberbaneCorpo-Talk-Board2", n"CyberbaneCorpo-Talk-Board3"]);
   }
@@ -458,6 +494,15 @@ public class CCPosts {
       this.m_breakDay[corp] = CCGameDay(CCGameSeconds(game));
       if kind == CCGossipWhistle() && !c.city.TipWhistle(game, corp) {
         CCLog.Info("A Mandated Break's whistleblower tip could not be set up after all.");
+      }
+    }
+    if this.m_noteWork && corp >= 0 && corp < CCCorpCount() {
+      this.m_noteWork = false;
+      // The guard said to check the messages: if the gates closed in the second since, Human Resources says why instead.
+      if !c.programs.AskedForWork(game, corp) {
+        let kind = CCProgramNone();
+        let why = c.programs.Verdict(game, corp, kind);
+        c.Say(game, corp, CCDeskLine(CCDeskHumanResources(), c.programs.WhyLine(game, corp, why, kind)));
       }
     }
   }

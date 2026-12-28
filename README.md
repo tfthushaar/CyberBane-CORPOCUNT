@@ -97,7 +97,9 @@ through them. If your crew holds Watson, Santo Domingo or Westbrook, the corpora
 
 - **The Temporary Internship Program**: seven days with a corporation, paid on completion, with an Insurance Policy
   officer who stands with you when anyone comes for you. **The Retainer**: a week on call for a corporation that counts
-  you as an ally. Resign early and an exit interview team comes the next day.
+  you as an ally. Resign early and an exit interview team comes the next day. Careers on Partner Net lists what each
+  corporation asks of you, met or not, and asking one of their guards "Got work for me?" brings an offer at once if you
+  qualify.
 - **Work in the city**: stop a rival's data courier, or once you are infamous its armoured freight (the cargo is yours
   to sell), stand with one side in a hostile takeover, take a whistleblower's files and sell them, clear out a black
   site.

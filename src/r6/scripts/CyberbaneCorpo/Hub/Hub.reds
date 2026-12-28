@@ -206,6 +206,10 @@ public class CCHub {
     if events.State() == CCJobOffered() {
       line += " " + CCT(n"CyberbaneCorpo-Hub-JobAsked");
     }
+    let state = this.core.city.CourierStateLine(game, events);
+    if StrLen(state) > 0 {
+      line += " " + state;
+    }
     return line;
   }
 
@@ -298,6 +302,12 @@ public class CCHub {
     let deals = CCDealBook.Get(game);
     if IsDefined(deals) && deals.HasFiles(corp) {
       ArrayPush(lines, CCT(n"CyberbaneCorpo-File-YouHaveFiles"));
+    }
+    // Careers on the card, in a line: Partner Net has every gate (CareerLines).
+    if withBrief && c.l3.Present() && CCS(game).programs && CCCorpHasPeople(corp) && program == CCProgramNone() {
+      let kind = CCProgramNone();
+      let why = c.programs.Verdict(game, corp, kind);
+      ArrayPush(lines, CCTf(n"CyberbaneCorpo-File-Careers", [c.programs.WhyLine(game, corp, why, kind)]));
     }
     let brief = c.desks.LastBriefing(corp);
     if withBrief && StrLen(brief) > 0 {
@@ -454,6 +464,7 @@ public class CCHub {
       }
     } else {
       ArrayPush(lines, this.CareerStanding(game, corp, book));
+      c.programs.GateLines(game, corp, lines);   // every gate, met or not
     }
     ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersInternship", [CCMoney(CCRewardFor(CCConfig.InternshipPay()))]));
     ArrayPush(lines, CCTf(n"CyberbaneCorpo-Site-CareersRetainer", [CCMoney(CCRewardFor(CCConfig.RetainerPay()))]));
@@ -462,28 +473,12 @@ public class CCHub {
     }
   }
 
-  // Why Human Resources is or isn't writing to V, by the first gate that holds.
+  // Why Human Resources is or isn't writing to V, by the first gate that holds: the verdict the offers go by.
   private func CareerStanding(game: GameInstance, corp: Int32, book: ref<CCProgramBook>) -> String {
     let c = this.core;
-    if c.programs.OfferPending(game, corp) {
-      return CCT(n"CyberbaneCorpo-Site-CareersOffer");
-    }
-    if book.Barred(corp) {
-      return CCT(n"CyberbaneCorpo-Site-CareersBarred");
-    }
-    if c.OnBoard(corp) {
-      return CCT(n"CyberbaneCorpo-Site-CareersBoard");
-    }
-    if c.Staff(corp) {
-      return CCT(n"CyberbaneCorpo-Site-CareersStaffNoOffers");
-    }
-    if corp == CCCorpArasaka() && CCLifePath(game) == EnumInt(gamedataLifePath.Corporate) {
-      return CCT(n"CyberbaneCorpo-Site-CareersNoRehire");
-    }
-    if book.Kind() != CCProgramNone() {
-      return CCTf(n"CyberbaneCorpo-Site-CareersElsewhere", [CCCorpName(book.Corp())]);
-    }
-    return CCTf(n"CyberbaneCorpo-Site-CareersOpen", [IntToString(RoundF(CCConfig.ProgramStreetCred()))]);
+    let kind = CCProgramNone();
+    let why = c.programs.Verdict(game, corp, kind);
+    return c.programs.WhyLine(game, corp, why, kind);
   }
 
   // Investor Relations: V's holding, what each rung brings, the next rung, and the board's directive.
