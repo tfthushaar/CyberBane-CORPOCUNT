@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.13-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.14-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)

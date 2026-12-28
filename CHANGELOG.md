@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.14 (in progress, not released yet)
+## 1.0.14 (28 December 2026)
 
 **New**
 - **Careers, gate by gate.** Partner Net's Careers lists everything a corporation asks before it offers you work, and
