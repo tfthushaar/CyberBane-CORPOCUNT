@@ -1,6 +1,6 @@
 module CyberbaneCorpo
 
-// What Corpo asks of Cyberbane's extension API level 10 (Cyberbane 3.2.0, the last level), on the same object as the
+// What Corpo asks of Cyberbane's extension API level 10 (Cyberbane 3.2.0), on the same object as the
 // levels before it. CCLevel3Base (Core/Level3.reds) answers as an older Cyberbane would: no Skip Time for a contract, and
 // nothing said of a courier's convoy beyond Corpo's own line.
 

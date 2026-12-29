@@ -139,6 +139,11 @@ public class CCLevel3Base {
   public func OfferSkipTime(game: GameInstance, source: CName, at: Float, why: String, where: Vector4, reach: Float) -> Void {}
   public func WithdrawSkipTime(game: GameInstance, source: CName) -> Void {}
   public func ConvoyStateLine(game: GameInstance, handle: Int32) -> String { return ""; }
+  // Level 11 (Cyberbane 3.2.1, Core/Level11.reds): how one of Corpo's people is by their body (0 gone, 1 standing, 2 down
+  // and breathing, 3 dead, 4 out of the world; -1 when it can't be asked), and letting that body go out of V's sight.
+  public func Level11() -> Bool { return false; }
+  public func BodyState(game: GameInstance, body: EntityID, out at: Vector4) -> Int32 { return -1; }
+  public func LetBodyGo(game: GameInstance, body: EntityID) -> Bool { return true; }
   // Why nobody can join V's crew now, "" when there is room.
   public func CrewNoRoomWhy(game: GameInstance) -> String { return ""; }
   // A page of the guide on Cyberbane's Hub, under Corpo's chapter, with a button to `card` (n"" for none).

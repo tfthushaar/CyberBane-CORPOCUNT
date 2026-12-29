@@ -371,12 +371,13 @@ public class CCDesks {
 
   // ---- Money put into the corporation ---------------------------------------------------------------------------
 
-  // Anybody the corporation isn't against may put money into it, once a day: it thinks a little better of them for it. Not
+  // Anybody the corporation hasn't sworn to end may put money into it, once a day: it thinks a little better of them for it.
+  // Hostile counts, since that is where the Heist leaves V with Arasaka and time was the only way back. Not
   // while standing is frozen or set by hand, which would take the money and change nothing.
   public func InvestAllowed(game: GameInstance, corp: Int32) -> Bool {
     let c = this.core;
     let book = CCServiceBook.Get(game);
-    return IsDefined(book) && c.CorpOn(game, corp) && c.Posture(game, corp) <= 2 && !c.l3.Frozen() && !CCStanceByHand(CCCorpFaction(corp))
+    return IsDefined(book) && c.CorpOn(game, corp) && c.Posture(game, corp) <= 3 && !c.l3.Frozen() && !CCStanceByHand(CCCorpFaction(corp))
         && c.Earned(game, corp) < CCConfig.StandingMax() && !book.InvestedOn(corp, CCGameDay(CCGameSeconds(game)));
   }
 

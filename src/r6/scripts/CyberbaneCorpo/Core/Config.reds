@@ -321,6 +321,12 @@ public abstract class CCConfig {
   public static func LiftCarMin() -> Float = 300.0
   public static func LiftCarMax() -> Float = 900.0
   public static func LiftReach() -> Float = 20.0
+  // A Lift's target this near V is being carried. On their feet this long, they were walking with V. How often Cyberbane is
+  // asked to put them on their feet.
+  public static func LiftCarryReach() -> Float = 6.0
+  public static func LiftWalkedTicks() -> Int32 = 20
+  public static func LiftAskEveryTicks() -> Int32 = 10
+  public static func LiftTries() -> Int32 = 3
   public static func MessageRivalCool() -> Float = 4.0
   public static func AvengerChance() -> Float = 0.25
   public static func OtherAssetChance() -> Float = 0.25

@@ -691,7 +691,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Contract-PitchQuiet", "{0} has a quiet one. One of {1}'s people walks out of a meeting near {2}, some time between {3} and {4}. Nobody sees it. {6} {5} eddies.");
     this.Text("CyberbaneCorpo-Contract-PitchMessage", "{0} wants a message sent. A {1} director, near {2}, between {3} and {4}, and they want it seen. {5} eddies. Loud is the point, for once.");
     this.Text("CyberbaneCorpo-Contract-PitchAccident", "{0} needs an accident. Someone who knows too much about {1}, near {2}, between {3} and {4}. Blunt, fists or a bang, and nobody watching. {5} eddies, and a little more if it reads right.");
-    this.Text("CyberbaneCorpo-Contract-PitchLift", "{0} would like one of {1}'s researchers to change employers. Near {2}, between {3} and {4}. Put them down, not out, and walk them to the car. {5} eddies on delivery.");
+    this.Text("CyberbaneCorpo-Contract-PitchLift", "{0} would like one of {1}'s researchers to change employers. Near {2}, between {3} and {4}. Put them down, not out, and bring them to the car. {5} eddies on delivery.");
     this.Text("CyberbaneCorpo-Contract-PitchSweep", "{0} wants a {1} post near {2} cleared, between {3} and {4}. Paid by the head: {5} eddies if nobody walks away.");
     this.Text("CyberbaneCorpo-Contract-PitchProxy", "{0} has someone on the street it would rather didn't exist. I can put it through the usual channels.");
     // {0} the client
@@ -727,7 +727,8 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Contract-Gone", "The contract fell through. Nobody's fault, for once.");
     this.Text("CyberbaneCorpo-Contract-Beaten", "Somebody else got there first. {1} pays the one who did it.");
     this.Text("CyberbaneCorpo-Contract-LiftDead", "They wanted them breathing. {1} pays nothing for a body.");
-    this.Text("CyberbaneCorpo-Contract-LiftWalk", "They're coming round. Walk them to the car; it's pinned.");
+    this.Text("CyberbaneCorpo-Contract-Target", "Your target");
+    this.Text("CyberbaneCorpo-Contract-LiftWalk", "They're out cold. Get them to the client's car; it's pinned. Carry them, or walk on. They'll come round and catch up with you.");
     this.Text("CyberbaneCorpo-Contract-LiftLost", "You lost the package. {1} is less than pleased.");
     this.Text("CyberbaneCorpo-Contract-LiftDone", "Delivered. {1} sends {0} eddies, and a new employee's thanks.");
     this.Text("CyberbaneCorpo-Contract-SweepPaid", "The post is quiet. {1} sends {0} eddies, by the head.");
@@ -890,7 +891,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Invest-Done", "We have received your investment of {0} eddies. {1} remembers who believes in it.");
     this.Text("CyberbaneCorpo-Invest-Refunded", "We are unable to accept investments at this time. Your payment has been returned.");
     // On Partner Net, under the button. {0} eddies, {1} the corporation
-    this.Text("CyberbaneCorpo-Site-InvestNote", "Private investments of {0} eddies are accepted once a day from anyone {1} is not in dispute with. Each one improves how we see you.");
+    this.Text("CyberbaneCorpo-Site-InvestNote", "Private investments of {0} eddies are accepted once a day, even from people {1} has a dispute with. Each one improves how we see you.");
     // {0} eddies, {1} the corporation
     this.Text("CyberbaneCorpo-File-Invested", "You have invested {0} eddies in {1}.");
     // {0} until when
@@ -1005,7 +1006,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Guide-Invest", "Investing and hired guards");
     this.Text("CyberbaneCorpo-Guide-Invest-Text", "You can buy your way into a corporation's good books, and some of them hire out their security.");
     this.Text("CyberbaneCorpo-Guide-Invest-How", "Each corporation takes one investment a day.\nA guard costs 10,000 eddies. An ally pays less and gets better people.\nYou need room in your crew. The ones you don't take go back to work, and you can order again a day later.");
-    this.Text("CyberbaneCorpo-Guide-Invest-Do", "Press \"Invest in us\" on the file of a corporation that is neutral with you or better. It costs 10,000 eddies and they think better of you for it.\nOnce Arasaka, Militech or Kang Tao counts you as a friend, press \"Hire from our security\" on its file.\nThree of their people then wait for you somewhere in the city for a few hours, and the place goes on your map.\nWalk up, talk to the one you want and pay them there. They join your crew already knowing how to fight.");
+    this.Text("CyberbaneCorpo-Guide-Invest-Do", "Press \"Invest in us\" on a corporation's file. Even a hostile one takes it, unless it has sworn a vendetta on you. It costs 10,000 eddies and they think better of you for it.\nOnce Arasaka, Militech or Kang Tao counts you as a friend, press \"Hire from our security\" on its file.\nThree of their people then wait for you somewhere in the city for a few hours, and the place goes on your map.\nWalk up, talk to the one you want and pay them there. They join your crew already knowing how to fight.");
     this.Text("CyberbaneCorpo-Guide-Ground", "Corporate ground");
     this.Text("CyberbaneCorpo-Guide-Ground-Text", "City Center is theirs. No gang and no crew can take it.");
     this.Text("CyberbaneCorpo-Guide-Ground-How", "Their guards stand at Corpo Plaza, Downtown, the Arasaka Waterfront, the Arroyo warehouse and the Charter Hill power plant.\nOnce you're a Liability to them, those guards are a checkpoint.\nKill people on their ground and a cleanup crew comes for you, whatever your file says.\nIf your crew holds Watson, Santo Domingo or Westbrook, expect an audit. Their security comes to sweep your corners.");
@@ -1018,7 +1019,7 @@ public class CCLocalizationEnUs extends ModLocalizationPackage {
     this.Text("CyberbaneCorpo-Guide-Payroll-Settings", "\"The Internship and the Retainer\" switches those off, and \"How often city events come\" sets the pace for the rest.");
     this.Text("CyberbaneCorpo-Guide-Asset", "The Asset");
     this.Text("CyberbaneCorpo-Guide-Asset-Text", "Bianca V also offers contracts of another kind: a target, their guards, a place, a time, and terms.");
-    this.Text("CyberbaneCorpo-Guide-Asset-How", "The terms are what you're paid for, so read them.\nA Quiet One wants nobody to see it. A Message wants everybody to. An Accident has to look like one.\nA Lift wants the target down but breathing, and walked to the client's car. A Sweep wants nobody left standing.\nClean work pays in full and Bianca remembers. Messy work pays half.");
+    this.Text("CyberbaneCorpo-Guide-Asset-How", "The terms are what you're paid for, so read them.\nA Quiet One wants nobody to see it. A Message wants everybody to. An Accident has to look like one.\nA Lift wants the target down but breathing, then brought to the car, carried or on foot. A Sweep wants nobody left standing.\nClean work pays in full and Bianca remembers. Messy work pays half.");
     this.Text("CyberbaneCorpo-Guide-Asset-Do", "Take the intel package and you know what hour the target shows up.\nWithout it, lean on their people, stand near them and listen, or scan them until somebody gives it away.\nThen wait out of sight, or skip the time.\nYour crew can also take a contract off your hands.");
     this.Text("CyberbaneCorpo-Guide-Asset-Settings", "\"The Asset: contracts from Bianca V\" turns her contracts off.");
     this.Text("CyberbaneCorpo-Guide-Burned", "When a contract goes bad");

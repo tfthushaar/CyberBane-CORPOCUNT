@@ -318,7 +318,7 @@ public class CCPrograms {
     if served && kind == CCProgramInternship() {
       let pay = Max(CCConfig.InternshipPay() - book.Docked(), 0);
       let got = this.core.l3.PayV(game, pay);
-      CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
+      c.city.QueueLootByV(CCConfig.MeetingLootTier());
       CyberbaneAPI.AdjustStanding(game, CCCorpFaction(corp), CCConfig.InternshipStanding(), n"CyberbaneCorpo-History-Internship");
       let ledger = CCLiabilityBook.Get(game);
       if IsDefined(ledger) {

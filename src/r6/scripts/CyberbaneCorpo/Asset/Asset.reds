@@ -142,7 +142,10 @@ public class CCAsset {
   private let m_seen: Bool;
   private let m_engaged: Bool;
   private let m_walking: Bool;
-  private let m_liftDown: Bool;          // a Lift's target is down alive, and nobody could walk them yet
+  private let m_marked: Bool;            // the target has their marker and the bar
+  private let m_liftWait: Int32;         // ticks a Lift's target has been with nobody
+  private let m_liftWalked: Int32;       // ticks they have walked with V
+  private let m_liftTries: Int32;        // how often they have been sent after V
   private let m_sweep: Int32;            // how many a Sweep's post was given
   private let m_slain: array<Int32>;     // Rivals dead since the last tick, V's kill or not
   private let m_away: Int32;
@@ -207,7 +210,10 @@ public class CCAsset {
     this.m_seen = false;
     this.m_engaged = false;
     this.m_walking = false;
-    this.m_liftDown = false;
+    this.m_marked = false;
+    this.m_liftWait = 0;
+    this.m_liftWalked = 0;
+    this.m_liftTries = 0;
     this.m_sweep = 0;
     this.m_away = 0;
     this.m_placeTries = 0;
@@ -764,8 +770,12 @@ public class CCAsset {
       if ArraySize(bodies) > 0 {
         this.m_body = bodies[0];
         this.m_bodyKnown = true;
-        c.l3.OnBar(game, this.m_body, n"");
       }
+    }
+    // Asked until it takes: Cyberbane reads nobody in their first moments in the world, and asked once, then, the target
+    // never got a name and looked like any of the guards.
+    if this.m_bodyKnown && !this.m_marked {
+      this.m_marked = c.l3.OnBar(game, this.m_body, n"CyberbaneCorpo-Contract-Target");
     }
     let alive = CyberbaneAPI.GroupAlive(game, this.m_target);
     if alive > 0 {
@@ -803,9 +813,9 @@ public class CCAsset {
     let c = this.core;
     let witnessed = false;
     let stealth = false;
-    let lethal = !this.m_liftDown;
+    let lethal = true;
     let method = 0;
-    if !this.m_liftDown && (!this.m_bodyKnown || !c.l3.KillReport(game, this.m_body, witnessed, stealth, lethal, method)) {
+    if !this.m_bodyKnown || !c.l3.KillReport(game, this.m_body, witnessed, stealth, lethal, method) {
       // Not V's doing: somebody else got there first, and the client pays nobody.
       this.Close(game, book, 0, 0, n"CyberbaneCorpo-Contract-Beaten");
       return;
@@ -819,17 +829,9 @@ public class CCAsset {
         this.Close(game, book, CCLedgerMessy(), 0, n"CyberbaneCorpo-Contract-LiftDead");
         return;
       }
-      // Nobody can walk them this moment (the police on V, no room): asked again every look until the window is out.
-      this.m_liftDown = true;
-      this.m_escort = c.l3.Escort(game, CCTargetRecord(target, kind), false);
-      if this.m_escort <= 0 && CCGameSeconds(game) <= book.Until() + CCConfig.ContractGrace() {
-        return;
-      }
-      if this.m_escort <= 0 {
-        this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-LiftLost");
-        return;
-      }
+      // V brings them to the car, carried or on their feet (WatchLift), with time to get there however late it is.
       this.m_walking = true;
+      book.HoldOpen(MaxF(book.Until(), CCGameSeconds(game) + CCConfig.ContractStaySeconds()));
       this.Pins(game, book);
       c.l3.FromHandler(game, CCT(n"CyberbaneCorpo-Contract-LiftWalk"));
       return;
@@ -871,12 +873,42 @@ public class CCAsset {
                clean ? n"CyberbaneCorpo-Contract-PaidClean" : n"CyberbaneCorpo-Contract-PaidMessy");
   }
 
-  // A Lift walked to the car.
+  // A Lift brought to the car: carried there, or walking with V. They come round once V has walked on without them: the one
+  // on the ground goes first and only then does the one who follows V come, so V never sees two of them. Lost when somebody
+  // who was walking with V is gone, when nobody can bring them round, or when the time is out.
   private func WatchLift(game: GameInstance, book: ref<CCAssetBook>) -> Void {
     let c = this.core;
-    if !c.l3.EscortActive(game, this.m_escort) {
-      this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-LiftLost");
+    let walking = c.l3.EscortActive(game, this.m_escort);
+    let at: Vector4;
+    let state = c.l3.BodyState(game, this.m_body, at);
+    if state == 3 && !walking {
+      this.Heat(game, book, book.Target(), false);
+      this.Close(game, book, CCLedgerMessy(), 0, n"CyberbaneCorpo-Contract-LiftDead");
       return;
+    }
+    let carried = (state == 1 || state == 2) && Vector4.Distance(at, CCVPos(game)) <= CCConfig.LiftCarryReach();
+    if !walking && !carried {
+      this.m_liftWait += 1;
+      let walked = this.m_liftWalked >= CCConfig.LiftWalkedTicks();
+      let due = this.m_liftWait % CCConfig.LiftAskEveryTicks() == 3;
+      if CCGameSeconds(game) > book.Until() + CCConfig.ContractGrace()
+         || (walked && this.m_liftWait >= CCConfig.ContractEscapeTicks())
+         || (due && this.m_liftTries >= CCConfig.LiftTries()) {
+        this.Close(game, book, CCLedgerFailed(), 0, n"CyberbaneCorpo-Contract-LiftLost");
+        return;
+      }
+      // Not while V is near them, nor when nobody can come this moment (the police on V, no room): asked again.
+      if !walked && due && c.l3.LetBodyGo(game, this.m_body) {
+        this.m_escort = c.l3.Escort(game, CCTargetRecord(book.Target(), CCContractLift()), false);
+        if this.m_escort > 0 {
+          this.m_liftTries += 1;
+        }
+      }
+      return;
+    }
+    this.m_liftWait = 0;
+    if walking {
+      this.m_liftWalked += 1;
     }
     if book.HasCar() && Vector4.Distance(CCVPos(game), book.Car()) <= CCConfig.LiftReach() {
       c.l3.ReleaseEscort(game, this.m_escort);

@@ -115,6 +115,7 @@ public class CCCity {
   private let m_lootAt: Vector4;
   private let m_lootTier: Int32;
   private let m_lootTries: Int32;
+  private let m_lootByV: Bool;           // laid at V's feet, wherever V is by then
   private let m_whyAt: Float;
 
   // ---- The session -----------------------------------------------------------------------------------------------
@@ -1358,7 +1359,7 @@ public class CCCity {
       c.ledger.WriteOff(game, corp, CCIncidentMeetingAccepted());
       c.response.CancelBounty(game, corp);
       let got = this.core.l3.PayV(game, CCConfig.MeetingPay());
-      CyberbaneAPI.DropLoot(game, CCVPos(game), CCConfig.MeetingLootTier());
+      this.QueueLootByV(CCConfig.MeetingLootTier());
       // What V owes them by what V earned: a stance set by hand added on top made V their ally for life.
       let standing = c.Earned(game, corp);
       if standing < 0.0 {
@@ -1510,6 +1511,14 @@ public class CCCity {
     this.m_lootAt = at;
     this.m_lootTier = tier;
     this.m_lootTries = CCConfig.LootRetryTicks();
+    this.m_lootByV = false;
+  }
+
+  // What V is handed on the spot. Asked once, it was lost whenever that moment was not settled (a load, a story moment).
+  public func QueueLootByV(tier: Int32) -> Void {
+    this.m_lootTier = tier;
+    this.m_lootTries = CCConfig.LootRetryTicks();
+    this.m_lootByV = true;
   }
 
   // Cyberbane lays it only near V, in a settled world; until then it waits.
@@ -1518,7 +1527,7 @@ public class CCCity {
       return;
     }
     this.m_lootTries -= 1;
-    if CyberbaneAPI.DropLoot(game, this.m_lootAt, this.m_lootTier) {
+    if CyberbaneAPI.DropLoot(game, this.m_lootByV ? CCVPos(game) : this.m_lootAt, this.m_lootTier) {
       this.m_lootTries = 0;
       CCLog.Info("What the job left is on the ground.");
     }

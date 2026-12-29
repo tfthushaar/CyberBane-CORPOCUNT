@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.15 (29 December 2026)
+
+**Changed**
+- **(Experimental)** **Lift contracts, reworked.** Put the target down alive, then carry them to the client's car or walk
+  on and let them catch up. The car's place is pinned as soon as they're down, and you get at least an hour to reach it.
+  Carrying them needs Cyberbane 3.2.1.
+- **Investing makes amends.** A corporation that's hostile to you takes your money too, unless it has sworn a vendetta. It's
+  the quickest way back in with Arasaka after the Heist.
+
+**Fixes**
+- A Lift failed seconds after the target went down, and a second copy of them could stand beside the body (needs Cyberbane
+  3.2.1).
+- The target of a contract looked like any of the guards. They're now marked as your target (on the map too with Cyberbane
+  3.2.1).
+- The Insurance Policy officer left the moment they arrived (needs Cyberbane 3.2.1).
+- The loot for finishing an Internship or accepting a meeting's offer could go missing if a story moment or a load came
+  right then. It now waits until it can be laid down.
+
+**For translators:** new: `CyberbaneCorpo-Contract-Target`. Changed in English: `CyberbaneCorpo-Contract-PitchLift`,
+`CyberbaneCorpo-Contract-LiftWalk`, `CyberbaneCorpo-Site-InvestNote`, `CyberbaneCorpo-Guide-Invest-Do` and
+`CyberbaneCorpo-Guide-Asset-How`. `python tools/translate.py update` marks them.
+
 ## 1.0.14 (28 December 2026)
 
 **New**

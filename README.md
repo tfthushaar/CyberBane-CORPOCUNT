@@ -4,7 +4,7 @@
 
 ### The Corpo Expansion for Cyberbane: Night City's corporations, and you as their Asset
 
-[![Version](https://img.shields.io/badge/version-1.0.14-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.15-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Needs Cyberbane](https://img.shields.io/badge/needs-Cyberbane%202.7.5%2B-FF003C?style=for-the-badge&labelColor=0a0a0a)](https://github.com/tfthushaar/CyberBane)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -62,8 +62,8 @@ corporation's **partner code**, ask for work, buy a risk briefing on who is afte
 the corporation to have a word with the gang giving you the most trouble, and it keeps its distance for a few days. A corporation gives you its code
 once it counts you as a friend, or a guard gives it up if you squeeze hard enough.
 
-- **Invest in them:** a corporation that's neutral with you or better takes 10,000 eddies and thinks better of you for it,
-  once a day each.
+- **Invest in them:** a corporation takes 10,000 eddies and thinks better of you for it, once a day each. Even a hostile one
+  does, unless it has sworn a vendetta.
 - **Hire their security:** Arasaka, Militech and Kang Tao, once they count you as a friend, stand three of their people
   somewhere in the city for a few hours. Go there, talk to the one you want and pay on the spot (10,000 eddies each, 8,000
   for an ally): they join your crew already trained. Needs Cyberbane 3.0.9.
@@ -111,7 +111,7 @@ through them. If your crew holds Watson, Santo Domingo or Westbrook, the corpora
 Bianca V, the corporations' middleman, offers you contracts: a target, their guards, a place, a window, and terms.
 
 - **Six kinds of contract.** A Quiet One nobody sees, a Message everybody sees, an Accident that has to look like one, a
-  Lift (put the researcher down, not out, and walk them to the car), a Sweep of a competitor's post, and a Proxy through
+  Lift (put the researcher down, not out, and get them to the car, carried or on foot), a Sweep of a competitor's post, and a Proxy through
   Cyberbane's own corporate work.
 - **How you did it matters.** The client reads Cyberbane's own report of the kill: seen or not, which weapon, killed or
   put down. Clean work pays in full and earns Bianca's trust; messy work pays half.
