@@ -93,6 +93,7 @@ public abstract class CCConfig {
   public static func JobAnswerLead() -> Float = 600.0
   // A broken courier's loot is laid where it stopped; tried again for this many ticks if V is not near enough yet.
   public static func LootRetryTicks() -> Int32 = 60
+  public static func LootOwedMost() -> Int32 = 6
 
   // Data Courier: from the text to setting off, how long the job stays open after, and the pace on paper.
   public static func CourierLeadSeconds() -> Float = 1200.0

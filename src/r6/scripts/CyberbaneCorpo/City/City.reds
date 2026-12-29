@@ -92,6 +92,14 @@ public func CCWorkOk() -> Int32 = 0
 public func CCWorkBusy() -> Int32 = 1
 public func CCWorkNone() -> Int32 = 2
 
+// Loot a job left, waiting to be laid. `byV`: at V's feet, wherever V is by then.
+public class CCLootOwed {
+  public let at: Vector4;
+  public let tier: Int32;
+  public let tries: Int32;
+  public let byV: Bool;
+}
+
 @if(ModuleExists("Cyberbane.Api2"))
 public class CCCity {
   public let core: wref<CCCore>;
@@ -112,10 +120,7 @@ public class CCCity {
   private let m_lateWaits: Int32;
   private let m_askTick: Int32;
   // Loot waiting for V to be near enough for Cyberbane to lay it.
-  private let m_lootAt: Vector4;
-  private let m_lootTier: Int32;
-  private let m_lootTries: Int32;
-  private let m_lootByV: Bool;           // laid at V's feet, wherever V is by then
+  private let m_loot: array<ref<CCLootOwed>>;
   private let m_whyAt: Float;
 
   // ---- The session -----------------------------------------------------------------------------------------------
@@ -158,13 +163,13 @@ public class CCCity {
       this.m_whistle.ReleaseAll(game);
       this.m_meeting.ReleaseAll(game);
     }
-    this.m_lootTries = 0;
+    ArrayClear(this.m_loot);
   }
 
   // Corpo switched off: the job is let go and forgotten, quietly.
   public func CallOff(game: GameInstance) -> Void {
     this.ReleaseWorld(game);
-    this.m_lootTries = 0;
+    ArrayClear(this.m_loot);
     let book = CCEventBook.Get(game);
     if IsDefined(book) && book.Kind() != CCJobNone() {
       if book.Kind() == CCJobMeeting() {
@@ -1508,28 +1513,46 @@ public class CCCity {
   // ---- Loot ------------------------------------------------------------------------------------------------------
 
   private func QueueLoot(at: Vector4, tier: Int32) -> Void {
-    this.m_lootAt = at;
-    this.m_lootTier = tier;
-    this.m_lootTries = CCConfig.LootRetryTicks();
-    this.m_lootByV = false;
+    let loot = new CCLootOwed();
+    loot.at = at;
+    loot.tier = tier;
+    this.OweLoot(loot);
   }
 
   // What V is handed on the spot. Asked once, it was lost whenever that moment was not settled (a load, a story moment).
   public func QueueLootByV(tier: Int32) -> Void {
-    this.m_lootTier = tier;
-    this.m_lootTries = CCConfig.LootRetryTicks();
-    this.m_lootByV = true;
+    let loot = new CCLootOwed();
+    loot.byV = true;
+    loot.tier = tier;
+    this.OweLoot(loot);
   }
 
-  // Cyberbane lays it only near V, in a settled world; until then it waits.
-  private func LootTick(game: GameInstance) -> Void {
-    if this.m_lootTries <= 0 {
-      return;
+  // The newest few are kept, each until it is laid. Cyberbane lays loot only near V, in a settled world.
+  private func OweLoot(loot: ref<CCLootOwed>) -> Void {
+    loot.tries = CCConfig.LootRetryTicks();
+    ArrayPush(this.m_loot, loot);
+    if ArraySize(this.m_loot) > CCConfig.LootOwedMost() {
+      ArrayErase(this.m_loot, 0);
     }
-    this.m_lootTries -= 1;
-    if CyberbaneAPI.DropLoot(game, this.m_lootByV ? CCVPos(game) : this.m_lootAt, this.m_lootTier) {
-      this.m_lootTries = 0;
-      CCLog.Info("What the job left is on the ground.");
+  }
+
+  private func LootTick(game: GameInstance) -> Void {
+    // From API level 11 a false means nothing was given, so it is asked for as long as it takes. Before it a false could
+    // also mean V had it and the game laid no bag: there the asking has an end.
+    let counted = CyberbaneAPI.ApiLevel() < 11;
+    let i = ArraySize(this.m_loot) - 1;
+    while i >= 0 {
+      let loot = this.m_loot[i];
+      if CyberbaneAPI.DropLoot(game, loot.byV ? CCVPos(game) : loot.at, loot.tier) {
+        ArrayErase(this.m_loot, i);
+        CCLog.Info("What the job left is on the ground.");
+      } else {
+        loot.tries -= 1;
+        if counted && loot.tries <= 0 {
+          ArrayErase(this.m_loot, i);
+        }
+      }
+      i -= 1;
     }
   }
 

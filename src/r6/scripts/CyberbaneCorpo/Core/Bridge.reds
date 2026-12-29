@@ -30,7 +30,7 @@ public func CCMakeLevel3() -> ref<CCLevel3Base> {
 }
 
 // Level 5 builds on level 3's object, so it is asked for from inside level 3's maker, level 6 from inside level 5's,
-// level 8 from inside level 6's, level 9 from inside level 8's level 10 from inside level 9's and level 11 from inside level 10's.
+// level 8 from inside level 6's, level 9 from inside level 8's, level 10 from inside level 9's and level 11 from inside level 10's.
 @if(ModuleExists("Cyberbane.Api5"))
 public func CCMakeLevel5() -> ref<CCLevel3Base> {
   let six = CCMakeLevel6();

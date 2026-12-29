@@ -16,7 +16,7 @@
   3.2.1).
 - The Insurance Policy officer left the moment they arrived (needs Cyberbane 3.2.1).
 - The loot for finishing an Internship or accepting a meeting's offer could go missing if a story moment or a load came
-  right then. It now waits until it can be laid down.
+  right then, or if another reward came straight after it. It now waits until it can be laid down.
 
 **For translators:** new: `CyberbaneCorpo-Contract-Target`. Changed in English: `CyberbaneCorpo-Contract-PitchLift`,
 `CyberbaneCorpo-Contract-LiftWalk`, `CyberbaneCorpo-Site-InvestNote`, `CyberbaneCorpo-Guide-Invest-Do` and
